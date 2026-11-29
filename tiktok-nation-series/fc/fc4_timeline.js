@@ -123,7 +123,7 @@ window.setTime=function(tr){const t=toD(tr);const sh=SH.find(s=>t>=s.t0&&t<s.t1)
  const nf=8+(t>=T_DSEAT+.15?1:0);fanSign.material.map=fanTex(nf);$('fans').textContent=nf;
  // camera
  if(sh.dseat){const s=SEATW(11);const kk=ease(clamp((t-41.3)/4));camera.position.set(s.x+3-2*kk,s.y+5,s.z-14+3*kk);camera.lookAt(s.x,s.y+1,s.z);}
- else if(sh.match){const tx=clamp(B.x,-38,38),tz=clamp(B.z,-12,12);camera.position.set(tx*.7,25,-38+tz*.3);camera.lookAt(tx*.85,0,tz*.4);}
+ else if(sh.match){const BB=B||v3(0,0,0);const tx=clamp(BB.x,-38,38),tz=clamp(BB.z,-12,12);camera.position.set(tx*.7,25,-38+tz*.3);camera.lookAt(tx*.85,0,tz*.4);}
  else {camera.position.lerpVectors(sh.p[0],sh.p[1],k);camera.lookAt(new THREE.Vector3().lerpVectors(sh.l[0],sh.l[1],k));}
  camera.fov=50;camera.updateProjectionMatrix();renderer.render(scene,camera);
  // UI
