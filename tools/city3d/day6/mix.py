@@ -1,0 +1,46 @@
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
+sys.argv = ["x"]
+import day6 as D
+from mixer import Mix
+M = Mix(D.AUDIO, chords=[[261.63, 329.63, 392.0], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]], bar=2.7, music_gain=0.06)
+fr = lambda nm, f: M.start(nm) + f * (M.end(nm) - M.start(nm))
+M.bed(M.wind(), 0.03, 0, M.TOT)
+M.bed(M.lp(M.noise, 18) * 2.0, 0.018, 0, M.TOT)
+M.birds(M.start("prev1"), M.start("ch2"), 0.8); M.birds(M.start("share"), M.start("ch3"), 0.8); M.birds(M.start("ch4"), M.TOT, 0.6)
+for nm in ("need", "count", "change", "later", "right"): M.kids(M.start(nm), M.end(nm), 0.012)
+M.bed(M.lp(M.noise, 3) * 1.3, 0.025, M.start("prev2"), M.end("prev2"))
+# building
+for k in range(6): M.put(M.at("spot", 2) + 2.0 + k * 0.25, M.thud(160), 0.08)
+for k in range(10): M.put(fr("found", 0.05) + k * 0.33, M.thud(80), 0.12)
+M.bed(M.lp(M.noise, 9) * 2.6, 0.05, fr("found", 0.6), M.end("found"))
+for k in range(14): M.put(fr("walls", 0.05) + k * 0.3, M.clank(1300 + 90 * (k % 3), 0.25), 0.035)
+for k in range(14): M.put(fr("roof", 0.1) + k * 0.28, M.clank(900 + 70 * (k % 4), 0.25), 0.04)
+for k in range(6): M.put(fr("bell", 0.1) + k * 0.35, M.thud(120), 0.1)
+M.put(fr("bell", 0.78), M.bell(660), 0.12)
+# classroom
+for k in range(12): M.put(fr("desks", 0.25) + k * 0.25, M.thud(140), 0.07)
+for k in range(3): M.put(M.at("board", 12) + k * 0.4, M.chalk(0.35), 0.05)
+for k in range(8): M.put(fr("slate", 0.55) + k * 0.15, M.clank(2600, 0.1), 0.02)
+M.bed(M.lp(M.noise, 4) * 1.5, 0.03, fr("stove", 0.55), M.end("stove"))
+for k in range(8): M.put(M.at("letters", 4) + k * 0.33, M.chalk(0.25), 0.05)
+for k in range(10): M.put(M.at("abacus", 6) + k * 0.25, M.clank(2200 + 100 * (k % 3), 0.12), 0.04)
+# first day
+for k in range(4): M.put(M.start("ring") + 0.2 + k * 0.6, M.bell(660 if k % 2 == 0 else 554), 0.14)
+M.kids(M.start("arrive"), M.end("arrive"), 0.03)
+for k in range(10): M.put(M.at("write", 6) + k * 0.3, M.chalk(0.25), 0.04)
+M.kids(M.start("grow"), M.end("grow"), 0.012); M.kids(M.start("sub"), M.end("sub"), 0.015)
+M.bed(M.lp(M.noise, 18) * 2.5, 0.05, M.start("sick"), M.end("sick"))
+# pops / hits
+M.pops([("spot", 5), ("found", 3), ("walls", 4), ("walls", 8), ("roof", 6), ("bell", 5), ("desks", 5), ("stove", 6), ("teacher", 3), ("abacus", 5)])
+for w in (8, 9, 11): M.put(M.at("problem", w), M.clank(500, 0.3), 0.12)
+for w in (10, 11, 13): M.put(M.at("recap", w), M.ding(1568, 0.6), 0.06)
+M.put(M.at("join1", 10), M.pop(1000), 0.15)
+for k in range(4): M.put(M.at("join1", 14) + 0.4 + k * 0.4, M.pop(1600), 0.08)
+for k in range(20): M.put(M.at("join1", 14) + 2.7 + k * 0.08, M.clank(2400, 0.08), 0.025)
+M.put(M.at("share", 8), M.pop(1000), 0.2); M.put(M.at("join0", 2), M.ding(1046), 0.08)
+M.put(M.at("sub", 3), M.pop(900), 0.2); M.put(M.at("sub", 4), M.pop(1200), 0.2)
+M.put(M.start("end2"), M.ding(1318), 0.1); M.put(M.start("right") + 0.3, M.ding(1568), 0.1)
+for k in range(5): M.put(M.at("later", 6) + k * 0.25, M.ding(2400 + 150 * k, 0.4), 0.04)
+for nm in ("ch1", "ch2", "ch3", "ch4", "title"): M.put(M.start(nm) + 0.05, M.boom(1.6, 55), 0.2); M.put(M.start(nm) + 0.1, M.whoosh(0.8), 0.15)
+M.render("mix.wav")
