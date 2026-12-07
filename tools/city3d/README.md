@@ -28,3 +28,7 @@ AUDIO=$W/audio python3 tools/city3d/day6/thumb.py $W                          # 
 ```
 Rules for the series: never invent commenter names (use "YOUR NAME?" tags and "Your name / Your friend" placeholders labelled
 "examples"); the bridge plaque stays "NAME THIS BRIDGE?" until real suggestions come in.
+
+## Free voices: Kokoro (no API key, no daily limit)
+`pip install kokoro-onnx soundfile` once per container, then `python3 kokoro_tts.py <episode_dir> <out_audio_dir> [idx,...]`.
+This writes the same `lineNN.wav` files as `tts.py`, so align/mix/render work unchanged. Default voices: narrator/host `am_michael`, child `af_bella` (pitched up). Override with `KOKORO_N`, `KOKORO_J`, `KOKORO_M`.
