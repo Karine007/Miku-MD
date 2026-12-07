@@ -329,7 +329,7 @@ def state(nm, i, lt):
         tt = lt; v0 = 60; ts = F_(i, 0.45)
         s["xf"] = -150 + (v0 * tt if tt < ts else v0 * ts + v0 * (tt - ts) - 6.0 * (tt - ts) ** 2 if tt - ts < v0 / 12 else v0 * ts + v0 * v0 / 24)
         s["brake"] = 1.0 if lt > ts else 0.0
-    elif nm in GOLDEN: s["xf"] = -330 + 40 * (TL[i][0] - TL[IDX["outro"]][0] + lt)
+    elif nm in GOLDEN: s["xf"] = -300 + 18 * (TL[i][0] - TL[IDX["outro"]][0] + lt)
     return s
 
 def cams(nm, i, lt, s):
