@@ -41,6 +41,14 @@ CSS = '''.cm{width:880px;margin-left:-440px;background:#fff;border:6px solid #1d
 #pens{top:1300px;width:640px;margin-left:-320px;background:#fff;border:6px solid #1d232b;border-radius:26px;box-shadow:0 8px 0 rgba(0,0,0,.28);overflow:hidden;color:#1d232b}
 #pens .h{background:#1d232b;color:#ffcc2e;font-family:Nunito;font-weight:900;font-size:34px;letter-spacing:3px;text-align:center;padding:6px 0}
 #pens .row{display:flex;align-items:center;justify-content:space-between;padding:8px 28px;font-family:Lilita;font-size:54px}#pens .tm{color:#c8102e}#pens .tm.g{color:#1f8a4c}
+#weak{top:600px;width:920px;margin-left:-460px;background:#fff;border:6px solid #1d232b;border-radius:30px;box-shadow:0 10px 0 rgba(0,0,0,.28);color:#1d232b;padding:18px 30px 24px;box-sizing:border-box}
+#weak .hd{display:flex;justify-content:center;gap:24px;font-family:Lilita;font-size:60px}#weak .hd .g{color:#1f8a4c}#weak .hd .k{color:#c8102e}
+#weak .st{margin-top:14px}#weak .lb{font-family:Nunito;font-weight:900;font-size:34px}#weak .bars{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+#weak .b{height:26px;border-radius:14px;border:4px solid #1d232b;transform-origin:0 50%}#weak .b.g{background:#1f8a4c}#weak .b.k{background:#c8102e}
+#inv{top:620px;width:940px;margin-left:-470px;background:#fff;border:6px solid #1d232b;border-radius:30px;box-shadow:0 10px 0 rgba(0,0,0,.28);overflow:hidden;color:#1d232b;text-align:center}
+#inv .h{background:#1f8a4c;color:#fff;font-family:Lilita;font-size:62px;padding:10px 0}#inv .row{display:flex;justify-content:center;gap:16px;padding:22px 12px 10px}
+#inv .row div{background:#1f8a4c;color:#fff;border:5px solid #1d232b;border-radius:20px;font-family:Nunito;font-weight:900;font-size:34px;padding:10px 16px;display:flex;flex-direction:column}#inv .row div b{font-family:Lilita;font-weight:400;font-size:52px}
+#inv .row div.v{background:#0f5c8c}#inv .row div.s{background:#e8334f}#inv .f{font-family:Lilita;font-size:48px;padding:6px 0 20px}
 #goalp{top:600px;width:920px;margin-left:-460px;background:#fff;border:6px solid #1d232b;border-radius:30px;box-shadow:0 10px 0 rgba(0,0,0,.28);color:#1d232b;padding:22px 34px 28px;box-sizing:border-box;text-align:center}
 #goalp .h{font-family:Nunito;font-weight:900;font-size:32px;letter-spacing:2px;color:#777}
 #goalp .g{font-family:Lilita;font-size:80px;line-height:90px}
@@ -64,17 +72,22 @@ PANELS = '''<div class="panel cm" id="cmt"><div class="av" id="cmav" style="back
   <div class="panel" id="goalp"><div class="h">NEXT GOAL</div><div class="g">FIX THE ROOF 🏚️</div><div class="bar"><div class="fill" id="gfill"></div></div><div class="n" id="gnum">🪙 100 / 300</div>
     <div class="w"><div>❤️ LIKE = 1</div><div class="v">🔖 SAVE = 2</div><div class="s">↪️ SHARE = 5</div></div></div>
   <div class="panel" id="pens"><div class="h">PENALTIES</div><div class="row"><span class="tm">KOLA</span><span id="pk">⚪</span></div><div class="row"><span class="tm g">HERBERG</span><span id="ph">⚪</span></div></div>
+  <div class="panel" id="weak"><div class="hd"><span class="g">HERBERG</span><span>vs</span><span class="k">KOLA</span></div>
+    <div class="st"><div class="lb">🧑‍🤝‍🧑 TEAM</div><div class="bars"><div class="b g" style="width:30%"></div><div class="b k" style="width:85%"></div></div></div>
+    <div class="st"><div class="lb">🌱 PITCH</div><div class="bars"><div class="b g" style="width:20%"></div><div class="b k" style="width:90%"></div></div></div>
+    <div class="st"><div class="lb">🏟️ STADIUM</div><div class="bars"><div class="b g" style="width:15%"></div><div class="b k" style="width:80%"></div></div></div></div>
+  <div class="panel" id="inv"><div class="h">INVEST IN HERBERG FC</div><div class="row"><div>❤️ LIKE<b>= 1 🪙</b></div><div class="v">🔖 SAVE<b>= 2 🪙</b></div><div class="s">↪️ SHARE<b>= 5 🪙</b></div></div><div class="f">Next time, we beat Kola Motors 💪</div></div>
   <div class="flash" id="flash"></div>'''
 rep('<div class="flash" id="flash"></div>', PANELS)
 rep('<div class="panel" id="fund"><div class="l">CLUB FUND</div><div class="v" id="fundv">🪙 1,000</div></div>', '<div class="panel" id="fund"><div class="l">CLUB FUND · REAL COINS</div><div class="v" id="fundv">🪙 1,024</div></div>')
 a = s.index('<div class="panel" id="choices">'); b = s.index('<div class="panel" id="topc">')
 s = s[:a] + '''<div class="panel" id="choices">
-    <div class="ch"><div class="ic">👑</div>KING<br>FRINZ</div>
-    <div class="ch"><div class="ic">🏙️</div>GIANT<br>ISLAND</div>
-    <div class="ch"><div class="ic">🍪</div>COOKIE<br>ISLAND</div>
+    <div class="ch"><div class="ic">⭐</div>STAR<br>PLAYER</div>
+    <div class="ch"><div class="ic">🌱</div>NEW<br>PITCH</div>
+    <div class="ch"><div class="ic">🏋️</div>TRAINING<br>CENTER</div>
   </div>
   ''' + s[b:]
-rep('<div class="q">your idea here...</div>', '<div class="q">who do we play next?</div>')
+rep('<div class="q">your idea here...</div>', '<div class="q">what do we invest in first?</div>')
 rep('<div class="panel" id="dec">DECISION #1</div>', '<div class="panel" id="dec">DECISION #6</div>')
 open(os.path.join(ROOT, 'fc7.html'), 'w', encoding='utf8').write(s)
 print('wrote fc7.html')
