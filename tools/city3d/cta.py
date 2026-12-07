@@ -48,7 +48,39 @@ def school_icon(c, x, y, s, T):
     for xx in (-140, -90, 50, 100): rrect(c, xx, 20, 40, 60, 4, fill=hx("#8ecae6"), lw=3)
     c.restore()
 
-ICONS = {"BLACKSMITH": forge_icon, "WELL": well_icon, "SCHOOL": school_icon}
+
+def mars_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 0, 230, fill=hx("#1b1f3b"), line=None)
+    for k in range(14):
+        r = random.Random(k); ell(c, r.uniform(-200, 200), r.uniform(-200, 40), r.uniform(2, 5), fill=WHITE, line=None, a=0.5 + 0.5 * math.sin(T * 3 + k))
+    ell(c, 140, -130, 40, fill=hx("#f4a261"), lw=3)
+    poly(c, [(-230, 90), (-120, 40), (-20, 70), (100, 20), (230, 80), (230, 200), (-230, 200)], fill=hx("#c1440e"), lw=4)
+    for dx, r_ in ((-90, 70), (40, 52)):
+        c.new_path(); c.arc(dx, 110, r_, math.pi, 0); c.close_path(); c.set_source_rgba(*hx("#bde0fe"), 0.9); c.fill_preserve(); c.set_source_rgb(*OUT); c.set_line_width(4); c.stroke()
+        ell(c, dx, 110 - r_ * 0.55, r_ * 0.25, r_ * 0.12, fill=WHITE, line=None, a=0.7)
+    yb = 30 - 25 * ((T * 0.6) % 1.4)
+    poly(c, [(160, yb - 120), (185, yb - 70), (185, yb + 10), (135, yb + 10), (135, yb - 70)], fill=WHITE, lw=4)
+    poly(c, [(135, yb - 10), (115, yb + 20), (135, yb + 10)], fill=hx("#e63946"), lw=3); poly(c, [(185, yb - 10), (205, yb + 20), (185, yb + 10)], fill=hx("#e63946"), lw=3)
+    ell(c, 160, yb + 30, 14, 26, fill=hx("#ffb703"), line=None)
+    c.restore()
+
+def dam_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    poly(c, [(-230, -150), (-120, -60), (-120, 200), (-230, 200)], fill=hx("#8d6e63"), lw=4)
+    poly(c, [(230, -150), (120, -60), (120, 200), (230, 200)], fill=hx("#8d6e63"), lw=4)
+    rrect(c, -230, -100, 140, 300, 0, fill=hx("#4cc9f0"), line=None, a=0.85)
+    poly(c, [(-130, -110), (130, -110), (150, 200), (-150, 200)], fill=hx("#ced4da"), lw=5)
+    for k in range(3):
+        xx = -60 + k * 60; rrect(c, xx - 16, 60, 32, 26, 6, fill=hx("#495057"), lw=3)
+        for j in range(4):
+            u = (T * 1.8 + j / 4 + k * 0.2) % 1
+            ell(c, xx + 6 * math.sin(j), 90 + u * 110, 12, 18, fill=hx("#90e0ef"), line=None, a=1 - u * 0.7)
+    rrect(c, -135, -128, 270, 22, 6, fill=hx("#adb5bd"), lw=4)
+    ell(c, 0, 210, 200, 18, fill=hx("#4cc9f0"), line=None)
+    c.restore()
+
+ICONS = {"BLACKSMITH": forge_icon, "WELL": well_icon, "SCHOOL": school_icon, "MARS BASE": mars_icon, "GIANT DAM": dam_icon}
 
 def cta_overlay(c, T, lt, words, A, B, wA, wB, wOr, wTell, subA="", subB=""):
     def at(k): return words[min(k, len(words) - 1)][1]

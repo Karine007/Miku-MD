@@ -1,0 +1,23 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This train goes three hundred and twenty kilometers per hour. Here's how you build one.", "hook"),
+ ("N", "First, the track must be almost perfectly straight. A sharp curve would throw the train off at this speed.", "straight"),
+ ("N", "So instead of going around valleys, you go over them, on long concrete bridges called viaducts.", "viaduct"),
+ ("N", "And instead of going around mountains, you go straight through them, in tunnels.", "tunnel"),
+ ("N", "Normal tracks sit on loose stones. But at this speed, the wind would make the stones fly.", "gravel"),
+ ("N", "So you lay the rails on a solid slab of concrete.", "slab"),
+ ("N", "The rails are welded into one long piece, with no gaps. No clickety clack. Just smooth gliding.", "weld"),
+ ("N", "Where the track must curve, you tilt it, like a cyclist leaning into a turn.", "bank"),
+ ("N", "Above the track, you hang wires carrying twenty five thousand volts.", "wires"),
+ ("N", "On the roof, an arm called a pantograph slides along the wire, and drinks the electricity.", "panto"),
+ ("N", "There's no single engine. Electric motors sit under almost every car, so the whole train pushes together.", "motors"),
+ ("N", "The wheels are shaped like cones. On a curve, they roll on their wider part, so the train steers itself.", "wheels"),
+ ("N", "And the nose. The first fast trains pushed air into tunnels like a piston, and a loud boom came out the other end.", "boom"),
+ ("M", "Whoa, it looks like a bird's beak!", "beak"),
+ ("N", "Exactly! Engineers copied the kingfisher, a bird that dives into water without a splash. The long nose made the train quieter.", "bird"),
+ ("N", "To stop, the motors work backwards, like generators, and send power back into the wires.", "brake"),
+ ("N", "And if an earthquake starts, sensors feel it, and stop the trains before the strong shaking arrives.", "quake"),
+ ("N", "Straight track, smooth rails, electric power, and a bird's beak. That's how you build a bullet train.", "outro"),
+ ("J", "What should we build next? A, a base on Mars. Or B, a giant dam. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

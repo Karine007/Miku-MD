@@ -3,7 +3,7 @@ a voice-driven timeline, subtitles and a parallel ffmpeg renderer.  1920x1080 @ 
 import math, random, os, sys, json, subprocess
 import cairo
 
-VW, VH, FPS = 1920, 1080, 30
+VW, VH = (int(v_) for v_ in os.environ.get("ENGINE_SIZE", "1920x1080").split("x")); FPS = 30
 TAU = 2 * math.pi
 
 # ------------------------------------------------------------------ math
@@ -392,7 +392,8 @@ def ease_cam(i, lt, cur, prev, dur=1.6):
     while dy < -math.pi: dy += TAU
     return (V(*t), prev[1] + dy * u, lerp(prev[2], cur[2], u), math.exp(lerp(math.log(prev[3]), math.log(cur[3]), u)))
 
-def subtitles(c, T, i, lt, y=VH - 110):
+def subtitles(c, T, i, lt, y=None, size=46):
+    y = VH - 110 if y is None else y
     M = G["META"][i]; words = M["words"]
     if not words or lt > M["dur"] + 0.25: return
     # group into chunks of <= 6 words / 38 chars
@@ -404,14 +405,13 @@ def subtitles(c, T, i, lt, y=VH - 110):
     ch = chunks[0]
     for cc in chunks:
         if words[cc[0]][1] <= lt + 0.05: ch = cc
-    size = 46
     ws = [words[k][0] for k in ch]; widths = [text_w(c, w + " ", size, FONT_S, True) for w in ws]; W = sum(widths) - text_w(c, " ", size, FONT_S, True)
-    rrect(c, VW / 2 - W / 2 - 28, y - 42, W + 56, 84, 26, fill=(0.05, 0.07, 0.12), line=None, a=0.72)
+    rrect(c, VW / 2 - W / 2 - 28, y - size * 0.92, W + 56, size * 1.84, 26, fill=(0.05, 0.07, 0.12), line=None, a=0.72)
     x = VW / 2 - W / 2
     for k, w, wd in zip(ch, ws, widths):
         spoken = words[k][1] <= lt
         col = GOLD if (spoken and lt < words[k][2] + 0.15) else WHITE
-        text(c, w, x, y, size, col, font=FONT_S, anchor="l", stroke=OUT, sw=6)
+        text(c, w, x, y, size, col, font=FONT_S, anchor="l", stroke=OUT, sw=size * 0.13)
         x += wd
 
 # ------------------------------------------------------------------ render driver
