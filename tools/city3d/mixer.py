@@ -6,7 +6,8 @@ def load_wav(path):
     a = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
     return np.frombuffer(a, np.float32).copy()
 class Mix:
-    def __init__(self, audio_dir, chords, bar=2.8, music_gain=0.06, seed=1):
+    def __init__(self, audio_dir, chords, bar=2.8, music_gain=0.06, seed=1, fx_duck=0.0):
+        self.fx_duck = fx_duck
         self.TL, self.META, self.ORDER = G["TL"], G["META"], G["ORDER"]; self.idx = {n: k for k, n in enumerate(self.ORDER)}
         self.TOT = G["TOTAL"]; self.N = int((self.TOT + 1.0) * SR); self.rng = np.random.default_rng(seed)
         self.voice = np.zeros(self.N, np.float32); self.fx = np.zeros(self.N, np.float32)
@@ -96,7 +97,8 @@ class Mix:
     def render(self, out="mix.wav"):
         mus = self.music()
         env = self.lp(np.abs(self.voice), int(0.25 * SR)); duck = 1 - 0.55 * np.clip(env / (env.max() * 0.25 + 1e-6), 0, 1)
-        mix = self.voice + self.fx + mus * self.music_gain * duck * 3
+        fxduck = 1 - self.fx_duck * np.clip(env / (env.max() * 0.25 + 1e-6), 0, 1)
+        mix = self.voice + self.fx * fxduck + mus * self.music_gain * duck * 3
         fade = int(2.0 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
         mix = mix / max(1e-6, np.abs(mix).max()) * 0.9
         st = np.stack([mix, mix], 1).astype(np.float32)
