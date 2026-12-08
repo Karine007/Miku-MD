@@ -156,3 +156,29 @@ def congrats(c, lt, what):
         x = r.uniform(0, VW); sp = r.uniform(250, 500); y = -40 + (lt * sp + r.uniform(0, 300)) % (VH + 80)
         c.save(); c.translate(x + 30 * math.sin(lt * 3 + k), y); c.rotate(lt * 4 + k)
         rrect(c, -8, -4, 16, 8, 2, fill=[GOLD, RED, BLUE, GREEN, WHITE][k % 5], line=None, a=a); c.restore()
+
+def island_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 0, 230, fill=hx("#4cc9f0"), line=None)
+    for k in range(5):
+        u = (T * 0.4 + k / 5) % 1; ell(c, 0, 40, 120 + u * 110, 50 + u * 50, fill=None, line=WHITE, lw=4, a=0.6 * (1 - u))
+    ell(c, 0, 40, 130, 60, fill=hx("#f4d58d"), lw=5)
+    ell(c, 0, 30, 95, 38, fill=hx("#7cc46a"), line=None)
+    for dx in (-40, 10, 50): rrect(c, dx - 14, -40, 28, 70, 4, fill=hx("#e9ecef"), lw=3)
+    poly(c, [(150, -60), (190, -20), (110, -20)], fill=hx("#e63946"), lw=3); rrect(c, 120, -20, 70, 30, 8, fill=hx("#495057"), lw=3)
+    yb = -130 + 8 * math.sin(T * 2); poly(c, [(-150, yb), (-60, yb - 10), (-80, yb + 8)], fill=WHITE, lw=3)
+    c.restore()
+
+def lock_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rrect(c, -230, -170, 460, 340, 20, fill=hx("#adb5bd"), lw=4)
+    lv = 60 * math.sin(T * 0.9)
+    rrect(c, -220, -60, 200, 220, 6, fill=hx("#4cc9f0"), line=None, a=0.9)
+    rrect(c, 20, -60 + lv, 200, 220 - lv, 6, fill=hx("#4cc9f0"), line=None, a=0.9)
+    rrect(c, -20, -170, 40, 330, 4, fill=hx("#6d4c41"), lw=4)
+    rrect(c, 40, -110 + lv, 160, 46, 12, fill=hx("#e63946"), lw=4); rrect(c, 90, -140 + lv, 50, 34, 6, fill=WHITE, lw=3)
+    for k in range(3):
+        u = (T * 1.2 + k / 3) % 1; arrow2d(c, 120, 120 - u * 60 + lv * 0.3, 40, WHITE, -math.pi / 2, a=1 - u)
+    c.restore()
+
+ICONS["ISLAND"] = island_icon; ICONS["CANAL LOCK"] = lock_icon
