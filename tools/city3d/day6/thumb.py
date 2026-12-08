@@ -1,10 +1,12 @@
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
+OUT_ARG = sys.argv[1] if len(sys.argv) > 1 else "."
 sys.argv = ["x"]
 import day6 as D
 from engine import *
+from world import name_tag
 from PIL import Image, ImageEnhance
-OUTD = sys.argv[1] if len(sys.argv) > 1 else "."
+OUTD = OUT_ARG
 D.G["cover"] = True
 def shot(nm, fr, out):
     i = D.IDX[nm]; T = D.TL[i][0] + (D.TL[i][1] - D.TL[i][0]) * fr
