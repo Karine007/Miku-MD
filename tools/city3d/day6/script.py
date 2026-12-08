@@ -1,11 +1,11 @@
 # (voice, text, name)   N = narrator (Charon), J = host CTA (Charon), M = child (Zephyr)
 LINES = [
  ("N", "Previously, on Build a City From Scratch.", "prev1"),
- ("N", "Nobody wanted to swap fish for bricks. So we built a market square, with stalls, a fountain, and the very first copper coins.", "prev2"),
+ ("N", "Nobody wanted to swap fish for bricks. So we built a market square, with stalls, a fair scale, and the very first copper coins.", "prev2"),
  ("N", "Forty more people came. Now, two hundred people live here.", "prev3"),
  ("N", "This is day six. Today, we build a school.", "title"),
  ("J", "And stay until the end, because the first students in this school could carry your names.", "join0"),
- ("N", "Look at the market. A trader writes nothing down. He keeps every deal in his head.", "need"),
+ ("N", "Look at the market. The tools still break, but there's a bigger problem. A trader writes nothing down. He keeps every deal in his head.", "need"),
  ("N", "And the children help their parents sell. But they can't count the coins.", "count"),
  ("M", "Is that the right change?", "change"),
  ("N", "She got cheated. Nobody in the village can read, write, or count past their fingers.", "problem"),

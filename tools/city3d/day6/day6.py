@@ -205,7 +205,7 @@ GIRL_SEAT = SEATS[9]
 def run_path(j):
     """kids running to school: half from the bridge (via market), half from the village"""
     if j % 2 == 0: pts = [(BXC + RAMP + 2, BZ + (j % 3 - 1) * 0.8), (MK_X0 + 14, MK_Z0 - 2), (24, 98), (34, 72), (X1 + 2.0, SZ)]
-    else: pts = [(VX - 18, VZ + 8), (44, 40), (36, 62), (X1 + 2.0, SZ)]
+    else: pts = [(VX + 12 * math.cos(GATES[0]), VZ + 12 * math.sin(GATES[0])), gate_pt(GATES[0]), (40, 52), (34, 68), (X1 + 2.0, SZ)]
     return pts
 def along(pts, u):
     L = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]; tot = sum(L); d = clamp(u) * tot
@@ -409,7 +409,7 @@ def overlays(c, T, i, lt, st, nm, Wd):
     if nm == "prev1": label(c, "PREVIOUSLY...", VW / 2, 120, 64, col=WHITE, bg=hx("#2b2d42"), pop=prog(lt, 0.1, 0.35))
     if nm == "prev2":
         term(c, "THE MARKET SQUARE", lt, W_(i, 11))
-        for j in range(3): coin2d(c, VW / 2 - 120 + j * 120, 900, 50, prog(lt, W_(i, 20) + 0.15 * j, 0.3), spin=lt * 2 + j)
+        for j in range(3): coin2d(c, VW / 2 - 120 + j * 120, 900, 50, prog(lt, W_(i, 22) + 0.15 * j, 0.3), spin=lt * 2 + j)
     if nm == "prev3": term(c, "POPULATION: 200", lt, W_(i, 6))
     if nm == "title":
         a = prog(lt, 0.1, 0.5)
@@ -424,8 +424,9 @@ def overlays(c, T, i, lt, st, nm, Wd):
             if p: name_tag(c, p[0], p[1], ("YOU?", "YOUR NAME?", "YOU?")[k_], prog(lt, F_(i, 0.5) + 0.3 * k_, 0.4), bob=T + k_)
         label(c, "STAY TO THE END", VW / 2, 215, 42, col=WHITE, bg=RED, pop=prog(lt, F_(i, 0.15), 0.3))
     if nm == "need":
-        term(c, "NOTHING WRITTEN DOWN", lt, W_(i, 7), bg=RED, col=WHITE)
-        label(c, "ALL IN HIS HEAD", VW / 2, 900, 54, col=OUT, bg=CREAM, pop=prog(lt, W_(i, 13), 0.3))
+        if lt < W_(i, 13): term(c, "TOOLS STILL BREAK", lt, W_(i, 5), bg=hx("#2b2d42"), col=WHITE)
+        else: term(c, "NOTHING WRITTEN DOWN", lt, W_(i, 15), bg=RED, col=WHITE)
+        label(c, "ALL IN HIS HEAD", VW / 2, 900, 54, col=OUT, bg=CREAM, pop=prog(lt, W_(i, 22), 0.3))
     if nm == "count":
         term(c, "THEY CAN'T COUNT THE COINS", lt, W_(i, 9), bg=RED, col=WHITE)
         for j in range(4): coin2d(c, 760 + j * 130, 880, 52, prog(lt, W_(i, 11) + 0.15 * j, 0.3), spin=lt * 3 + j)
@@ -563,7 +564,7 @@ def frame(c, f):
     if G.get("cover"): dist /= G.get("camscale", 1.0)
     cam.orbit(t, yaw, pitch, dist)
     env = env_at(i, lt)
-    sc, sun, env = world_scene(c, cam, T, env, extra_cut=lambda x, z: math.hypot(x - SX, z - SZ) < 24, market_crowd=14 if nm not in ("need", "count", "change", "later", "right") else 6)
+    sc, sun, env = world_scene(c, cam, T, env, extra_cut=lambda x, z: math.hypot(x - SX, z - SZ) < 24 or math.hypot(x - cam.p[0], z - cam.p[2]) < 16, market_crowd=14 if nm not in ("need", "count", "change", "later", "right") else 6)
     ribbon(sc, [(34, 70), (X1 + 2.0, SZ)], 2.4, DIRT)
     school(sc, st, T, night=env[0])
     people(sc, st, T, nm, i, lt)
