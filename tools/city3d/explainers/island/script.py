@@ -1,0 +1,22 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This airport sits on an island that didn't exist forty years ago. Engineers made it out of sand. Here's how you build an island in the sea.", "hook"),
+ ("N", "First, you choose a spot where the sea is shallow, and you study the waves, the currents, and the mud on the seabed.", "spot"),
+ ("N", "Then you build a sea wall, a giant ring of rocks, so the waves can't wash your island away.", "wall"),
+ ("N", "Next come the dredgers. These ships suck up sand from the seabed, far away, and carry it here.", "dredge"),
+ ("N", "Then they spray it through the air in a huge arc. Sailors call it rainbowing.", "rainbow"),
+ ("M", "It looks like a sand fountain!", "fountain"),
+ ("N", "Layer after layer, the sand rises above the water.", "layers"),
+ ("N", "But wet sand is soft, almost like jelly. If you built on it now, the buildings would sink.", "soft"),
+ ("N", "So engineers push thousands of drains deep into the sand, so the water can squeeze out.", "drains"),
+ ("N", "Then giant vibrating probes shake the sand, so the grains pack tightly together.", "vibro"),
+ ("N", "Some islands are also pressed down with extra sand piled on top for months, like a giant weight.", "press"),
+ ("N", "On the edges, concrete blocks with legs lock together, so even storm waves can't move them.", "armor"),
+ ("N", "Engineers test the ground again and again, until it's strong enough to carry a city.", "test"),
+ ("N", "Then come the roads, pipes, power cables, and finally, the buildings.", "build"),
+ ("M", "A whole new island, made by people!", "wow"),
+ ("N", "But some islands still sink a little every year. So engineers keep measuring, and raise the edges when they need to.", "sink"),
+ ("N", "A rock wall, millions of tons of sand, drains, and a good shake. That's how you build an island in the sea!", "outro"),
+ ("J", "What should we build next? A, a city that floats on the water. Or B, a tower that survives earthquakes. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

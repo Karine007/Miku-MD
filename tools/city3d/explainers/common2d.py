@@ -39,3 +39,23 @@ def cta_vertical(c, T, lt, words, A, B, subA, subB, wA, wB, wOr, wTell):
     if p > 0: title(c, "OR", VW / 2, 990, 100, WHITE, pop=p)
     p = prog(lt, at(wTell), 0.35)
     if p > 0: label(c, "TELL ME IN THE COMMENTS!", VW / 2, 1640, 50, col=WHITE, bg=RED, pop=p)
+def widx(words, key, nth=0):
+    """index of the nth word starting with `key` (case-insensitive, punctuation ignored)"""
+    key = key.lower(); n = 0
+    for k, w in enumerate(words):
+        if w[0].lower().strip(".,!?'\"").startswith(key):
+            if n == nth: return k
+            n += 1
+    return 0
+def wat(words, key, nth=0): return words[widx(words, key, nth)][1]
+def sea_chart(c, x0, y0, w, h, lt, i, pts, a, ylab="", col=None):
+    """small line chart in a panel; pts are (u, v) in 0..1 revealed over the line"""
+    panel(c, x0, y0, w, h, a)
+    c.set_source_rgba(0.2, 0.2, 0.28, a); c.set_line_width(4); c.move_to(x0 + 60, y0 + 40); c.line_to(x0 + 60, y0 + h - 50); c.line_to(x0 + w - 40, y0 + h - 50); c.stroke()
+    rev = clamp((lt - F_(i, 0.15)) / F_(i, 0.6)); n = max(2, int(len(pts) * rev))
+    c.set_source_rgba(*(col or RED), a); c.set_line_width(8); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k, (u, v) in enumerate(pts[:n]):
+        X = x0 + 60 + u * (w - 110); Y = y0 + 40 + v * (h - 100)
+        c.move_to(X, Y) if k == 0 else c.line_to(X, Y)
+    c.stroke()
+    if ylab: text(c, ylab, x0 + 80, y0 + 30, 30, OUT, font=FONT_T, anchor="l", bold=False, a=a)

@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "Millions of people drink water that was in the ocean yesterday. Here's how you build a machine that turns seawater into drinking water.", "hook"),
+ ("N", "Seawater is full of salt. If you drink it, your body loses even more water. So the salt has to come out.", "why"),
+ ("N", "First, you lay a pipe far out into the sea, with a cap on top, so fish can swim away instead of getting sucked in.", "intake"),
+ ("N", "On land, big screens catch seaweed, shells, and anything else that floats in.", "screens"),
+ ("N", "Then the water flows through tanks of sand, and very fine filters, to remove tiny particles.", "filters"),
+ ("N", "Now, the most important part. Huge pumps push the water really hard. About thirty times the pressure in a car tire.", "pumps"),
+ ("N", "The water is pressed against a special plastic skin, called a membrane. Its holes are so tiny that water can pass through, but salt can't.", "membrane"),
+ ("M", "It's like a super strainer!", "strainer"),
+ ("N", "The membranes are rolled up inside long tubes. Thousands of them, side by side.", "tubes"),
+ ("N", "The salt that's left behind makes very salty water, called brine. It's spread out far away in the sea, so it doesn't harm sea life.", "brine"),
+ ("N", "The brine still has a lot of pressure. Special machines catch that energy, and use it to push the next batch of seawater.", "energy"),
+ ("N", "The clean water is almost too pure. So a few minerals are added back, for taste, and to protect the pipes.", "minerals"),
+ ("N", "Every drop is tested, before it flows into the city.", "test"),
+ ("M", "So I could drink the ocean?", "drink"),
+ ("N", "After all that work, yes! The biggest plants make enough water for millions of people, every day.", "big"),
+ ("N", "A long pipe, powerful pumps, and a super fine membrane. That's how you turn the sea into drinking water!", "outro"),
+ ("J", "What should we build next? A, the giant sewer tunnels under a city. Or B, a hotel made of ice. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

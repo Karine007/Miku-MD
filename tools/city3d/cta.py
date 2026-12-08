@@ -182,3 +182,87 @@ def lock_icon(c, x, y, s, T):
     c.restore()
 
 ICONS["ISLAND"] = island_icon; ICONS["CANAL LOCK"] = lock_icon
+
+def floatcity_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 0, 230, fill=hx("#4cc9f0"), line=None)
+    bob = 6 * math.sin(T * 1.5)
+    for k, (dx, dy) in enumerate(((-90, 40), (90, 40), (0, -40))):
+        yy = dy + bob * (1 if k % 2 else -1)
+        poly(c, [(dx + 80 * math.cos(a), yy + 34 * math.sin(a)) for a in [TAU * q / 6 for q in range(6)]], fill=hx("#e9ecef"), lw=4)
+        for j, h in enumerate((60, 90, 50)): rrect(c, dx - 45 + j * 32, yy - h, 24, h, 3, fill=[hx("#90e0ef"), hx("#caf0f8"), hx("#ade8f4")][j], lw=3)
+        ell(c, dx + 50, yy - 10, 14, fill=hx("#52b788"), lw=2)
+    for k in range(3):
+        u = (T * 0.4 + k / 3) % 1; ell(c, 0, 150, 60 + 150 * u, 20 + 30 * u, fill=None, line=WHITE, lw=4, a=0.6 * (1 - u))
+    c.restore()
+
+def quake_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    sh = 14 * math.sin(T * 9)
+    rrect(c, -220, 150, 440, 50, 10, fill=hx("#8d6e63"), lw=4)
+    for k in range(4): c.set_source_rgba(*OUT, 1); c.set_line_width(5); c.move_to(-180 + k * 110 + sh, 150); c.line_to(-160 + k * 110 - sh, 200); c.stroke()
+    poly(c, [(-70 + sh, 150), (70 + sh, 150), (35, -200), (-35, -200)], fill=hx("#90e0ef"), lw=5)
+    for k in range(8): c.set_source_rgba(*OUT, 0.6); c.set_line_width(3); y_ = 120 - k * 40; c.move_to(-62 + k * 3.5 + sh * (1 - k / 8), y_); c.line_to(62 - k * 3.5 + sh * (1 - k / 8), y_); c.stroke()
+    ell(c, 0, -60, 30, fill=GOLD, lw=4); c.set_source_rgba(*OUT, 1); c.set_line_width(5); c.move_to(0, -200); c.line_to(0, -90); c.stroke()
+    for sg in (-1, 1): arrow2d(c, sg * 160, 60, 50, RED, 0 if sg > 0 else math.pi)
+    c.restore()
+
+def solar_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 150, -150, 50, fill=GOLD, lw=4)
+    for k in range(9):
+        a = TAU * k / 9 + T * 0.3
+        c.set_source_rgba(*GOLD, 1); c.set_line_width(6); c.move_to(150 + 62 * math.cos(a), -150 + 62 * math.sin(a)); c.line_to(150 + 85 * math.cos(a), -150 + 85 * math.sin(a)); c.stroke()
+    rrect(c, -20, -170, 40, 330, 6, fill=hx("#adb5bd"), lw=4)
+    rrect(c, -35, -200, 70, 50, 10, fill=hx("#ff7b00"), lw=4); glow(c, 0, -175, 80, hx("#ffb703"), 0.5)
+    for k in range(7):
+        a = math.pi * (0.1 + 0.8 * k / 6); px, py = -10 + 200 * math.cos(a) * 1.05, 190 - 60 * math.sin(a)
+        poly(c, [(px - 28, py - 12), (px + 28, py - 12), (px + 22, py + 12), (px - 22, py + 12)], fill=hx("#4361ee"), lw=3)
+        c.set_source_rgba(*GOLD, 0.6); c.set_line_width(2); c.move_to(px, py - 12); c.line_to(0, -170); c.stroke()
+    c.restore()
+
+def cruise_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s); b = 6 * math.sin(T * 1.6)
+    rrect(c, -240, 110, 480, 90, 10, fill=hx("#4cc9f0"), line=None)
+    poly(c, [(-230, 30 + b), (230, 30 + b), (190, 130 + b), (-200, 130 + b)], fill=hx("#1d3557"), lw=5)
+    for k, w in enumerate((380, 330, 280, 200)):
+        rrect(c, -w / 2 - 10, -15 - k * 45 + b, w, 45, 6, fill=WHITE, lw=4)
+        for q in range(int(w / 30)): rrect(c, -w / 2 + q * 30, -2 - k * 45 + b, 16, 14, 3, fill=hx("#90e0ef"), line=None)
+    rrect(c, 60, -230 + b, 50, 60, 8, fill=RED, lw=4)
+    for k in range(3): u = (T * 0.5 + k / 3) % 1; ell(c, 85 + 30 * u, -250 + b - 60 * u, 18 + 20 * u, fill=(0.85, 0.85, 0.88), line=None, a=0.7 * (1 - u))
+    c.restore()
+
+def sewer_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 0, 230, fill=hx("#6c757d"), lw=5); ell(c, 0, 0, 190, fill=hx("#adb5bd"), lw=4)
+    ell(c, 0, 0, 150, fill=hx("#343a40"), lw=4)
+    for k in range(6): ell(c, 0, 0, 150 - k * 22, fill=None, line=hx("#495057"), lw=3, a=0.8)
+    rrect(c, -150, 60, 300, 90, 10, fill=hx("#52796f"), line=None, a=0.95)
+    for k in range(4): u = (T * 0.8 + k / 4) % 1; arrow2d(c, -120 + 240 * u, 100, 30, WHITE, 0, a=0.8 * (1 - abs(u - 0.5) * 2))
+    for a in range(12): ang = TAU * a / 12; ell(c, 210 * math.cos(ang), 210 * math.sin(ang), 8, fill=hx("#495057"), line=None)
+    c.restore()
+
+def icehotel_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rrect(c, -240, 140, 480, 60, 10, fill=WHITE, lw=4)
+    c.new_path(); c.move_to(-200, 150); c.curve_to(-200, -230, 200, -230, 200, 150); c.close_path()
+    c.set_source_rgba(*hx("#caf0f8"), 1); c.fill_preserve(); c.set_source_rgba(*OUT, 1); c.set_line_width(5); c.stroke()
+    for r in (60, 120): c.set_source_rgba(*hx("#90e0ef"), 1); c.set_line_width(3); c.arc(0, 150, 200 - r * 0.0, math.pi, 0) if False else None
+    for k in range(4): c.set_source_rgba(*hx("#90e0ef"), 1); c.set_line_width(3); c.move_to(-190 + k * 4, 80 - k * 70); c.line_to(190 - k * 4, 80 - k * 70); c.stroke()
+    c.new_path(); c.move_to(-50, 150); c.curve_to(-50, 30, 50, 30, 50, 150); c.close_path(); c.set_source_rgba(*hx("#ffb703"), 1); c.fill(); glow(c, 0, 110, 70, hx("#ffd166"), 0.5)
+    for k in range(6): u = (T * 0.25 + k / 6) % 1; ell(c, -200 + 400 * ((k * 0.37) % 1), -200 + 360 * u, 6, fill=WHITE, line=None, a=0.9)
+    c.restore()
+
+def atom_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 0, 220, fill=None, line=hx("#6c757d"), lw=40); ell(c, 0, 0, 220, fill=None, line=hx("#adb5bd"), lw=26)
+    for k, sg in enumerate((1, -1)):
+        a = T * 2.4 * sg + k * math.pi; px, py = 220 * math.cos(a), 220 * math.sin(a)
+        glow(c, px, py, 50, hx("#4cc9f0") if k else hx("#f72585"), 0.8); ell(c, px, py, 16, fill=WHITE, lw=3)
+    ell(c, 0, 0, 70, fill=hx("#ffd166"), lw=5)
+    for k in range(10):
+        a = TAU * k / 10 + T; c.set_source_rgba(*hx("#ff7b00"), 1); c.set_line_width(6); c.move_to(80 * math.cos(a), 80 * math.sin(a)); c.line_to(130 * math.cos(a), 130 * math.sin(a)); c.stroke()
+    c.restore()
+
+ICONS.update({"FLOATING CITY": floatcity_icon, "QUAKE TOWER": quake_icon, "SOLAR TOWER": solar_icon, "CRUISE SHIP": cruise_icon,
+              "SEWER TUNNELS": sewer_icon, "ICE HOTEL": icehotel_icon, "ATOM SMASHER": atom_icon})

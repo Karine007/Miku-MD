@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This giant ship is about to climb a mountain, using only water. Here's how you build a canal lock.", "hook"),
+ ("N", "Some canals have to cross hills. But water always runs downhill, so a canal can't just go up a slope.", "problem"),
+ ("N", "The answer is a staircase made of water. A chain of giant concrete boxes, called locks.", "idea"),
+ ("N", "First, you dig the chambers. Each one is longer than three football fields.", "dig"),
+ ("N", "The walls are made of concrete, thick enough to hold back a small lake.", "walls"),
+ ("N", "At each end, you hang giant steel gates. They're hollow, so they float a little, which makes them easier to swing.", "gates"),
+ ("N", "Inside the walls, you build huge tunnels with valves, to let the water in and out.", "tunnels"),
+ ("N", "Now, a ship sails into the lowest chamber, and the gates close behind it.", "enter"),
+ ("N", "The valves open, and water from the higher lake flows down through the tunnels into the chamber. No pumps at all. Just gravity.", "fill"),
+ ("N", "The water rises, and the ship rises with it, slowly, until it's level with the next step.", "rise"),
+ ("M", "The ship is floating up like a bath toy!", "bath"),
+ ("N", "The front gates open, and the ship moves up into the next chamber. Step by step, it climbs twenty six meters.", "next"),
+ ("N", "Small electric locomotives on tracks help guide the ship, so it doesn't bump the walls.", "mules"),
+ ("N", "At the top, the ship crosses a lake made by a dam, then goes down the other side the same way.", "lake"),
+ ("N", "Every trip uses a lot of fresh water. So newer locks have side basins that save some of it, and use it again.", "save"),
+ ("N", "Concrete boxes, giant gates, and the power of gravity. That's how you build a canal lock!", "outro"),
+ ("J", "What should we build next? A, a tower that makes electricity from sunlight. Or B, a giant cruise ship. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

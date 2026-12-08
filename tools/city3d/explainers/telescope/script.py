@@ -1,0 +1,22 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This telescope mirror is bigger than a house, and so smooth, its bumps are a thousand times thinner than a hair. Here's how you build a giant telescope.", "hook"),
+ ("N", "First, you find a mountain top, high above the clouds, in a dry desert, far away from city lights.", "mountain"),
+ ("N", "You build a road all the way up, because every piece has to be driven up the mountain, very slowly.", "road"),
+ ("N", "The mirror starts as glass, melted inside a spinning oven, so it cools into a curved bowl shape.", "cast"),
+ ("N", "It cools for months, very slowly, so it doesn't crack.", "cool"),
+ ("N", "Then machines polish it for years, checking the shape with lasers, again and again.", "polish"),
+ ("N", "A thin layer of aluminum makes it shine like a mirror.", "coat"),
+ ("M", "It's like a giant shiny bowl!", "shiny"),
+ ("N", "The biggest telescopes use many smaller mirror pieces, fitted together like a honeycomb.", "segments"),
+ ("N", "The mirrors sit in a huge steel frame that turns to point anywhere in the sky, gliding on a thin layer of oil.", "mount"),
+ ("N", "Around it, you build a dome that spins, with a slit that opens to the stars.", "dome"),
+ ("N", "During the day, the dome is cooled down, so the air inside matches the cold night outside.", "chill"),
+ ("N", "Stars twinkle because the air is always moving. So a laser makes a fake star high in the sky.", "laser"),
+ ("N", "Small motors bend a thin mirror hundreds of times every second, to undo the twinkle.", "adaptive"),
+ ("M", "So the stars stop wiggling?", "wiggle"),
+ ("N", "Exactly. And now the telescope can see galaxies billions of light years away.", "galaxies"),
+ ("N", "A dark mountain, a perfect mirror, and a spinning dome. That's how you build a giant telescope!", "outro"),
+ ("J", "What should we build next? A, a giant machine that smashes atoms. Or B, a base on Mars. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]
