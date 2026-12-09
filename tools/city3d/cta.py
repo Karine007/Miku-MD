@@ -266,3 +266,18 @@ def atom_icon(c, x, y, s, T):
 
 ICONS.update({"FLOATING CITY": floatcity_icon, "QUAKE TOWER": quake_icon, "SOLAR TOWER": solar_icon, "CRUISE SHIP": cruise_icon,
               "SEWER TUNNELS": sewer_icon, "ICE HOTEL": icehotel_icon, "ATOM SMASHER": atom_icon})
+
+def granary_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 150, 220, 22, fill=hx("#7bbf6a"), line=None)
+    for xx in (-110, -40, 40, 110): rrect(c, xx - 16, 90, 32, 60, 6, fill=hx("#868e96"), lw=3)        # stone legs keep rats out
+    rrect(c, -150, 70, 300, 26, 8, fill=hx("#adb5bd"), lw=4)
+    rrect(c, -130, -70, 260, 145, 10, fill=hx("#e9c46a"), lw=4)
+    for j in range(4):
+        for i in range(5): rrect(c, -124 + i * 50 + (25 if j % 2 else 0) - 2, -64 + j * 34, 46, 30, 4, fill=hx("#f1d58a") if (i + j) % 2 else hx("#e0bb5c"), lw=2)
+    poly(c, [(-170, -60), (0, -190), (170, -60)], fill=hx("#c0392b"), lw=4)
+    rrect(c, -34, -20, 68, 95, 8, fill=hx("#6d4c41"), lw=4)
+    for xx in (-200, 200):                                                                          # grain sacks
+        ell(c, xx, 118, 30, 34, fill=hx("#d4a373"), lw=3); rrect(c, xx - 10, 78, 20, 12, 4, fill=hx("#b08350"), lw=2)
+    c.restore()
+ICONS["GRANARY"] = granary_icon

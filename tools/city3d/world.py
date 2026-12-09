@@ -295,7 +295,7 @@ def human(sc, P, yaw, T, k=0, s=1.0, walk=0.0, shirt=None, pants=(0.35, 0.3, 0.2
     if dress: F += B(-0.24, base - 0.35 if pose != "sit" else 0.2, -0.16, 0.24, base + 0.2, 0.16, shirt)
     F += B(-0.21, base, -0.11, 0.21, base + 0.62, 0.11, shirt)
     arm = {"stand": (sw * 0.8, -sw * 0.8), "wave": (0.3, -2.7 + 0.35 * math.sin(T * 9)), "carry": (-1.3, -1.3), "chop": (-2.2 + 1.2 * abs(math.sin(T * 4)), -2.2 + 1.2 * abs(math.sin(T * 4))),
-           "sit": (-0.6, -0.6), "write": (-1.0, -0.4), "point": (0.0, -1.6), "cheer": (-2.8, -2.8)}.get(pose, (0, 0))
+           "sit": (-0.6, -0.6), "belly": (-0.75, -0.75), "pull": (-1.9, -1.6), "write": (-1.0, -0.4), "point": (0.0, -1.6), "cheer": (-2.8, -2.8)}.get(pose, (0, 0))
     F += B(-0.31, base + 0.02, -0.07, -0.21, base + 0.6, 0.07, shirt, rx=arm[0], pivot_y=base + 0.58)
     F += B(0.21, base + 0.02, -0.07, 0.31, base + 0.6, 0.07, shirt, rx=arm[1], pivot_y=base + 0.58)
     hy = base + 0.64
