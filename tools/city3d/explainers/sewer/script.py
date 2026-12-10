@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "Under every big city, there's a hidden river that you never see. Here's how you build the giant sewer tunnels under a city.", "hook"),
+ ("N", "Every time you flush a toilet or wash your hands, that dirty water has to go somewhere, far away from people.", "why"),
+ ("N", "First, engineers map the whole city, so every pipe slopes gently downhill. Gravity does the work.", "slope"),
+ ("N", "Small pipes under each street join bigger pipes, like branches joining the trunk of a tree.", "branches"),
+ ("N", "For the giant tunnels, you dig a deep shaft, deeper than a ten floor building.", "shaft"),
+ ("N", "Then a tunnel boring machine is lowered in. Its spinning head chews through the ground, day and night.", "tbm"),
+ ("N", "Behind it, curved concrete pieces are fitted into rings, to hold the tunnel up.", "rings"),
+ ("M", "It's big enough to drive a bus through!", "bus"),
+ ("N", "Every so often, a manhole goes up to the street, so workers can climb down and check the tunnels.", "manhole"),
+ ("N", "When a big storm comes, rainwater rushes in too. So giant underground tanks catch the extra water, and the streets don't flood.", "storm"),
+ ("N", "Where the ground is too flat, pumping stations lift the water up, so it can keep flowing downhill.", "pumps"),
+ ("N", "Finally, everything reaches the treatment plant. Screens catch the trash, and the mud sinks to the bottom of big tanks.", "plant"),
+ ("N", "Then tiny, helpful bacteria eat up the rest of the dirt.", "bacteria"),
+ ("M", "Wait, bugs clean the water?", "bugs"),
+ ("N", "Yes! And at the end, the water is clean enough to go back into the river.", "clean"),
+ ("N", "Downhill pipes, giant tunnels, and hungry bacteria. That's how you build the sewers under a city!", "outro"),
+ ("J", "What should we build next? A, a hotel made of ice. Or B, a launch pad for rockets. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This city has no ground under it. Its houses, parks and streets all float on the sea. Here's how you build a floating city.", "hook"),
+ ("N", "First, you pick a calm bay, sheltered from the big ocean waves, where the water isn't too deep.", "bay"),
+ ("N", "Out at sea, you build a long wall of rocks and concrete blocks, called a breakwater, so big waves break before they reach the city.", "breakwater"),
+ ("N", "Each piece of the city sits on a giant hollow concrete box, called a pontoon. It's built on land, in a dry dock.", "pontoon"),
+ ("N", "Why does heavy concrete float? Because the box is full of air. It pushes away so much water that the sea holds it up.", "why"),
+ ("N", "Then you flood the dock, and tugboats tow the pontoon out to sea.", "tow"),
+ ("M", "A concrete box that floats? It's like a giant boat!", "boat"),
+ ("N", "The pontoons have six sides, so they fit together like a honeycomb, joined by strong, bendy links.", "hex"),
+ ("N", "Steel chains tie the city to the seabed, so it can't drift away, but it can still rise and fall with the tides.", "anchor"),
+ ("N", "On top, you build light buildings, only a few floors high, with the heavy machines down low, so nothing tips over.", "build"),
+ ("N", "Inside each pontoon, water is pumped from tank to tank, to keep it perfectly level.", "level"),
+ ("N", "Solar panels make the electricity, and machines turn rain and seawater into drinking water.", "power"),
+ ("N", "Gardens grow food on the roofs. And under the water, the pontoons become a reef for fish.", "reef"),
+ ("M", "But what if a big storm comes?", "storm"),
+ ("N", "Then the whole city simply rises with the water. A floating city can never flood!", "rise"),
+ ("N", "A calm bay, floating concrete boxes, and strong chains. That's how you build a floating city!", "outro"),
+ ("J", "What should we build next? A, a base on Mars. Or B, a hotel made of ice. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

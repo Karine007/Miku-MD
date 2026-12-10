@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "Thousands of mirrors all point at one tower, and make it glow hotter than lava. Here's how you build a tower that makes electricity from sunlight.", "hook"),
+ ("N", "First, you find a flat, sunny desert, with clear skies almost every day of the year.", "desert"),
+ ("N", "In the middle, you build a concrete tower, taller than a fifty floor building.", "tower"),
+ ("N", "At the top sits the receiver, a ring of metal pipes painted black, to soak up as much heat as possible.", "receiver"),
+ ("N", "Around it, you set up thousands of flat mirrors, called heliostats, in giant circles.", "mirrors"),
+ ("N", "Each mirror has two small motors. A computer turns it all day long, following the sun, so its light always hits the top of the tower.", "track"),
+ ("N", "Up there, the sunlight is so strong that the receiver gets hotter than five hundred degrees.", "hot"),
+ ("M", "It's like a giant magnifying glass!", "glass"),
+ ("N", "Inside the pipes flows melted salt. It soaks up the heat, and runs down into a huge tank.", "salt"),
+ ("N", "The hot salt boils water into steam, and the steam spins a turbine, which makes electricity.", "steam"),
+ ("N", "The cooler salt goes into a second tank, then it's pumped back up the tower to heat up again.", "loop"),
+ ("N", "And here's the clever part. The hot salt stays hot for hours, so the tower keeps making electricity, even at night.", "night"),
+ ("M", "So the sun works the night shift!", "shift"),
+ ("N", "Robots drive between the mirrors, washing off the desert dust, so they keep shining.", "robots"),
+ ("N", "One tower like this can power tens of thousands of homes.", "homes"),
+ ("N", "A sunny desert, thousands of mirrors, and a tank of hot salt. That's how you build a solar power tower!", "outro"),
+ ("J", "What should we build next? A, a tower that survives earthquakes. Or B, an airport runway. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

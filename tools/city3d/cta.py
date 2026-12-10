@@ -281,3 +281,32 @@ def granary_icon(c, x, y, s, T):
         ell(c, xx, 118, 30, 34, fill=hx("#d4a373"), lw=3); rrect(c, xx - 10, 78, 20, 12, 4, fill=hx("#b08350"), lw=2)
     c.restore()
 ICONS["GRANARY"] = granary_icon
+
+def runway_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    poly(c, [(-90, 200), (90, 200), (40, -170), (-40, -170)], fill=hx("#495057"), lw=5)
+    for k in range(6):
+        y0 = 170 - k * 60; w = 6 - k * 0.6; c.set_source_rgba(1, 1, 1, 1); c.set_line_width(w)
+        c.move_to(0, y0); c.line_to(0, y0 - 30); c.stroke()
+    for sg in (-1, 1):
+        for k in range(7): ell(c, sg * (85 - k * 7), 190 - k * 58, 7, fill=GOLD, line=None)
+    text(c, "27", 0, 120, 60, WHITE, font=FONT_T, bold=False)
+    u = (T * 0.35) % 1; px, py = -160 + 330 * u, -40 - 140 * u
+    c.save(); c.translate(px, py); c.rotate(-0.4)
+    rrect(c, -70, -12, 140, 24, 12, fill=WHITE, lw=4); poly(c, [(-10, 0), (30, 0), (-10, -70), (-30, -70)], fill=hx("#a8dadc"), lw=3)
+    poly(c, [(-10, 0), (30, 0), (-10, 70), (-30, 70)], fill=hx("#a8dadc"), lw=3); poly(c, [(-70, 0), (-50, 0), (-62, -36), (-74, -36)], fill=RED, lw=3)
+    c.restore(); c.restore()
+
+def launchpad_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rrect(c, -230, 150, 460, 50, 8, fill=hx("#adb5bd"), lw=4)
+    rrect(c, 90, -200, 36, 350, 4, fill=hx("#e63946"), lw=4)
+    for k in range(7): c.set_source_rgba(*OUT, 0.7); c.set_line_width(3); c.move_to(90, -180 + k * 48); c.line_to(126, -156 + k * 48); c.stroke()
+    rrect(c, 20, -150, 70, 14, 4, fill=hx("#e63946"), lw=3)
+    rrect(c, -30, -190, 60, 300, 26, fill=WHITE, lw=5); poly(c, [(-30, -160), (0, -240), (30, -160)], fill=hx("#1d3557"), lw=4)
+    for sg in (-1, 1): poly(c, [(sg * 30, 40), (sg * 70, 110), (sg * 30, 100)], fill=hx("#1d3557"), lw=4)
+    for k in range(10):
+        u = (T * 0.9 + k / 10) % 1; sg = -1 if k % 2 else 1
+        ell(c, sg * (40 + 180 * u), 150 - 30 * u, 30 + 50 * u, 24 + 30 * u, fill=(0.95, 0.95, 0.97), line=None, a=0.85 * (1 - u))
+    c.restore()
+ICONS["RUNWAY"] = runway_icon; ICONS["LAUNCH PAD"] = launchpad_icon

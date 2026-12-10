@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This machine is a tunnel so big, it crosses under two countries. Inside, tiny particles race at almost the speed of light. Here's how you build a giant machine that smashes atoms.", "hook"),
+ ("N", "First, you dig a tunnel shaped like a ring, a hundred meters underground, and twenty seven kilometers around.", "tunnel"),
+ ("N", "Deep underground, the rock keeps everyone safe from radiation, and holds the machine perfectly still.", "rock"),
+ ("N", "Inside, you lay two thin metal pipes, side by side, all the way around. Then all the air is pumped out, until it's emptier than outer space.", "pipes"),
+ ("N", "Around the pipes, you fit more than a thousand giant magnets, each one as long as a bus.", "magnets"),
+ ("N", "The magnets are cooled with liquid helium, colder than outer space, so electricity flows through them without ever slowing down.", "cold"),
+ ("M", "Colder than space? Brrr!", "brrr"),
+ ("N", "The particles start in a simple bottle of hydrogen gas. Electricity strips the atoms apart, leaving tiny protons.", "bottle"),
+ ("N", "Smaller rings speed them up first, then shoot them into the big ring.", "boost"),
+ ("N", "Electric waves push the protons faster and faster, while the magnets bend their path around the ring.", "push"),
+ ("N", "Soon, they race around the whole ring eleven thousand times every second!", "speed"),
+ ("N", "Two beams fly in opposite directions. At four special points they cross, and the protons smash together.", "smash"),
+ ("N", "Around each crash point sits a detector, as tall as a five floor building. It's like a giant camera, taking millions of pictures every second.", "detector"),
+ ("M", "What do they find?", "find"),
+ ("N", "Tiny new pieces of the universe, that nobody had ever seen before.", "discover"),
+ ("N", "A giant ring, super cold magnets, and a giant camera. That's how you build a machine that smashes atoms!", "outro"),
+ ("J", "What should we build next? A, a base on Mars. Or B, a tower that survives earthquakes. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]

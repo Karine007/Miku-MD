@@ -1,0 +1,21 @@
+# (voice, text, name)   N = narrator (Charon), J = host (Charon), M = child (Zephyr)
+LINES = [
+ ("N", "This ship is longer than three football fields, with water slides, theaters, and a park with real trees. Here's how you build a giant cruise ship.", "hook"),
+ ("N", "A cruise ship isn't built in one piece. It's built as giant steel blocks, each one as big as a house, inside a huge factory hall.", "blocks"),
+ ("N", "Each block already has its pipes, wires and walls fitted inside, before it leaves the hall.", "fitted"),
+ ("N", "Then giant cranes lift the blocks into a dry dock, and welders join them together, like building blocks.", "crane"),
+ ("N", "The bottom goes first. A double hull, two layers of steel, so one small hole can't sink the ship.", "hull"),
+ ("N", "It weighs as much as two hundred jumbo jets. But its wide hull pushes away so much water, that the sea holds it up.", "float"),
+ ("N", "Deep inside, big engines make electricity, which turns propellers in pods that can spin all the way around.", "engines"),
+ ("N", "Small propellers in tunnels push the front sideways, so the ship can park without tugboats.", "thrusters"),
+ ("M", "A ship that parks itself!", "park"),
+ ("N", "Then come the decks, up to eighteen floors, with thousands of cabins, built as ready made boxes and slid inside.", "cabins"),
+ ("N", "On top, you add pools, water slides, and even a park with real trees.", "fun"),
+ ("N", "Under the water, big fins stick out from the sides, to stop the ship rolling in the waves.", "fins"),
+ ("N", "Lifeboats hang along the sides, with enough seats for everyone on board, and more.", "lifeboats"),
+ ("N", "Then the dock is flooded, and the ship floats for the very first time.", "flood"),
+ ("M", "It's like a city on the sea!", "city"),
+ ("N", "Steel blocks, a double hull, and propellers that spin. That's how you build a giant cruise ship!", "outro"),
+ ("J", "What should we build next? A, an airport runway. Or B, a launch pad for rockets. Tell me in the comments!", "cta"),
+ ("J", "Like and subscribe, and see you in the next build!", "sub"),
+]
