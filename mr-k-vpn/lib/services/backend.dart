@@ -1,0 +1,180 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config.dart';
+import 'storage.dart';
+
+/// Talks to the Mr. K Supabase backend (see supabase/schema.sql).
+/// Every call sends the phone's ID and secret; the database checks them.
+class Backend {
+  Backend(this._storage);
+  final Storage _storage;
+
+  static Future<void> init() async {
+    if (!AppConfig.hasBackend) return;
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabaseAnonKey,
+    );
+  }
+
+  bool get enabled => AppConfig.hasBackend;
+
+  SupabaseClient get _db => Supabase.instance.client;
+
+  Map<String, dynamic> get _auth => {
+        'p_device': _storage.deviceId,
+        'p_secret': _storage.deviceSecret,
+      };
+
+  Future<dynamic> _call(String fn, [Map<String, dynamic> args = const {}]) async {
+    if (!enabled) throw const BackendException('no_backend');
+    try {
+      return await _db.rpc(fn, params: {..._auth, ...args});
+    } on PostgrestException catch (e) {
+      // Our SQL functions raise short codes like 'code_not_found'.
+      final code = RegExp(r'^[a-z_]+$').hasMatch(e.message) ? e.message : 'server_error';
+      throw BackendException(code);
+    } catch (_) {
+      throw const BackendException('network_error');
+    }
+  }
+
+  Future<void> register(String version) =>
+      _call('register_device', {'p_version': version});
+
+  Future<Map<String, dynamic>> status() async =>
+      Map<String, dynamic>.from(await _call('get_status') as Map);
+
+  Future<Map<String, dynamic>> activateCode(String code) async =>
+      Map<String, dynamic>.from(
+          await _call('activate_code', {'p_code': code}) as Map);
+
+  Future<Map<String, dynamic>> joinSeller(String invite) async =>
+      Map<String, dynamic>.from(
+          await _call('join_seller', {'p_invite': invite}) as Map);
+
+  Future<Map<String, dynamic>> paymentRequest({
+    required String offerId,
+    required String method,
+    required String phone,
+    required String txnId,
+  }) async =>
+      Map<String, dynamic>.from(await _call('create_payment_request', {
+        'p_offer': offerId,
+        'p_method': method,
+        'p_phone': phone,
+        'p_txn': txnId,
+      }) as Map);
+
+  Future<Map<String, dynamic>> reportUsage(int bytes) async =>
+      Map<String, dynamic>.from(
+          await _call('report_usage', {'p_bytes': bytes}) as Map);
+
+  Future<void> resellerActivate({
+    required String client,
+    required String name,
+    required double gb,
+    required int days,
+  }) =>
+      _call('reseller_activate', {
+        'p_client': client,
+        'p_name': name,
+        'p_gb': gb,
+        'p_days': days,
+      });
+
+  // ------------------------------------------------------------ admin
+
+  Future<Map<String, dynamic>> adminOverview() async =>
+      Map<String, dynamic>.from(await _call('admin_overview') as Map);
+
+  Future<void> decidePayment(String id, bool approve) =>
+      _call('admin_decide_payment', {'p_id': id, 'p_approve': approve});
+
+  Future<List<String>> createCodes({
+    required String name,
+    required double gb,
+    required int days,
+    required int count,
+  }) async =>
+      ((await _call('admin_create_codes', {
+        'p_name': name,
+        'p_gb': gb,
+        'p_days': days,
+        'p_count': count,
+      })) as List)
+          .cast<String>();
+
+  Future<void> grantPlan({
+    required String client,
+    required String name,
+    required double gb,
+    required int days,
+  }) =>
+      _call('admin_grant_plan', {
+        'p_client': client,
+        'p_name': name,
+        'p_gb': gb,
+        'p_days': days,
+      });
+
+  Future<void> saveServer({
+    String? id,
+    required String name,
+    required String link,
+    String country = '',
+    bool enabled = true,
+    int sort = 0,
+  }) =>
+      _call('admin_save_server', {
+        'p_id': id,
+        'p_name': name,
+        'p_link': link,
+        'p_country': country,
+        'p_enabled': enabled,
+        'p_sort': sort,
+      });
+
+  Future<void> deleteServer(String id) =>
+      _call('admin_delete_server', {'p_id': id});
+
+  Future<void> saveOffer({
+    String? id,
+    required String name,
+    required double gb,
+    required int days,
+    required int price,
+    bool enabled = true,
+  }) =>
+      _call('admin_save_offer', {
+        'p_id': id,
+        'p_name': name,
+        'p_gb': gb,
+        'p_days': days,
+        'p_price': price,
+        'p_enabled': enabled,
+      });
+
+  Future<void> setSetting(String key, String value) =>
+      _call('admin_set_setting', {'p_key': key, 'p_value': value});
+
+  Future<void> saveReseller({
+    required String deviceId,
+    String name = '',
+    double addStockGb = 0,
+    bool enabled = true,
+  }) =>
+      _call('admin_save_reseller', {
+        'p_reseller': deviceId,
+        'p_name': name,
+        'p_add_stock_gb': addStockGb,
+        'p_enabled': enabled,
+      });
+}
+
+class BackendException implements Exception {
+  const BackendException(this.code);
+  final String code; // i18n key
+  @override
+  String toString() => code;
+}

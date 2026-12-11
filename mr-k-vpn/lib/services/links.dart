@@ -1,0 +1,344 @@
+import 'dart:convert';
+
+import 'package:flutter_v2ray_client/flutter_v2ray.dart';
+
+import '../config.dart';
+
+/// One server the app can connect to: either added by the user ("mine")
+/// or delivered by the Mr. K backend with an active plan ("plan").
+class VpnServer {
+  VpnServer({
+    required this.id,
+    required this.name,
+    required this.link,
+    this.country = '',
+    this.fromPlan = false,
+  });
+
+  final String id;
+  final String name;
+  final String link;
+  final String country;
+  final bool fromPlan;
+
+  String get protocol => Links.protocolOf(link);
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name': name, 'link': link, 'country': country};
+
+  factory VpnServer.fromJson(Map<String, dynamic> j, {bool fromPlan = false}) =>
+      VpnServer(
+        id: '${j['id']}',
+        name: '${j['name'] ?? ''}',
+        link: '${j['link'] ?? ''}',
+        country: '${j['country'] ?? ''}',
+        fromPlan: fromPlan,
+      );
+}
+
+/// Settings for an SSH tunnel, read from an ssh:// link:
+///
+///   ssh://user:password@host:22?proxy=1.2.3.4:80&payload=BASE64URL&sni=x.com&tls=1#Name
+///
+/// * proxy   – connect through this HTTP proxy / CDN front first (optional)
+/// * payload – HTTP request sent before SSH starts (base64url, optional).
+///             Placeholders: [host] [port] [host_port] [crlf] [cr] [lf] [ua]
+/// * sni     – wrap the connection in TLS with this server name (SSL/TLS mode)
+/// * tls=1   – use TLS even without a custom SNI
+/// * key     – OpenSSH private key (base64url) instead of a password
+class SshSettings {
+  SshSettings({
+    required this.host,
+    required this.port,
+    required this.user,
+    this.password = '',
+    this.privateKey = '',
+    this.proxyHost = '',
+    this.proxyPort = 0,
+    this.payload = '',
+    this.sni = '',
+    this.tls = false,
+  });
+
+  final String host;
+  final int port;
+  final String user;
+  final String password;
+  final String privateKey;
+  final String proxyHost;
+  final int proxyPort;
+  final String payload;
+  final String sni;
+  final bool tls;
+
+  bool get useProxy => proxyHost.isNotEmpty && proxyPort > 0;
+
+  static SshSettings parse(String link) {
+    final uri = Uri.tryParse(link.trim());
+    if (uri == null || uri.scheme != 'ssh') {
+      throw const FormatException('ssh_bad_link');
+    }
+    if (uri.host.isEmpty) throw const FormatException('missing_address');
+    final userInfo = uri.userInfo.split(':');
+    final user = Uri.decodeComponent(userInfo.first);
+    if (user.isEmpty) throw const FormatException('ssh_missing_user');
+    final password =
+        userInfo.length > 1 ? Uri.decodeComponent(userInfo.sublist(1).join(':')) : '';
+    final q = uri.queryParameters;
+    final key = _b64(q['key']);
+    if (password.isEmpty && key.isEmpty) {
+      throw const FormatException('ssh_missing_auth');
+    }
+    var proxyHost = '';
+    var proxyPort = 0;
+    final proxy = q['proxy'] ?? '';
+    if (proxy.isNotEmpty) {
+      final i = proxy.lastIndexOf(':');
+      if (i <= 0) throw const FormatException('ssh_bad_proxy');
+      proxyHost = proxy.substring(0, i);
+      proxyPort = int.tryParse(proxy.substring(i + 1)) ?? 0;
+      if (proxyPort <= 0) throw const FormatException('ssh_bad_proxy');
+    }
+    return SshSettings(
+      host: uri.host,
+      port: uri.hasPort ? uri.port : 22,
+      user: user,
+      password: password,
+      privateKey: key,
+      proxyHost: proxyHost,
+      proxyPort: proxyPort,
+      payload: _b64(q['payload']),
+      sni: q['sni'] ?? '',
+      tls: q['tls'] == '1' || (q['sni'] ?? '').isNotEmpty,
+    );
+  }
+
+  /// Builds an ssh:// link from the form in the app.
+  static String build({
+    required String name,
+    required String host,
+    required int port,
+    required String user,
+    String password = '',
+    String privateKey = '',
+    String proxy = '',
+    String payload = '',
+    String sni = '',
+    bool tls = false,
+  }) {
+    final q = <String, String>{};
+    if (proxy.trim().isNotEmpty) q['proxy'] = proxy.trim();
+    if (payload.trim().isNotEmpty) q['payload'] = _enc(payload);
+    if (privateKey.trim().isNotEmpty) q['key'] = _enc(privateKey.trim());
+    if (sni.trim().isNotEmpty) q['sni'] = sni.trim();
+    if (tls) q['tls'] = '1';
+    final auth = password.isEmpty
+        ? Uri.encodeComponent(user)
+        : '${Uri.encodeComponent(user)}:${Uri.encodeComponent(password)}';
+    final query = q.isEmpty
+        ? ''
+        : '?${q.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
+    return 'ssh://$auth@$host:$port$query#${Uri.encodeComponent(name)}';
+  }
+
+  static String _enc(String s) =>
+      base64Url.encode(utf8.encode(s)).replaceAll('=', '');
+
+  static String _b64(String? s) {
+    if (s == null || s.isEmpty) return '';
+    try {
+      return utf8.decode(base64Url.decode(base64Url.normalize(s)));
+    } catch (_) {
+      throw const FormatException('ssh_bad_payload');
+    }
+  }
+}
+
+class Links {
+  static const supported = ['vless', 'vmess', 'trojan', 'ss', 'ssh'];
+
+  static String protocolOf(String link) {
+    final t = link.trim();
+    if (t.startsWith('{')) return 'json';
+    final i = t.indexOf('://');
+    return i > 0 ? t.substring(0, i).toLowerCase() : '';
+  }
+
+  /// Finds every supported link in a block of text (e.g. a pasted message).
+  static List<String> extract(String text) {
+    final t = text.trim();
+    if (t.startsWith('{')) return [t];
+    final re = RegExp(r'(vless|vmess|trojan|ss|ssh)://[^\s]+', caseSensitive: false);
+    return re.allMatches(t).map((m) => m.group(0)!).toList();
+  }
+
+  /// Returns the display name in the link, or a generic one.
+  static String nameOf(String link) {
+    final p = protocolOf(link);
+    if (p == 'json') return 'JSON';
+    if (p == 'ssh') {
+      final uri = Uri.tryParse(link);
+      final frag = uri?.fragment ?? '';
+      return frag.isNotEmpty ? Uri.decodeComponent(frag) : 'SSH ${uri?.host ?? ''}';
+    }
+    try {
+      final r = V2ray.parseFromURL(link).remark;
+      if (r.isNotEmpty) return r;
+    } catch (_) {}
+    return p.toUpperCase();
+  }
+
+  /// Throws a [FormatException] (message = i18n key) if the link is unusable.
+  static void validate(String link) {
+    final p = protocolOf(link);
+    if (!supported.contains(p) && p != 'json') {
+      throw const FormatException('unsupported_link');
+    }
+    buildXrayConfig(link);
+  }
+
+  /// Turns a link into a complete Xray configuration for the VPN service.
+  ///
+  /// [hotspot] adds HTTP/SOCKS proxies on all interfaces so that devices on
+  /// this phone's hotspot can use the tunnel.
+  static String buildXrayConfig(String link, {bool hotspot = false}) {
+    final p = protocolOf(link);
+    Map<String, dynamic> cfg;
+    switch (p) {
+      case 'ssh':
+        SshSettings.parse(link); // validates
+        cfg = _sshConfig();
+        break;
+      case 'json':
+        cfg = _jsonConfig(link);
+        break;
+      case 'vless':
+      case 'vmess':
+      case 'trojan':
+      case 'ss':
+        final V2RayURL url;
+        try {
+          url = V2ray.parseFromURL(link.trim());
+        } catch (_) {
+          throw const FormatException('damaged_link');
+        }
+        if (url.address.isEmpty) throw const FormatException('missing_address');
+        cfg = jsonDecode(url.getFullConfiguration()) as Map<String, dynamic>;
+        break;
+      default:
+        throw const FormatException('unsupported_link');
+    }
+    _common(cfg, hotspot: hotspot);
+    return jsonEncode(cfg);
+  }
+
+  /// SSH: Xray sends everything to the app's local SOCKS server, which
+  /// carries it through the SSH connection (see ssh_tunnel.dart).
+  static Map<String, dynamic> _sshConfig() => {
+        'log': {'loglevel': 'warning'},
+        'inbounds': <dynamic>[],
+        'outbounds': [
+          {
+            'tag': 'proxy',
+            'protocol': 'socks',
+            'settings': {
+              'servers': [
+                {'address': '127.0.0.1', 'port': AppConfig.sshSocksPort}
+              ]
+            }
+          },
+          {'tag': 'direct', 'protocol': 'freedom'},
+          {'tag': 'blackhole', 'protocol': 'blackhole'},
+        ],
+        // SSH cannot carry UDP: answer DNS ourselves over HTTPS (TCP).
+        'dns': {
+          'servers': ['https://1.1.1.1/dns-query', 'https://8.8.8.8/dns-query']
+        },
+        'routing': {
+          'domainStrategy': 'AsIs',
+          'rules': <dynamic>[],
+        },
+        '_ssh': true,
+      };
+
+  static Map<String, dynamic> _jsonConfig(String text) {
+    final Map<String, dynamic> cfg;
+    try {
+      cfg = jsonDecode(text) as Map<String, dynamic>;
+    } catch (_) {
+      throw const FormatException('bad_json');
+    }
+    final outs = [
+      for (final o in (cfg['outbounds'] as List?) ?? const [])
+        if (o is Map) Map<String, dynamic>.from(o)
+    ];
+    const ok = ['vless', 'vmess', 'trojan', 'shadowsocks', 'socks', 'http'];
+    final proxyIdx = outs.indexWhere((o) => ok.contains(o['protocol']));
+    if (proxyIdx < 0) throw const FormatException('json_no_outbound');
+    // The VPN service expects the proxy to be the first outbound.
+    final proxy = outs.removeAt(proxyIdx);
+    proxy['tag'] = proxy['tag'] ?? 'proxy';
+    outs.insert(0, proxy);
+    cfg['outbounds'] = outs;
+    // Replace inbounds with ours; keep the rest of the user's setup.
+    cfg['inbounds'] = <dynamic>[];
+    return cfg;
+  }
+
+  static void _common(Map<String, dynamic> cfg, {required bool hotspot}) {
+    final isSsh = cfg.remove('_ssh') == true;
+    final outs = [
+      for (final o in cfg['outbounds'] as List) Map<String, dynamic>.from(o as Map)
+    ];
+    if (!outs.any((o) => o['protocol'] == 'dns')) {
+      outs.add({'tag': 'dns-out', 'protocol': 'dns'});
+    }
+    cfg['outbounds'] = outs;
+    final routing = (cfg['routing'] as Map<String, dynamic>?) ?? {};
+    final rules = ((routing['rules'] as List?) ?? []).cast<dynamic>().toList();
+    rules.insertAll(0, [
+      // DNS packets from the VPN go to Xray's DNS resolver.
+      {'type': 'field', 'inboundTag': ['in_proxy'], 'port': '53', 'network': 'udp',
+       'outboundTag': 'dns-out'},
+      // Never send private networks through the tunnel.
+      {'type': 'field', 'ip': ['geoip:private'], 'outboundTag': 'direct'},
+      if (isSsh) {'type': 'field', 'network': 'udp', 'outboundTag': 'blackhole'},
+    ]);
+    routing['rules'] = rules;
+    cfg['routing'] = routing;
+
+    final inbounds = <Map<String, dynamic>>[
+      // Hotspot inbounds first: the VPN service uses the LAST socks inbound.
+      if (hotspot) ...[
+        {
+          'tag': 'hotspot_http',
+          'port': AppConfig.hotspotHttpPort,
+          'listen': '0.0.0.0',
+          'protocol': 'http',
+          'settings': {'allowTransparent': false},
+        },
+        {
+          'tag': 'hotspot_socks',
+          'port': AppConfig.hotspotSocksPort,
+          'listen': '0.0.0.0',
+          'protocol': 'socks',
+          'settings': {'auth': 'noauth', 'udp': !isSsh},
+        },
+      ],
+      {
+        'tag': 'in_proxy',
+        'port': 10807,
+        'listen': '127.0.0.1',
+        'protocol': 'socks',
+        'settings': {'auth': 'noauth', 'udp': true, 'userLevel': 8},
+        'sniffing': {
+          'enabled': true,
+          'destOverride': ['http', 'tls'],
+          'routeOnly': true,
+        },
+      },
+    ];
+    cfg['inbounds'] = inbounds;
+    cfg['log'] = {'loglevel': 'warning'};
+  }
+}

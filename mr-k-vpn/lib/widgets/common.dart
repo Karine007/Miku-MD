@@ -1,0 +1,143 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../i18n.dart';
+
+class Brand {
+  static const bg = Color(0xFF0A0E1A);
+  static const surface = Color(0xFF141A2B);
+  static const surface2 = Color(0xFF1C2438);
+  static const gold = Color(0xFFF5B700);
+  static const green = Color(0xFF22C55E);
+  static const red = Color(0xFFEF4444);
+  static const muted = Color(0xFF8A93A8);
+}
+
+String formatBytes(num bytes) {
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  var v = bytes.toDouble();
+  var i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return '${v.toStringAsFixed(v >= 100 || i == 0 ? 0 : 1)} ${units[i]}';
+}
+
+String formatSpeed(num bytesPerSec) => '${formatBytes(bytesPerSec)}/s';
+
+String formatDate(DateTime d) {
+  final l = d.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}:${two(l.minute)}';
+}
+
+void toast(BuildContext context, String message, {bool error = false}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      backgroundColor: error ? Brand.red : Brand.surface2,
+      behavior: SnackBarBehavior.floating,
+    ));
+}
+
+/// Shows the translated message for an error code (from exceptions).
+void toastError(BuildContext context, Object e) {
+  final code = e is FormatException ? e.message : e.toString();
+  toast(context, t(code), error: true);
+}
+
+Future<void> copyText(BuildContext context, String text, {String? done}) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) toast(context, done ?? t('copied'));
+}
+
+Future<void> openUrl(BuildContext context, String url) async {
+  final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) {
+    await copyText(context, url, done: t('link_copied'));
+  }
+}
+
+Future<bool> confirm(BuildContext context, String title, String body) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('confirm'))),
+      ],
+    ),
+  );
+  return r ?? false;
+}
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+        child: Row(children: [
+          Expanded(
+            child: Text(text.toUpperCase(),
+                style: const TextStyle(
+                    color: Brand.muted,
+                    fontSize: 12,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600)),
+          ),
+          ?trailing,
+        ]),
+      );
+}
+
+class CardBox extends StatelessWidget {
+  const CardBox({super.key, required this.child, this.padding, this.color});
+  final Widget child;
+  final EdgeInsets? padding;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: padding ?? const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color ?? Brand.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: child,
+      );
+}
+
+/// A single-field dialog. Returns the text, or null if cancelled.
+Future<String?> askText(BuildContext context, String title,
+    {String hint = '', String initial = '', bool multiline = false}) {
+  final c = TextEditingController(text: initial);
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: TextField(
+        controller: c,
+        autofocus: true,
+        minLines: multiline ? 3 : 1,
+        maxLines: multiline ? 8 : 1,
+        decoration: InputDecoration(hintText: hint),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('cancel'))),
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, c.text.trim()),
+            child: Text(t('ok'))),
+      ],
+    ),
+  );
+}

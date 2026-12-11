@@ -1,0 +1,108 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'links.dart';
+
+/// Everything the app keeps on the phone.
+class Storage {
+  Storage._(this._p);
+  final SharedPreferences _p;
+
+  static Future<Storage> open() async =>
+      Storage._(await SharedPreferences.getInstance());
+
+  // ------------------------------------------------------------ identity
+
+  /// The phone's public ID (e.g. MK-7KQ2-X9PM), shown to the user and used
+  /// by sellers and the admin. Created once.
+  String get deviceId {
+    var id = _p.getString('device_id');
+    if (id == null) {
+      id = 'MK-${_rand(4)}-${_rand(4)}';
+      _p.setString('device_id', id);
+    }
+    return id;
+  }
+
+  /// Private secret that proves this phone owns its ID. Never shown.
+  String get deviceSecret {
+    var s = _p.getString('device_secret');
+    if (s == null) {
+      final r = Random.secure();
+      s = base64Url.encode(List.generate(32, (_) => r.nextInt(256)));
+      _p.setString('device_secret', s);
+    }
+    return s;
+  }
+
+  static String _rand(int n) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final r = Random.secure();
+    return List.generate(n, (_) => chars[r.nextInt(chars.length)]).join();
+  }
+
+  // ------------------------------------------------------------ servers
+
+  List<VpnServer> get myServers {
+    final raw = _p.getString('my_servers');
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List)
+        .map((e) => VpnServer.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveMyServers(List<VpnServer> list) => _p.setString(
+      'my_servers', jsonEncode(list.map((e) => e.toJson()).toList()));
+
+  /// Last list of plan servers, so the app can reconnect offline.
+  List<VpnServer> get cachedPlanServers {
+    final raw = _p.getString('plan_servers');
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List)
+        .map((e) => VpnServer.fromJson(e as Map<String, dynamic>, fromPlan: true))
+        .toList();
+  }
+
+  Future<void> savePlanServers(List<VpnServer> list) => _p.setString(
+      'plan_servers', jsonEncode(list.map((e) => e.toJson()).toList()));
+
+  String? get selectedServerId => _p.getString('selected_server');
+  set selectedServerId(String? v) => v == null
+      ? _p.remove('selected_server')
+      : _p.setString('selected_server', v);
+
+  // ------------------------------------------------------------ settings
+
+  bool get autoFailover => _p.getBool('auto_failover') ?? true;
+  set autoFailover(bool v) => _p.setBool('auto_failover', v);
+
+  bool get hotspotSharing => _p.getBool('hotspot') ?? false;
+  set hotspotSharing(bool v) => _p.setBool('hotspot', v);
+
+  bool get autoReconnect => _p.getBool('auto_reconnect') ?? true;
+  set autoReconnect(bool v) => _p.setBool('auto_reconnect', v);
+
+  /// '' = follow the phone, otherwise 'fr' or 'en'.
+  String get language => _p.getString('language') ?? '';
+  set language(String v) => _p.setString('language', v);
+
+  /// Apps (package names) that skip the VPN.
+  List<String> get bypassApps => _p.getStringList('bypass_apps') ?? [];
+  set bypassApps(List<String> v) => _p.setStringList('bypass_apps', v);
+
+  /// Cached status from the backend (plan, offers, settings...).
+  Map<String, dynamic>? get cachedStatus {
+    final raw = _p.getString('status');
+    return raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  set cachedStatus(Map<String, dynamic>? v) => v == null
+      ? _p.remove('status')
+      : _p.setString('status', jsonEncode(v));
+
+  /// Bytes used but not yet reported to the backend.
+  int get unreportedBytes => _p.getInt('unreported') ?? 0;
+  set unreportedBytes(int v) => _p.setInt('unreported', v);
+}
