@@ -310,3 +310,20 @@ def launchpad_icon(c, x, y, s, T):
         ell(c, sg * (40 + 180 * u), 150 - 30 * u, 30 + 50 * u, 24 + 30 * u, fill=(0.95, 0.95, 0.97), line=None, a=0.85 * (1 - u))
     c.restore()
 ICONS["RUNWAY"] = runway_icon; ICONS["LAUNCH PAD"] = launchpad_icon
+
+def healer_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 150, 220, 22, fill=hx("#7bbf6a"), line=None)
+    rrect(c, -140, -40, 280, 190, 10, fill=hx("#f4e1c1"), lw=4)                          # cottage
+    poly(c, [(-170, -30), (0, -170), (170, -30)], fill=hx("#8d6e63"), lw=4)              # thatch roof
+    for q in range(5): c.set_source_rgb(*hx("#6d4c41")); c.set_line_width(3); c.move_to(-150 + q * 75, -30); c.line_to(-40 + q * 20, -150); c.stroke()
+    rrect(c, -30, 40, 60, 110, 8, fill=hx("#6d4c41"), lw=4)                              # door
+    rrect(c, -115, 10, 60, 50, 6, fill=hx("#a8dadc"), lw=4)                              # window
+    for q in range(3):                                                                   # herbs drying under the eave
+        xx = 55 + q * 30; c.set_source_rgb(*OUT); c.set_line_width(3); c.move_to(xx, -30); c.line_to(xx, 0); c.stroke()
+        for j in range(4): ell(c, xx + (j % 2) * 10 - 5, 5 + j * 10, 9, 6, fill=hx("#52b788") if q % 2 else hx("#2d6a4f"), lw=2)
+    poly(c, [(150, 150), (160, 95), (250, 95), (260, 150)], fill=hx("#adb5bd"), lw=4)    # mortar + pestle
+    rrect(c, 215, 30 + 4 * math.sin(T * 3), 18, 80, 8, fill=hx("#ced4da"), lw=3, a=1.0)
+    for j in range(3): ell(c, 180 + j * 22, 92, 10, 6, fill=hx("#52b788"), lw=2)
+    c.restore()
+ICONS["HEALER"] = healer_icon
