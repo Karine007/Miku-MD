@@ -219,6 +219,7 @@ begin
   v_result := jsonb_build_object(
     'device_id', p_device,
     'is_admin', _is_admin(p_device),
+    'needs_admin', not exists (select 1 from admins),
     'plan', case when s.device_id is null then null else jsonb_build_object(
         'name', s.plan_name, 'data_limit', s.data_limit,
         'data_used', s.data_used, 'expires_at', s.expires_at,
@@ -500,6 +501,18 @@ begin
   return (select to_jsonb(r) from resellers r where device_id = v_id);
 end $$;
 
+-- The very first phone to call this becomes the admin. After that it is
+-- locked: more admins can only be added with add_admin() in the SQL editor.
+create or replace function claim_admin(p_device text, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform _auth(p_device, p_secret);
+  lock table admins in exclusive mode;
+  if exists (select 1 from admins) then raise exception 'admin_exists'; end if;
+  insert into admins(device_id) values (p_device);
+  return get_status(p_device, p_secret);
+end $$;
+
 -- ---------------------------------------------------------------- bootstrap
 -- Run ONCE by hand in the SQL editor to make your own phone the admin:
 --   select add_admin('MK-XXXX-XXXX');   -- your ID from the app's Settings tab
@@ -519,6 +532,7 @@ grant execute on function
   join_seller(text, text, text),
   create_payment_request(text, text, uuid, text, text, text),
   report_usage(text, text, bigint),
+  claim_admin(text, text),
   reseller_activate(text, text, text, text, numeric, int),
   admin_overview(text, text),
   admin_decide_payment(text, text, uuid, boolean),

@@ -15,6 +15,31 @@ class SettingsScreen extends StatelessWidget {
     final st = app.storage;
     final reconnectNote = app.state == VpnState.connected ? t('applies_next_connect') : null;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+      if (app.needsAdmin && !app.isAdmin) ...[
+        SectionTitle(t('administration')),
+        CardBox(
+          color: Brand.gold.withValues(alpha: 0.12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('claim_admin_desc')),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              icon: const Icon(Icons.admin_panel_settings),
+              label: Text(t('claim_admin')),
+              onPressed: () async {
+                if (!await confirm(context, t('claim_admin'), t('claim_admin_confirm'))) {
+                  return;
+                }
+                try {
+                  await app.applyResult(app.backend.claimAdmin());
+                  if (context.mounted) toast(context, t('admin_claimed'));
+                } catch (e) {
+                  if (context.mounted) toastError(context, e);
+                }
+              },
+            ),
+          ]),
+        ),
+      ],
       if (app.isAdmin) ...[
         SectionTitle(t('administration')),
         CardBox(

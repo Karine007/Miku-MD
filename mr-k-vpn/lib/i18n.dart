@@ -149,6 +149,12 @@ const _en = <String, String>{
   // settings
   'administration': 'Administration',
   'open_admin': 'Open the admin space',
+  'claim_admin': 'Become administrator',
+  'claim_admin_desc':
+      'No administrator yet. If you own this app, tap below: this phone becomes the admin. Only the first phone can do this.',
+  'claim_admin_confirm': 'Make this phone the administrator of Mr. K VPN? This cannot be undone from the app.',
+  'admin_claimed': 'This phone is now the administrator.',
+  'admin_exists': 'An administrator already exists.',
   'connection': 'Connection',
   'auto_reconnect': 'Reconnect automatically',
   'auto_reconnect_desc': 'If the SSH connection drops, reconnect by itself.',
@@ -402,6 +408,12 @@ const _fr = <String, String>{
 
   'administration': 'Administration',
   'open_admin': 'Ouvrir l\'espace administrateur',
+  'claim_admin': 'Devenir administrateur',
+  'claim_admin_desc':
+      'Pas encore d\'administrateur. Si cette appli est à vous, touchez ci-dessous : ce téléphone devient l\'administrateur. Seul le premier téléphone peut le faire.',
+  'claim_admin_confirm': 'Faire de ce téléphone l\'administrateur de Mr. K VPN ? Impossible d\'annuler depuis l\'appli.',
+  'admin_claimed': 'Ce téléphone est maintenant l\'administrateur.',
+  'admin_exists': 'Un administrateur existe déjà.',
   'connection': 'Connexion',
   'auto_reconnect': 'Reconnexion automatique',
   'auto_reconnect_desc': 'Si la connexion SSH coupe, se reconnecter tout seul.',

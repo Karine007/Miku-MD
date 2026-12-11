@@ -63,6 +63,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? get plan => remote?['plan'] as Map<String, dynamic>?;
   bool get planActive => plan?['active'] == true;
   bool get isAdmin => remote?['is_admin'] == true;
+  bool get needsAdmin => remote?['needs_admin'] == true;
   Map<String, dynamic>? get reseller => remote?['reseller'] as Map<String, dynamic>?;
   Map<String, dynamic>? get seller => remote?['seller'] as Map<String, dynamic>?;
   Map<String, dynamic> get settings =>

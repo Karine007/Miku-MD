@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
@@ -9,12 +13,51 @@ class Backend {
   Backend(this._storage);
   final Storage _storage;
 
+  /// Picks the backend: the last saved remote settings, refreshed from
+  /// [AppConfig.remoteConfigUrl] when online, else the built-in values.
   static Future<void> init() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('backend_config');
+    if (saved != null) _apply(saved);
+    final fresh = await _fetchRemote()
+        .timeout(const Duration(seconds: 4), onTimeout: () => null);
+    if (fresh != null && _apply(fresh)) {
+      await prefs.setString('backend_config', fresh);
+    }
     if (!AppConfig.hasBackend) return;
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseAnonKey,
     );
+  }
+
+  static bool _apply(String json) {
+    try {
+      final m = jsonDecode(json) as Map<String, dynamic>;
+      final url = '${m['supabase_url'] ?? ''}'.trim();
+      final key = '${m['supabase_anon_key'] ?? ''}'.trim();
+      if (!url.startsWith('https://') || key.isEmpty) return false;
+      AppConfig.supabaseUrl = url;
+      AppConfig.supabaseAnonKey = key;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<String?> _fetchRemote() async {
+    if (AppConfig.remoteConfigUrl.isEmpty) return null;
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+    try {
+      final req = await client.getUrl(Uri.parse(AppConfig.remoteConfigUrl));
+      final res = await req.close().timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) return null;
+      return await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 6));
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
   }
 
   bool get enabled => AppConfig.hasBackend;
@@ -84,6 +127,9 @@ class Backend {
       });
 
   // ------------------------------------------------------------ admin
+
+  Future<Map<String, dynamic>> claimAdmin() async =>
+      Map<String, dynamic>.from(await _call('claim_admin') as Map);
 
   Future<Map<String, dynamic>> adminOverview() async =>
       Map<String, dynamic>.from(await _call('admin_overview') as Map);
