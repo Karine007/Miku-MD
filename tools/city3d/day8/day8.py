@@ -102,7 +102,7 @@ def drying(sc, a):
 # ------------------------------------------------------------------ people
 def people(sc, st, T, nm, i, lt):
     if nm == "join0":
-        for kk, ox, oz, s, dress, shirt in FAMILY: human(sc, at(FAM_AT[0] + ox, FAM_AT[1] + oz), -1.9, T, k=kk, s=s, dress=dress, shirt=shirt, cast=True)
+        for kk, ox, oz, s, dress, shirt in FAMILY: human(sc, at(FAM_AT[0] + ox, FAM_AT[1] + oz), math.pi / 2 + 0.25, T, k=kk, s=s, dress=dress, shirt=shirt, cast=True)
     if nm == "carve":
         human(sc, at(WX + 1.0, WZ + 2.6), math.pi + 0.2, T, k=91, pose="chop", cast=True)
     if nm in ("need",):
@@ -140,7 +140,7 @@ def people(sc, st, T, nm, i, lt):
         u = (T * 0.25) % 1; x = GX + lerp(-1.8, 1.8, abs(2 * u - 1)); z = GZ - 1.9 + 0.4 * math.sin(T)
         cat(sc, at(x, z), math.pi / 2 if u < 0.5 else -math.pi / 2, T)
     if nm == "cat":
-        girl(sc, at(GX + HXW + 1.2, GZ - HZD - 1.4), -2.6, T, pose="point")
+        girl(sc, at(GX + HXW + 0.6, GZ - 4.4), -0.9, T, pose="point")
     if st["winter_q"]:
         for j in range(7):
             P = (STEPS_X0 + 3.2 + j * 1.15, GZ + 0.2 * math.sin(j)); rr = random.Random(j + 900)
@@ -208,9 +208,9 @@ def cams(nm, st, lt, i):
     G = GC; GL = V(GX, PB - 0.4, GZ); GS = V(STEPS_X0, FL - 0.4, GZ)
     d = {
         "prev1": (Vc, 0.3 + 0.03 * lt, 0.45, 150), "prev2": (WC, 0.85 + 0.03 * lt, 0.3, 16), "prev3": (on_bridge(-12, 0, 0.5), 0.55 + 0.02 * lt, 0.2, 40),
-        "title": (at(GX + 10, GZ, 3), 0.75 + 0.03 * lt, 0.32, 120), "join0": (at(FAM_AT[0] + 0.5, FAM_AT[1], 1.2), 1.15 + 0.02 * lt, 0.16, 11),
+        "title": (at(GX + 10, GZ, 3), 0.75 + 0.03 * lt, 0.32, 120), "join0": (at(FAM_AT[0] - 1.5, FAM_AT[1], 1.6), 1.82 + 0.02 * lt, 0.14, 10),
         "carve": (V(WX + 0.9, GY + 0.6, WZ + 1.0), 0.95 + 0.02 * lt, 0.18, 6.5),
-        "need": (HS + V(1, 0.5, 0), 2.3 + 0.02 * lt, 0.35, 11), "rats": (HS, 2.4 + 0.02 * lt, 0.4, 7.5), "sad": (at(HALL_SACKS[0] + 4.4, HALL_SACKS[1] + 2.2, 0.6), 2.5, 0.08, 3.6),
+        "need": (HS + V(1, 0.5, 0), 2.3 + 0.02 * lt, 0.35, 11), "rats": (HS, 2.4 + 0.02 * lt, 0.4, 7.5), "sad": (at(HALL_SACKS[0] + 4.4, HALL_SACKS[1] + 2.4, 0.55), 1.2, 0.1, 3.4),
         "math": (HS, 2.2 + 0.02 * lt, 0.3, 12), "idea": (G, 0.95 + 0.03 * lt, 0.35, 40),
         "ch1": (G, 1.1, 0.45, 60), "spot": (at(GX - 8, GZ - 10, 2), 0.9 + 0.015 * lt, 0.62, 150), "legs": (GL, 0.9 + 0.03 * lt, 0.3, 18),
         "caps": (V(GX + 2.4, PB - 0.4, GZ + 3.3), 0.75 + 0.02 * lt, 0.12, 5.5), "air": (V(GX, PB - 0.8, GZ - 1.5), 1.45 + 0.02 * lt, 0.05, 9),
@@ -220,7 +220,7 @@ def cams(nm, st, lt, i):
         "steps": (GS + V(0.8, 0, 0), 2.6 + 0.02 * lt, 0.15, 6), "join1": (G, -0.3 + 0.02 * lt, 0.3, 26),
         "bins": (V(GX - 1.0, FL + 0.8, GZ - 1.6), 0.55 + 0.02 * lt, 0.7, 10), "ch4": (at(-8, -55, 3), 0.9, 0.45, 70),
         "harvest": (at(GX - 2, GZ - 6, 1.5), 0.9 + 0.02 * lt, 0.4, 42), "carry": (V(STEPS_X0 + 2, FL - 0.8, GZ), 1.25 + 0.03 * lt, 0.25, 15),
-        "full": (V(GX - 1.0, FL + 1.2, GZ - 1.6), 0.6 + 0.02 * lt, 0.65, 11), "cat": (V(GX, PB - 1.0, GZ - 1.9), 1.0, 0.12, 6),
+        "full": (V(GX - 1.0, FL + 1.2, GZ - 1.6), 0.6 + 0.02 * lt, 0.65, 11), "cat": (V(GX + 0.5, PB - 0.6, GZ - 1.9), 1.62, 0.14, 6.5),
         "winter": (V(STEPS_X0 + 3, FL - 0.5, GZ), 1.1 + 0.02 * lt, 0.25, 20), "safe": (G, 0.8 + 0.03 * lt, 0.3, 26),
         "end2": (G, 0.95 + 0.03 * lt, 0.3, 30), "recap": (at(40, 10, 2), 0.7 + 0.02 * lt, 0.55, 170), "grow": (on_bridge(-12, 0, 0.5), 0.55 + 0.02 * lt, 0.2, 40),
         "plows": (at(FIELDS[1] - 5, FIELDS[3] - 4, 0.8), 0.6 + 0.02 * lt, 0.25, 9), "cta": (G, 0.6, 0.3, 60), "sub": (G + V(4, 0, 0), 0.95 + 0.02 * lt, 0.3, 26)}
@@ -281,7 +281,7 @@ def scale_panel(c, lt, i, T):
     for q in range(40):
         r = random.Random(q); ell(c, r.uniform(-620, -260), r.uniform(-50, 110), 7, 4, fill=hx("#c9962f"), line=None)
     text(c, "20 TONNES", -440, 180, 48, OUT, font=FONT_T, bold=False)
-    title(c, "=", 0, 0, 120, OUT)
+    for dy in (-22, 22): rrect(c, -60, dy - 10, 120, 20, 8, fill=OUT, line=None)
     b = prog(lt, wat(i, "four"), 0.4)
     for q in range(4):
         e = prog(lt, wat(i, "four") + 0.15 * q, 0.3)
@@ -476,7 +476,7 @@ def frame(c, f):
     ribbon(sc, [(44, 44), (WX - 2, WZ - 1)], 2.2, DIRT)
     well_top(sc, WELL_DONE, T); carve_stones(sc, st["carve"])
     pen_and_outhouse(sc, T)
-    if after(i, "spot"): ribbon(sc, [(STEPS_X0 + 2.6, GZ), (GX + 14, GZ + 2), (40, -10)], 2.0, DIRT)
+    if after(i, "spot"): ribbon(sc, [(STEPS_X0 + 2.6, GZ), (GX + 12, GZ + 4), (16, -15)], 2.0, DIRT)
     fields_gold(sc, st["gold_fields"]); drying(sc, st["dry"])
     granary(sc, st["g"], T, night=env[0])
     if st["hall"]: hall_sacks(sc, T, st["rats_on"], st["rot"])

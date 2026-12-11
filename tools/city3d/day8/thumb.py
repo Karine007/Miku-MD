@@ -9,8 +9,8 @@ D.G["cover"] = True
 def shot(nm, fr, out):
     i = D.IDX[nm]; T = D.TL[i][0] + (D.TL[i][1] - D.TL[i][0]) * fr
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1920, 1080); c = cairo.Context(s); D.frame(c, int(T * 30)); s.write_to_png(out)
-shot("rats", 0.7, "_a.png"); shot("full", 0.8, "_b.png")
-A = ImageEnhance.Color(Image.open("_a.png").convert("RGB")).enhance(1.2); B = ImageEnhance.Color(Image.open("_b.png").convert("RGB")).enhance(1.35)
+D.G["camscale"] = 1.15; shot("rats", 0.9, "_a.png"); D.G["camscale"] = 1.0; shot("carry", 0.55, "_b.png")
+A = ImageEnhance.Brightness(ImageEnhance.Color(Image.open("_a.png").convert("RGB")).enhance(1.25)).enhance(1.4); B = ImageEnhance.Color(Image.open("_b.png").convert("RGB")).enhance(1.35)
 out = Image.new("RGB", (1920, 1080)); out.paste(A.crop((480, 0, 1440, 1080)), (0, 0)); out.paste(B.crop((480, 0, 1440, 1080)), (960, 0)); out.save("_c.png")
 s = cairo.ImageSurface.create_from_png("_c.png"); c = cairo.Context(s)
 c.set_source_rgb(1, 1, 1); c.move_to(960, 0); c.line_to(960, 1080); c.set_line_width(14); c.stroke()

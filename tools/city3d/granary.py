@@ -2,7 +2,7 @@
 tile roof, oak door, stone steps with a rat gap, grain bins inside. Shared by Day 8 and every later episode."""
 from world import *
 
-GX, GZ = 28.0, -24.0                         # centre of the granary
+GX, GZ = 4.0, -30.0                         # centre of the granary
 HXW, HZD = 3.2, 4.2                          # half width (x) / half length (z) of the floor
 LEGS = [(x, z) for x in (-2.4, 0.0, 2.4) for z in (-3.3, -1.1, 1.1, 3.3)]
 LEG_ORDER = sorted(range(12), key=lambda k: (LEGS[k][1], LEGS[k][0]))
