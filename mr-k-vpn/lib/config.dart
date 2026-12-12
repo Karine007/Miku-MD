@@ -18,6 +18,11 @@ class AppConfig {
   static bool get hasBackend =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
+  /// Owner's WhatsApp number with country code, digits only (e.g. 2376XXXXXXXX).
+  /// Set at build time from owner.json (kept out of git):
+  ///   flutter build apk --dart-define-from-file=owner.json
+  static const ownerWhatsapp = String.fromEnvironment('OWNER_WHATSAPP');
+
   /// Local port of the SOCKS server that carries SSH tunnels.
   static const sshSocksPort = 10820;
 

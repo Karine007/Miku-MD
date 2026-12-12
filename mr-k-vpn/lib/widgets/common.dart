@@ -141,3 +141,40 @@ Future<String?> askText(BuildContext context, String title,
     ),
   );
 }
+
+/// "Contact Mr. K on WhatsApp" button. Uses the admin's WhatsApp setting,
+/// or the owner's number built into the app.
+class WhatsAppContactCard extends StatelessWidget {
+  const WhatsAppContactCard({super.key, required this.number, required this.deviceId});
+  final String number; // digits with country code
+  final String deviceId;
+
+  static String pretty(String digits) {
+    if (digits.startsWith('237') && digits.length == 12) {
+      final n = digits.substring(3);
+      return '+237 ${n.substring(0, 3)} ${n.substring(3, 6)} ${n.substring(6)}';
+    }
+    return '+$digits';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (number.isEmpty) return const SizedBox.shrink();
+    final msg = Uri.encodeComponent(t('help_message', [deviceId]));
+    return Material(
+      color: const Color(0xFF128C7E).withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(16),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        leading: const CircleAvatar(
+          backgroundColor: Color(0xFF25D366),
+          child: Icon(Icons.chat, color: Colors.white),
+        ),
+        title: Text(t('contact_owner')),
+        subtitle: Text(pretty(number), style: const TextStyle(color: Brand.muted)),
+        trailing: const Icon(Icons.open_in_new, size: 18),
+        onTap: () => openUrl(context, 'https://wa.me/$number?text=$msg'),
+      ),
+    );
+  }
+}

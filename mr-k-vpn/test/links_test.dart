@@ -111,4 +111,29 @@ void main() {
     expect(() => SshSettings.parse('ssh://host.com:22'), throwsA(isA<FormatException>()));
     expect(() => SshSettings.parse('ssh://bob@host.com:22'), throwsA(isA<FormatException>()));
   });
+
+  test('custom SNI replaces the TLS server name', () {
+    final c = cfg(vless);
+    expect(Links.supportsSni(vless), isTrue);
+    final withSni = jsonDecode(Links.buildXrayConfig(vless, sni: 'my.sni.test'))
+        as Map<String, dynamic>;
+    final tls = (withSni['outbounds'] as List).first['streamSettings']['tlsSettings'];
+    expect(tls['serverName'], 'my.sni.test');
+    expect(c['outbounds'][0]['streamSettings']['tlsSettings']['serverName'], 'example.com');
+  });
+
+  test('custom SNI is refused for servers without TLS', () {
+    const plain = 'vless://11111111-2222-3333-4444-555555555555@p.example.com:80?type=ws#plain';
+    expect(Links.supportsSni(plain), isFalse);
+    expect(() => Links.buildXrayConfig(plain, sni: 'x.test'),
+        throwsA(predicate((e) => e is FormatException && e.message == 'sni_needs_tls')));
+  });
+
+  test('SSH withSni turns on TLS with that name', () {
+    final s = SshSettings.parse('ssh://u:p@h.example.com:443#x').withSni('my.sni.test');
+    expect(s.tls, isTrue);
+    expect(s.sni, 'my.sni.test');
+    expect(s.host, 'h.example.com');
+    expect(Links.supportsSni('ssh://u:p@h.example.com:443#x'), isTrue);
+  });
 }

@@ -73,6 +73,20 @@ class SshSettings {
 
   bool get useProxy => proxyHost.isNotEmpty && proxyPort > 0;
 
+  /// Same settings, wrapped in TLS with this server name (SNI).
+  SshSettings withSni(String serverName) => SshSettings(
+        host: host,
+        port: port,
+        user: user,
+        password: password,
+        privateKey: privateKey,
+        proxyHost: proxyHost,
+        proxyPort: proxyPort,
+        payload: payload,
+        sni: serverName,
+        tls: true,
+      );
+
   static SshSettings parse(String link) {
     final uri = Uri.tryParse(link.trim());
     if (uri == null || uri.scheme != 'ssh') {
@@ -201,7 +215,9 @@ class Links {
   ///
   /// [hotspot] adds HTTP/SOCKS proxies on all interfaces so that devices on
   /// this phone's hotspot can use the tunnel.
-  static String buildXrayConfig(String link, {bool hotspot = false}) {
+  /// [sni] replaces the TLS server name (custom SNI mode). For VLESS /
+  /// VMess / Trojan it needs a server that uses TLS.
+  static String buildXrayConfig(String link, {bool hotspot = false, String? sni}) {
     final p = protocolOf(link);
     Map<String, dynamic> cfg;
     switch (p) {
@@ -228,8 +244,36 @@ class Links {
       default:
         throw const FormatException('unsupported_link');
     }
+    if (sni != null && sni.isNotEmpty && p != 'ssh') _applySni(cfg, sni);
     _common(cfg, hotspot: hotspot);
     return jsonEncode(cfg);
+  }
+
+  /// True if [link] can use a custom SNI (SSH always; others need TLS).
+  static bool supportsSni(String link) {
+    final p = protocolOf(link);
+    if (p == 'ssh') return true;
+    try {
+      final cfg = jsonDecode(buildXrayConfig(link)) as Map<String, dynamic>;
+      final stream = ((cfg['outbounds'] as List).first as Map)['streamSettings'] as Map?;
+      return stream?['security'] == 'tls';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static void _applySni(Map<String, dynamic> cfg, String sni) {
+    final out0 = Map<String, dynamic>.from((cfg['outbounds'] as List).first as Map);
+    final stream = Map<String, dynamic>.from((out0['streamSettings'] as Map?) ?? {});
+    if (stream['security'] != 'tls') throw const FormatException('sni_needs_tls');
+    final tls = Map<String, dynamic>.from((stream['tlsSettings'] as Map?) ?? {});
+    tls['serverName'] = sni;
+    tls['allowInsecure'] = true;
+    stream['tlsSettings'] = tls;
+    out0['streamSettings'] = stream;
+    final outs = List<dynamic>.from(cfg['outbounds'] as List);
+    outs[0] = out0;
+    cfg['outbounds'] = outs;
   }
 
   /// SSH: Xray sends everything to the app's local SOCKS server, which

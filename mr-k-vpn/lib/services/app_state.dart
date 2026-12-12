@@ -71,6 +71,12 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> get offers =>
       ((remote?['offers'] as List?) ?? []).cast<Map<String, dynamic>>();
 
+  /// WhatsApp number for the contact button: admin setting, else built-in.
+  String get contactWhatsapp {
+    final fromAdmin = '${settings['whatsapp'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), '');
+    return fromAdmin.isNotEmpty ? fromAdmin : AppConfig.ownerWhatsapp;
+  }
+
   bool get updateAvailable {
     final latest = '${settings['latest_version'] ?? ''}';
     return latest.isNotEmpty && appVersion.isNotEmpty && _newer(latest, appVersion);
@@ -227,9 +233,30 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The SNI to use for this connection, or null in normal mode.
+  String? get activeSni {
+    final sni = storage.customSni.trim();
+    return storage.connectionMode == 'sni' && sni.isNotEmpty ? sni : null;
+  }
+
+  /// Starts a connection in normal mode or custom SNI mode (from the tabs).
+  Future<void> startIn(String mode, VpnServer server) async {
+    storage.connectionMode = mode;
+    selectServer(server);
+    if (state == VpnState.connected || state == VpnState.connecting) {
+      await disconnect();
+    }
+    await connect();
+  }
+
   Future<void> connect() async {
     final first = selectedServer;
     lastError = null;
+    if (storage.connectionMode == 'sni' && activeSni == null) {
+      lastError = 'enter_sni';
+      notifyListeners();
+      return;
+    }
     if (first == null) {
       lastError = backend.enabled && !planActive ? 'need_plan' : 'no_server';
       notifyListeners();
@@ -255,7 +282,9 @@ class AppState extends ChangeNotifier {
     final candidates = <VpnServer>[first];
     if (storage.autoFailover) {
       candidates.addAll(allServers.where((s) =>
-          s.id != first.id && (!s.fromPlan || planActive)));
+          s.id != first.id &&
+          (!s.fromPlan || planActive) &&
+          (activeSni == null || Links.supportsSni(s.link))));
     }
     for (final server in candidates) {
       if (_userStopped) break;
@@ -277,14 +306,16 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> _connectTo(VpnServer server) async {
-    log('Connecting to ${server.name} (${server.protocol.toUpperCase()})');
+    final sni = activeSni;
+    log('Connecting to ${server.name} (${server.protocol.toUpperCase()})'
+        '${sni != null ? ' with SNI $sni' : ''}');
     connectedServer = server;
     notifyListeners();
     try {
       final config =
-          Links.buildXrayConfig(server.link, hotspot: storage.hotspotSharing);
+          Links.buildXrayConfig(server.link, hotspot: storage.hotspotSharing, sni: sni);
       if (server.protocol == 'ssh') {
-        await _startSsh(server);
+        await _startSsh(server, sni: sni);
       }
       await _v2ray.startV2Ray(
         remark: '${AppConfig.appName} · ${server.name}',
@@ -318,9 +349,11 @@ class AppState extends ChangeNotifier {
     return false;
   }
 
-  Future<void> _startSsh(VpnServer server) async {
+  Future<void> _startSsh(VpnServer server, {String? sni}) async {
     await _ssh?.stop();
-    final tunnel = SshTunnel(SshSettings.parse(server.link),
+    var settings = SshSettings.parse(server.link);
+    if (sni != null) settings = settings.withSni(sni);
+    final tunnel = SshTunnel(settings,
         onLog: log, onDropped: _onSshDropped);
     await tunnel.start();
     _ssh = tunnel;

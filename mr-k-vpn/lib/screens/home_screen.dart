@@ -132,6 +132,9 @@ class HomeScreen extends StatelessWidget {
               ]),
             ),
           ),
+          const SizedBox(height: 12),
+          WhatsAppContactCard(
+              number: app.contactWhatsapp, deviceId: app.storage.deviceId),
           if (app.storage.hotspotSharing && app.state == VpnState.connected)
             Padding(
               padding: const EdgeInsets.only(top: 12),

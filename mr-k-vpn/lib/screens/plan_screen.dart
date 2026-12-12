@@ -147,7 +147,7 @@ class _PlanScreenState extends State<PlanScreen> {
 
   List<Widget> _contactLinks() {
     final s = app.settings;
-    final wa = '${s['whatsapp'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), '');
+    final wa = app.contactWhatsapp;
     final tg = '${s['telegram'] ?? ''}'.replaceAll('@', '');
     final msg = Uri.encodeComponent(t('help_message', [app.storage.deviceId]));
     return [

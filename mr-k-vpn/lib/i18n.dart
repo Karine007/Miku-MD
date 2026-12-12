@@ -14,6 +14,22 @@ String t(String key, [List<Object?> args = const []]) {
 }
 
 const _en = <String, String>{
+  'contact_owner': 'Contact Mr. K on WhatsApp',
+  'all_servers': 'All servers',
+  'select_server': 'SELECT SERVER',
+  'start': 'START',
+  'mode_sni': 'SSL / Custom SNI',
+  'mode_sni_desc': 'TLS connection with the server name you choose',
+  'custom_sni': 'Custom SNI',
+  'sni_hint': 'e.g. www.example.com',
+  'custom_sni_help':
+      'The server name sent in the TLS handshake. Works with SSH servers and with VLESS / VMess / Trojan servers that use TLS.',
+  'enter_sni': 'Enter a custom SNI first.',
+  'sni_needs_tls': 'This server does not use TLS, so it cannot use a custom SNI.',
+  'mtn_no_server': 'No compatible server yet. Add an SSH server, or a VLESS / VMess / Trojan server with TLS.',
+  'mode_ssh': 'SSH',
+  'mode_ssh_desc': 'Direct, HTTP payload or SSL — as set in the configuration',
+  'orange_no_server': 'No SSH server yet. Create one below.',
   // tabs
   'tab_home': 'Home',
   'tab_servers': 'Servers',
@@ -278,6 +294,22 @@ const _en = <String, String>{
 };
 
 const _fr = <String, String>{
+  'contact_owner': 'Contacter Mr. K sur WhatsApp',
+  'all_servers': 'Tous les serveurs',
+  'select_server': 'CHOISIR LE SERVEUR',
+  'start': 'DÉMARRER',
+  'mode_sni': 'SSL / SNI personnalisé',
+  'mode_sni_desc': 'Connexion TLS avec le nom de serveur de votre choix',
+  'custom_sni': 'SNI personnalisé',
+  'sni_hint': 'ex. www.exemple.com',
+  'custom_sni_help':
+      'Le nom de serveur envoyé lors de la connexion TLS. Marche avec les serveurs SSH et les serveurs VLESS / VMess / Trojan en TLS.',
+  'enter_sni': 'Entrez d\'abord un SNI personnalisé.',
+  'sni_needs_tls': 'Ce serveur n\'utilise pas TLS : impossible d\'utiliser un SNI personnalisé.',
+  'mtn_no_server': 'Aucun serveur compatible. Ajoutez un serveur SSH, ou un serveur VLESS / VMess / Trojan en TLS.',
+  'mode_ssh': 'SSH',
+  'mode_ssh_desc': 'Direct, payload HTTP ou SSL — selon la configuration',
+  'orange_no_server': 'Aucun serveur SSH. Créez-en un ci-dessous.',
   'tab_home': 'Accueil',
   'tab_servers': 'Serveurs',
   'tab_plan': 'Mon forfait',

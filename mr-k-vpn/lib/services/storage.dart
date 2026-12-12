@@ -75,6 +75,13 @@ class Storage {
 
   // ------------------------------------------------------------ settings
 
+  /// 'normal' or 'sni' (MTN tab: custom SNI mode).
+  String get connectionMode => _p.getString('connection_mode') ?? 'normal';
+  set connectionMode(String v) => _p.setString('connection_mode', v);
+
+  String get customSni => _p.getString('custom_sni') ?? '';
+  set customSni(String v) => _p.setString('custom_sni', v);
+
   bool get autoFailover => _p.getBool('auto_failover') ?? true;
   set autoFailover(bool v) => _p.setBool('auto_failover', v);
 

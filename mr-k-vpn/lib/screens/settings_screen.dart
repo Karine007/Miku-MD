@@ -127,6 +127,10 @@ class SettingsScreen extends StatelessWidget {
             ),
         ]),
       ),
+      if (app.contactWhatsapp.isNotEmpty) ...[
+        SectionTitle(t('help')),
+        WhatsAppContactCard(number: app.contactWhatsapp, deviceId: st.deviceId),
+      ],
       SectionTitle(t('about')),
       CardBox(
         padding: EdgeInsets.zero,

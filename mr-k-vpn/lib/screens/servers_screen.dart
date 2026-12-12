@@ -8,9 +8,40 @@ import '../i18n.dart';
 import '../services/app_state.dart';
 import '../services/links.dart';
 import '../widgets/common.dart';
+import 'connect_tabs.dart';
 
+/// Servers tab: MTN (custom SNI), Orange (SSH) and the full server list.
 class ServersScreen extends StatelessWidget {
   const ServersScreen({super.key, required this.app});
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) => DefaultTabController(
+        length: 3,
+        child: Column(children: [
+          TabBar(
+            labelColor: Brand.gold,
+            indicatorColor: Brand.gold,
+            unselectedLabelColor: Brand.muted,
+            tabs: [
+              const Tab(text: 'MTN'),
+              const Tab(text: 'Orange'),
+              Tab(text: t('all_servers')),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(children: [
+              MtnTab(app: app),
+              OrangeTab(app: app),
+              ServerListTab(app: app),
+            ]),
+          ),
+        ]),
+      );
+}
+
+class ServerListTab extends StatelessWidget {
+  const ServerListTab({super.key, required this.app});
   final AppState app;
 
   @override
@@ -103,6 +134,7 @@ class _ServerTile extends StatelessWidget {
             side: BorderSide(color: selected ? Brand.gold : Colors.transparent),
           ),
           onTap: () async {
+            app.storage.connectionMode = 'normal';
             app.selectServer(server);
             // Switching while connected: reconnect on the new server.
             if (app.state == VpnState.connected && !connected) {
