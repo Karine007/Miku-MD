@@ -104,7 +104,11 @@ insert into app_settings(key, value) values
   ('telegram', ''),           -- e.g. mrkvpn (channel or user name)
   ('latest_version', '1.0.0'),
   ('apk_url', ''),            -- link where the newest APK can be downloaded
-  ('announcement', '')        -- short message shown on the home screen
+  ('announcement', ''),       -- short message shown on the home screen
+  ('ads_enabled', '1'),       -- AdMob ads on (1) / off (0)
+  ('ads_for_paying_users', '0'),
+  ('admob_banner_id', ''),    -- empty = Google test ads
+  ('admob_interstitial_id', '')
 on conflict (key) do nothing;
 
 alter table devices          enable row level security;

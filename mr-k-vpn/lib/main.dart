@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/servers_screen.dart';
 import 'screens/settings_screen.dart';
+import 'services/ads.dart';
 import 'services/app_state.dart';
 import 'services/backend.dart';
 import 'widgets/common.dart';
@@ -86,6 +87,13 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // Consent form (EU/UK only) and AdMob start once the screen is up.
+    WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.start(widget.app));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final app = widget.app;
     final pages = [
@@ -112,7 +120,9 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
       body: SafeArea(child: IndexedStack(index: _tab, children: pages)),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (_tab == 0) AdBanner(app: app),
+        NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: [
@@ -125,6 +135,7 @@ class _HomeShellState extends State<HomeShell> {
               icon: const Icon(Icons.settings_outlined), label: t('tab_settings')),
         ],
       ),
+      ]),
     );
   }
 }

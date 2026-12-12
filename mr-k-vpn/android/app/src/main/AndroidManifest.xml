@@ -35,6 +35,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- AdMob app ID (from android/admob.properties, else Google's test ID). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}"/>
         <!-- Keeps the app process (and its SSH tunnel) alive while connected. -->
         <service
             android:name=".KeepAliveService"

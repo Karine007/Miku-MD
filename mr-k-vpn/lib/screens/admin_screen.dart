@@ -421,6 +421,10 @@ class _AdminScreenState extends State<AdminScreen> {
     'announcement',
     'latest_version',
     'apk_url',
+    'ads_enabled',
+    'ads_for_paying_users',
+    'admob_banner_id',
+    'admob_interstitial_id',
   ];
 
   Widget _resellersAndSettings() {

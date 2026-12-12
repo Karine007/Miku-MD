@@ -23,6 +23,13 @@ class AppConfig {
   ///   flutter build apk --dart-define-from-file=owner.json
   static const ownerWhatsapp = String.fromEnvironment('OWNER_WHATSAPP');
 
+  /// AdMob. Ad unit IDs can also be set from the admin panel; until then
+  /// Google's test ads are shown. ADS_DEFAULT='0' hides ads unless the admin
+  /// turns them on.
+  static const adsDefault = String.fromEnvironment('ADS_DEFAULT', defaultValue: '1');
+  static const admobBannerId = String.fromEnvironment('ADMOB_BANNER_ID');
+  static const admobInterstitialId = String.fromEnvironment('ADMOB_INTERSTITIAL_ID');
+
   /// Local port of the SOCKS server that carries SSH tunnels.
   static const sshSocksPort = 10820;
 

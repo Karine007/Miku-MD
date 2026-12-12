@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config.dart';
+import 'ads.dart';
 import 'backend.dart';
 import 'links.dart';
 import 'ssh_tunnel.dart';
@@ -295,6 +296,7 @@ class AppState extends ChangeNotifier {
         }
         _reconnects = 0;
         _startUsageTimer();
+        Ads.instance.onConnected();
         return;
       }
     }

@@ -234,6 +234,10 @@ const _en = <String, String>{
   'setting_announcement': 'Home screen message',
   'setting_latest_version': 'Latest app version',
   'setting_apk_url': 'Download link of the latest APK',
+  'setting_ads_enabled': 'Ads on (1) or off (0)',
+  'setting_ads_for_paying_users': 'Ads for users with a plan: yes (1) or no (0)',
+  'setting_admob_banner_id': 'AdMob banner ad unit ID (ca-app-pub-…/…)',
+  'setting_admob_interstitial_id': 'AdMob interstitial ad unit ID (ca-app-pub-…/…)',
 
   // generic
   'cancel': 'Cancel',
@@ -509,6 +513,10 @@ const _fr = <String, String>{
   'setting_announcement': 'Message sur l\'accueil',
   'setting_latest_version': 'Dernière version de l\'appli',
   'setting_apk_url': 'Lien de téléchargement du dernier APK',
+  'setting_ads_enabled': 'Publicités activées (1) ou non (0)',
+  'setting_ads_for_paying_users': 'Pubs pour les abonnés : oui (1) ou non (0)',
+  'setting_admob_banner_id': 'ID du bloc bannière AdMob (ca-app-pub-…/…)',
+  'setting_admob_interstitial_id': 'ID du bloc interstitiel AdMob (ca-app-pub-…/…)',
 
   'cancel': 'Annuler',
   'confirm': 'Confirmer',
