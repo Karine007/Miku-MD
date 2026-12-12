@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
@@ -14,14 +15,46 @@ import 'services/backend.dart';
 import 'widgets/common.dart';
 
 Future<void> main() async {
+  runZonedGuarded(_start, (e, st) => debugPrint('Uncaught: $e'));
+}
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Backend.init();
-  } catch (_) {
-    // Bad keys or no network: the app still works with the user's own links.
+    // Never let the backend hold up start-up: without it the app still
+    // works with the user's own links, and it retries later.
+    await Backend.init().timeout(const Duration(seconds: 8));
+  } catch (_) {}
+  try {
+    final app = await AppState.create().timeout(const Duration(seconds: 15));
+    runApp(MrKApp(app: app));
+  } catch (e, st) {
+    runApp(_StartupError(message: '$e\n\n$st'));
   }
-  final app = await AppState.create();
-  runApp(MrKApp(app: app));
+}
+
+/// Shown instead of a blank screen if start-up fails, so the user can
+/// send a screenshot.
+class _StartupError extends StatelessWidget {
+  const _StartupError({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: Brand.bg,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: SelectableText(
+                'Mr. K VPN could not start.\nPlease send a screenshot of this screen.\n\n$message',
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class MrKApp extends StatelessWidget {
@@ -90,7 +123,9 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     // Consent form (EU/UK only) and AdMob start once the screen is up.
-    WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.start(widget.app));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Ads.instance.start(widget.app).catchError((_) {});
+    });
   }
 
   @override

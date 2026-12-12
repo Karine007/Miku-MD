@@ -38,8 +38,12 @@ class Ads {
     final done = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
-      () => ConsentForm.loadAndShowConsentFormIfRequired((_) => done.complete()),
-      (_) => done.complete(),
+      () => ConsentForm.loadAndShowConsentFormIfRequired((_) {
+        if (!done.isCompleted) done.complete();
+      }),
+      (_) {
+        if (!done.isCompleted) done.complete();
+      },
     );
     await done.future.timeout(const Duration(seconds: 10), onTimeout: () {});
     _canRequest = await ConsentInformation.instance.canRequestAds();
