@@ -270,6 +270,7 @@ const _en = <String, String>{
   'plan_ended': 'Your plan has ended: the VPN was stopped.',
   'vpn_permission_denied': 'Android did not allow the VPN. Tap again and accept.',
   'connection_failed': 'Could not connect. Try another server.',
+  'server_unreachable': 'This phone cannot reach the server. Check mobile data or the network (MTN/Orange), or try another server.',
   'no_internet_through_server': 'Connected, but no Internet through this server.',
   'no_link_found': 'No configuration link found.',
   'unsupported_link': 'Unsupported link: use vless://, vmess://, trojan://, ss:// or ssh://.',
@@ -566,6 +567,7 @@ const _fr = <String, String>{
   'vpn_permission_denied':
       'Android n\'a pas autorisé le VPN. Touchez de nouveau et acceptez.',
   'connection_failed': 'Connexion impossible. Essayez un autre serveur.',
+  'server_unreachable': 'Ce téléphone n\'arrive pas à joindre le serveur. Vérifiez les données mobiles ou le réseau (MTN/Orange), ou essayez un autre serveur.',
   'no_internet_through_server': 'Connecté, mais pas d\'Internet par ce serveur.',
   'no_link_found': 'Aucun lien de configuration trouvé.',
   'unsupported_link':

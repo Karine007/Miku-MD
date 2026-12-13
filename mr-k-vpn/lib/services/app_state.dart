@@ -337,10 +337,28 @@ class AppState extends ChangeNotifier {
       // Wait for the engine, then check that traffic really flows.
       final up = await _waitFor(VpnState.connected, const Duration(seconds: 15));
       if (!up) throw const FormatException('connection_failed');
-      final delay = await _v2ray
-          .getConnectedServerDelay(url: 'https://www.gstatic.com/generate_204')
-          .timeout(const Duration(seconds: 12), onTimeout: () => -1);
-      if (delay < 0) throw const FormatException('no_internet_through_server');
+      var delay = -1;
+      for (final url in const [
+        'https://www.gstatic.com/generate_204',
+        'http://cp.cloudflare.com/generate_204',
+      ]) {
+        delay = await _v2ray
+            .getConnectedServerDelay(url: url)
+            .timeout(const Duration(seconds: 12), onTimeout: () => -1);
+        if (delay >= 0) break;
+        log('No answer from $url through ${server.name}');
+      }
+      if (delay < 0) {
+        // Tell apart "server unreachable from this network" from
+        // "server reached but it gives no internet".
+        await _stopEngine();
+        final direct = await _ping(server);
+        log(direct < 0
+            ? 'Server test from this phone: unreachable'
+            : 'Server test from this phone: ${direct}ms, but no internet through it');
+        throw FormatException(
+            direct < 0 ? 'server_unreachable' : 'no_internet_through_server');
+      }
       log('Connected: ${delay}ms');
       pings[server.id] = delay;
       state = VpnState.connected;

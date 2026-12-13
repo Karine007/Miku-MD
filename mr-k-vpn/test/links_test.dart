@@ -119,6 +119,9 @@ void main() {
         as Map<String, dynamic>;
     final tls = (withSni['outbounds'] as List).first['streamSettings']['tlsSettings'];
     expect(tls['serverName'], 'my.sni.test');
+    // The real certificate name is still checked (allowInsecure is gone).
+    expect(tls['verifyPeerCertByName'], 'example.com');
+    expect(tls.containsKey('allowInsecure'), isFalse);
     expect(c['outbounds'][0]['streamSettings']['tlsSettings']['serverName'], 'example.com');
   });
 
@@ -135,5 +138,19 @@ void main() {
     expect(s.sni, 'my.sni.test');
     expect(s.host, 'h.example.com');
     expect(Links.supportsSni('ssh://u:p@h.example.com:443#x'), isTrue);
+  });
+
+  test('DNS goes through the tunnel and needs no geoip file', () {
+    final cfg = jsonDecode(Links.buildXrayConfig(vless)) as Map<String, dynamic>;
+    final rules = (cfg['routing'] as Map)['rules'] as List;
+    final dnsRule = rules.first as Map;
+    expect(dnsRule['outboundTag'], 'dns-out');
+    expect(dnsRule['inboundTag'], contains('tun'));
+    expect(jsonEncode(cfg).contains('geoip:'), isFalse);
+    // A direct port-853 rule stops the engine adding its own direct-DNS rules.
+    expect(rules.any((r) => (r as Map)['outboundTag'] == 'direct' &&
+        '${r['port']}'.contains('853')), isTrue);
+    final servers = (cfg['dns'] as Map)['servers'] as List;
+    expect(servers.every((s) => '$s'.startsWith('https://')), isTrue);
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:io' show InternetAddress;
 import 'dart:convert';
 
 import 'package:flutter_v2ray_client/flutter_v2ray.dart';
@@ -262,13 +263,46 @@ class Links {
     }
   }
 
+  /// The name on the server's certificate: its SNI, else its HTTP host,
+  /// else its address (null for a bare IP address).
+  static String? _realTlsName(
+      Map<String, dynamic> out, Map<String, dynamic> stream, Map<String, dynamic> tls) {
+    bool ok(Object? v) => v is String && v.trim().isNotEmpty && !_isIp(v.trim());
+    if (ok(tls['serverName'])) return (tls['serverName'] as String).trim();
+    for (final k in ['wsSettings', 'httpupgradeSettings', 'xhttpSettings', 'splithttpSettings']) {
+      final m = stream[k];
+      if (m is Map) {
+        final h = m['host'] ?? (m['headers'] is Map ? (m['headers'] as Map)['Host'] : null);
+        if (ok(h)) return (h as String).trim();
+      }
+    }
+    final settings = out['settings'];
+    if (settings is Map) {
+      for (final k in ['vnext', 'servers']) {
+        final l = settings[k];
+        if (l is List && l.isNotEmpty && l.first is Map && ok((l.first as Map)['address'])) {
+          return ((l.first as Map)['address'] as String).trim();
+        }
+      }
+    }
+    return null;
+  }
+
+  static bool _isIp(String v) => InternetAddress.tryParse(v) != null;
+
   static void _applySni(Map<String, dynamic> cfg, String sni) {
     final out0 = Map<String, dynamic>.from((cfg['outbounds'] as List).first as Map);
     final stream = Map<String, dynamic>.from((out0['streamSettings'] as Map?) ?? {});
     if (stream['security'] != 'tls') throw const FormatException('sni_needs_tls');
     final tls = Map<String, dynamic>.from((stream['tlsSettings'] as Map?) ?? {});
+    // The engine's Xray core no longer has allowInsecure: check the server's
+    // certificate against its real name while sending the custom SNI.
+    final real = _realTlsName(out0, stream, tls);
+    tls.remove('allowInsecure');
+    if (real != null && real.toLowerCase() != sni.toLowerCase()) {
+      tls['verifyPeerCertByName'] = real;
+    }
     tls['serverName'] = sni;
-    tls['allowInsecure'] = true;
     stream['tlsSettings'] = tls;
     out0['streamSettings'] = stream;
     final outs = List<dynamic>.from(cfg['outbounds'] as List);
@@ -329,6 +363,12 @@ class Links {
     return cfg;
   }
 
+  static const _privateNets = [
+    '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16',
+    '172.16.0.0/12', '192.168.0.0/16', '224.0.0.0/4', '255.255.255.255/32',
+    '::1/128', 'fc00::/7', 'fe80::/10',
+  ];
+
   static void _common(Map<String, dynamic> cfg, {required bool hotspot}) {
     final isSsh = cfg.remove('_ssh') == true;
     final outs = [
@@ -341,15 +381,34 @@ class Links {
     final routing = (cfg['routing'] as Map<String, dynamic>?) ?? {};
     final rules = ((routing['rules'] as List?) ?? []).cast<dynamic>().toList();
     rules.insertAll(0, [
-      // DNS packets from the VPN go to Xray's DNS resolver.
-      {'type': 'field', 'inboundTag': ['in_proxy'], 'port': '53', 'network': 'udp',
-       'outboundTag': 'dns-out'},
-      // Never send private networks through the tunnel.
-      {'type': 'field', 'ip': ['geoip:private'], 'outboundTag': 'direct'},
+      // DNS from the phone (VPN "tun" inbound) and hotspot goes to Xray's
+      // resolver, which asks over HTTPS through the tunnel. Users without
+      // normal mobile data can't reach DNS outside the tunnel.
+      {'type': 'field', 'inboundTag': ['tun', 'in_proxy', 'hotspot_socks', 'hotspot_http'],
+       'port': '53', 'outboundTag': 'dns-out'},
+      // Never send private networks through the tunnel (no geoip file needed).
+      {'type': 'field', 'ip': _privateNets, 'outboundTag': 'direct'},
       if (isSsh) {'type': 'field', 'network': 'udp', 'outboundTag': 'blackhole'},
     ]);
+    // The engine otherwise adds rules sending all DNS outside the tunnel
+    // (port 53/853 and 1.1.1.1/8.8.8.8 direct). It skips them when a direct
+    // rule for port 853 exists: this one never matches anything.
+    rules.add({'type': 'field', 'inboundTag': ['mrk-none'], 'port': '853',
+               'outboundTag': 'direct'});
     routing['rules'] = rules;
+    routing['domainStrategy'] = 'AsIs';
     cfg['routing'] = routing;
+    // DNS over HTTPS (TCP), which works through every server type, SSH too.
+    cfg['dns'] = {
+      'servers': ['https://1.1.1.1/dns-query', 'https://8.8.8.8/dns-query'],
+      'queryStrategy': 'UseIPv4',
+    };
+    if (!outs.any((o) => o['tag'] == 'direct')) {
+      outs.add({'tag': 'direct', 'protocol': 'freedom'});
+    }
+    if (!outs.any((o) => o['tag'] == 'blackhole')) {
+      outs.add({'tag': 'blackhole', 'protocol': 'blackhole'});
+    }
 
     final inbounds = <Map<String, dynamic>>[
       // Hotspot inbounds first: the VPN service uses the LAST socks inbound.
