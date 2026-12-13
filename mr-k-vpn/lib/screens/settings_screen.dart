@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
 import '../i18n.dart';
+import '../services/ads.dart';
 import '../services/app_state.dart';
 import '../widgets/common.dart';
 import 'admin_screen.dart';
@@ -53,13 +54,17 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
       ],
+      if (app.isAdmin || app.needsAdmin || !app.backend.enabled) ...[
+        SectionTitle(t('ads_check')),
+        _AdsCheck(app: app),
+      ],
       SectionTitle(t('connection')),
       CardBox(
         padding: EdgeInsets.zero,
         child: Column(children: [
           SwitchListTile(
             title: Text(t('auto_failover')),
-            subtitle: Text(t('auto_failover_desc'), style: _sub),
+            subtitle: Text(t('auto_failover_desc'), style: _subStyle),
             value: st.autoFailover,
             onChanged: (v) {
               st.autoFailover = v;
@@ -68,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           SwitchListTile(
             title: Text(t('auto_reconnect')),
-            subtitle: Text(t('auto_reconnect_desc'), style: _sub),
+            subtitle: Text(t('auto_reconnect_desc'), style: _subStyle),
             value: st.autoReconnect,
             onChanged: (v) {
               st.autoReconnect = v;
@@ -80,7 +85,7 @@ class SettingsScreen extends StatelessWidget {
             subtitle: Text(
                 '${t('hotspot_sharing_desc', [AppConfig.hotspotHttpPort, AppConfig.hotspotSocksPort])}'
                 '${reconnectNote != null ? '\n$reconnectNote' : ''}',
-                style: _sub),
+                style: _subStyle),
             value: st.hotspotSharing,
             onChanged: (v) {
               st.hotspotSharing = v;
@@ -164,7 +169,7 @@ class SettingsScreen extends StatelessWidget {
     ]);
   }
 
-  static const _sub = TextStyle(color: Brand.muted, fontSize: 12);
+  static const _sub = _subStyle;
 }
 
 class LogsScreen extends StatefulWidget {
@@ -205,3 +210,53 @@ class _LogsScreenState extends State<LogsScreen> {
     );
   }
 }
+
+
+/// Shows whether AdMob works on this phone, with a switch for Google's
+/// test ads (only on this phone) to prove the ad spaces are in place.
+class _AdsCheck extends StatelessWidget {
+  const _AdsCheck({required this.app});
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Ads.instance,
+        builder: (context, _) {
+          final ads = Ads.instance;
+          final off = ads.offReason;
+          Widget row(String k, String v) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 110, child: Text(k, style: _subStyle)),
+                  Expanded(child: Text(v)),
+                ]),
+              );
+          return CardBox(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('ads_check_desc'), style: _subStyle),
+              const SizedBox(height: 8),
+              row(t('ads_state'), off == null ? t('ads_on') : '${t('ads_off')}: $off'),
+              row('Consent', ads.consentStatus),
+              row('AdMob SDK', ads.sdkStatus),
+              row('Banner', ads.bannerStatus),
+              row('Full-screen', ads.interstitialStatus),
+              row(t('ads_units'), ads.testMode
+                  ? t('ads_units_test')
+                  : '${ads.bannerId}\n${ads.interstitialId}'),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t('ads_test_mode')),
+                subtitle: Text(t('ads_test_mode_desc'), style: _subStyle),
+                value: ads.testMode,
+                onChanged: (v) {
+                  ads.setTestMode(v);
+                  app.notify();
+                },
+              ),
+            ]),
+          );
+        },
+      );
+}
+
+const _subStyle = TextStyle(color: Brand.muted, fontSize: 12);

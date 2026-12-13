@@ -13,7 +13,7 @@ import 'app_state.dart';
 ///   admob_banner_id        AdMob banner ad unit ID
 ///   admob_interstitial_id  AdMob interstitial ad unit ID
 /// Until real IDs are set, Google's test ads are used.
-class Ads {
+class Ads extends ChangeNotifier {
   Ads._();
   static final instance = Ads._();
 
@@ -29,6 +29,43 @@ class Ads {
   InterstitialAd? _interstitial;
   DateTime _lastInterstitial = DateTime.fromMillisecondsSinceEpoch(0);
   AppState? _app;
+
+  // What happened so far, shown in Settings → Ads check.
+  String consentStatus = 'not checked yet';
+  String sdkStatus = 'not started';
+  String bannerStatus = 'not requested';
+  String interstitialStatus = 'not requested';
+
+  bool get testMode => _app?.storage.adsTestMode ?? false;
+
+  /// Turns Google's test ads on or off on this phone and reloads the ads.
+  void setTestMode(bool on) {
+    _app?.storage.adsTestMode = on;
+    _interstitial?.dispose();
+    _interstitial = null;
+    interstitialStatus = 'reloading';
+    _loadInterstitial();
+    notifyListeners();
+  }
+
+  void _changed() => notifyListeners();
+
+  void _log(String line) => _app?.log('Ads: $line');
+
+  /// Why ads are not shown, or null when they are.
+  String? get offReason {
+    final app = _app;
+    if (app == null || !_started) return 'AdMob has not started yet';
+    if (!_canRequest) return 'no ad consent on this phone';
+    if (testMode) return null;
+    if ('${_s['ads_enabled'] ?? AppConfig.adsDefault}' != '1') {
+      return 'turned off in the admin panel (ads_enabled)';
+    }
+    if (app.planActive && '${_s['ads_for_paying_users'] ?? '0'}' != '1') {
+      return 'this phone has an active plan (ads_for_paying_users is 0)';
+    }
+    return null;
+  }
 
   /// Asks for consent where the law requires it (EU/UK), then starts AdMob.
   Future<void> start(AppState app) async {
@@ -47,9 +84,23 @@ class Ads {
     );
     await done.future.timeout(const Duration(seconds: 10), onTimeout: () {});
     _canRequest = await ConsentInformation.instance.canRequestAds();
-    if (!_canRequest) return;
-    await MobileAds.instance.initialize();
+    consentStatus = _canRequest ? 'OK' : 'not given (ads cannot be requested)';
+    _log('consent $consentStatus');
+    if (!_canRequest) {
+      notifyListeners();
+      return;
+    }
+    sdkStatus = 'starting';
+    notifyListeners();
+    try {
+      await MobileAds.instance.initialize();
+      sdkStatus = 'started';
+    } catch (e) {
+      sdkStatus = 'failed: $e';
+    }
+    _log('SDK $sdkStatus');
     _loadInterstitial();
+    notifyListeners();
   }
 
   Map<String, dynamic> get _s => _app?.settings ?? const {};
@@ -59,6 +110,7 @@ class Ads {
   bool get enabled {
     final app = _app;
     if (app == null || !_canRequest) return false;
+    if (testMode) return true;
     if ('${_s['ads_enabled'] ?? AppConfig.adsDefault}' != '1') return false;
     if (app.planActive && '${_s['ads_for_paying_users'] ?? '0'}' != '1') return false;
     return true;
@@ -69,6 +121,7 @@ class Ads {
       _id('admob_interstitial_id', AppConfig.admobInterstitialId, testInterstitial);
 
   String _id(String key, String built, String test) {
+    if (testMode) return test;
     final v = '${_s[key] ?? ''}'.trim();
     if (v.startsWith('ca-app-pub-')) return v;
     return built.startsWith('ca-app-pub-') ? built : test;
@@ -76,17 +129,38 @@ class Ads {
 
   void _loadInterstitial() {
     if (!_canRequest) return;
+    final unit = interstitialId;
+    interstitialStatus = 'loading';
     InterstitialAd.load(
-      adUnitId: interstitialId,
+      adUnitId: unit,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitial = ad,
-        onAdFailedToLoad: (_) {
+        onAdLoaded: (ad) {
+          _interstitial = ad;
+          interstitialStatus = 'ready ✓ (shown after connecting)';
+          _log('interstitial loaded ($unit)');
+          notifyListeners();
+        },
+        onAdFailedToLoad: (e) {
           _interstitial = null;
+          interstitialStatus = _failText(e);
+          _log('interstitial $interstitialStatus ($unit)');
+          notifyListeners();
           Future<void>.delayed(const Duration(minutes: 1), _loadInterstitial);
         },
       ),
     );
+  }
+
+  static String _failText(LoadAdError e) {
+    final why = switch (e.code) {
+      3 => 'no ad available right now (normal for new or unlisted apps)',
+      2 => 'network error',
+      1 => 'invalid request (check the ad unit ID)',
+      0 => 'internal error',
+      _ => e.message,
+    };
+    return 'no ad: $why [code ${e.code}]';
   }
 
   /// Called after a successful connection.
@@ -124,6 +198,18 @@ class _AdBannerState extends State<AdBanner> {
   bool _loaded = false;
   bool _loading = false;
   String? _unit;
+  String? _failedUnit;
+  DateTime _failedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  @override
+  void initState() {
+    super.initState();
+    Ads.instance.addListener(_onAdsChanged);
+  }
+
+  void _onAdsChanged() {
+    if (mounted) _maybeLoad();
+  }
 
   @override
   void didChangeDependencies() {
@@ -144,7 +230,13 @@ class _AdBannerState extends State<AdBanner> {
       return;
     }
     if (_loading || (_ad != null && _unit == ads.bannerId)) return;
+    // Wait a minute before asking again for a unit that just had no ad.
+    if (_ad == null && _failedUnit == ads.bannerId &&
+        DateTime.now().difference(_failedAt) < const Duration(minutes: 1)) {
+      return;
+    }
     _dispose();
+    ads.bannerStatus = 'loading';
     _loading = true;
     _unit = ads.bannerId;
     final width = MediaQuery.of(context).size.width.truncate();
@@ -159,10 +251,18 @@ class _AdBannerState extends State<AdBanner> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
+          ads.bannerStatus = 'showing ✓';
+          ads._log('banner loaded (${_unit ?? ''})');
+          ads._changed();
           if (mounted) setState(() => _loaded = true);
         },
-        onAdFailedToLoad: (a, _) {
+        onAdFailedToLoad: (a, e) {
           a.dispose();
+          _failedUnit = a.adUnitId;
+          _failedAt = DateTime.now();
+          ads.bannerStatus = Ads._failText(e);
+          ads._log('banner ${ads.bannerStatus} (${a.adUnitId})');
+          ads._changed();
           if (mounted) {
             setState(() {
               _ad = null;
@@ -185,6 +285,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   void dispose() {
+    Ads.instance.removeListener(_onAdsChanged);
     _dispose();
     super.dispose();
   }

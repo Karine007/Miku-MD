@@ -92,6 +92,10 @@ class Storage {
   set autoReconnect(bool v) => _p.setBool('auto_reconnect', v);
 
   /// '' = follow the phone, otherwise 'fr' or 'en'.
+  /// Google's test ads on this phone only (to check the ad setup).
+  bool get adsTestMode => _p.getBool('ads_test_mode') ?? false;
+  set adsTestMode(bool v) => _p.setBool('ads_test_mode', v);
+
   String get language => _p.getString('language') ?? '';
   set language(String v) => _p.setString('language', v);
 

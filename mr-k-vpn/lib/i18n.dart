@@ -165,6 +165,15 @@ const _en = <String, String>{
   // settings
   'administration': 'Administration',
   'open_admin': 'Open the admin space',
+  'ads_check': 'Ads check',
+  'ads_check_desc': 'Only the administrator sees this. "no ad available" means the ads code works but Google has no ad for this app yet (normal until the app is approved).',
+  'ads_state': 'Ads',
+  'ads_on': 'on',
+  'ads_off': 'off',
+  'ads_units': 'Ad units',
+  'ads_units_test': "Google's test units",
+  'ads_test_mode': 'Show test ads on this phone',
+  'ads_test_mode_desc': 'Shows Google\'s "Test Ad" banners so you can see where ads appear. Earns nothing. Only this phone. Turn off when done.',
   'claim_admin': 'Become administrator',
   'claim_admin_desc':
       'No administrator yet. If you own this app, tap below: this phone becomes the admin. Only the first phone can do this.',
@@ -444,6 +453,15 @@ const _fr = <String, String>{
 
   'administration': 'Administration',
   'open_admin': 'Ouvrir l\'espace administrateur',
+  'ads_check': 'Vérification des pubs',
+  'ads_check_desc': 'Visible seulement par l\'administrateur. « no ad available » veut dire que les pubs fonctionnent mais que Google n\'a pas encore de pub pour cette appli (normal avant l\'approbation).',
+  'ads_state': 'Pubs',
+  'ads_on': 'actives',
+  'ads_off': 'désactivées',
+  'ads_units': 'Blocs d\'annonces',
+  'ads_units_test': 'Blocs de test Google',
+  'ads_test_mode': 'Pubs de test sur ce téléphone',
+  'ads_test_mode_desc': 'Affiche les bannières « Test Ad » de Google pour voir où les pubs apparaissent. Ne rapporte rien. Ce téléphone seulement. À désactiver ensuite.',
   'claim_admin': 'Devenir administrateur',
   'claim_admin_desc':
       'Pas encore d\'administrateur. Si cette appli est à vous, touchez ci-dessous : ce téléphone devient l\'administrateur. Seul le premier téléphone peut le faire.',
