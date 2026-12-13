@@ -19,6 +19,9 @@ enum VpnState { disconnected, connecting, connected, disconnecting }
 class AppState extends ChangeNotifier {
   AppState._(this.storage) : backend = Backend(storage);
 
+  /// For widget tests: no VPN engine, no backend calls.
+  factory AppState.forTest(Storage storage) => AppState._(storage);
+
   final Storage storage;
   final Backend backend;
 
@@ -63,6 +66,11 @@ class AppState extends ChangeNotifier {
 
   Map<String, dynamic>? get plan => remote?['plan'] as Map<String, dynamic>?;
   bool get planActive => plan?['active'] == true;
+
+  /// Plan data used so far, live: what the server counted plus what this
+  /// phone counted since its last report.
+  int get planUsedBytes =>
+      ((plan?['data_used'] as num?)?.toInt() ?? 0) + storage.unreportedBytes;
   bool get isAdmin => remote?['is_admin'] == true;
   bool get needsAdmin => remote?['needs_admin'] == true;
   Map<String, dynamic>? get reseller => remote?['reseller'] as Map<String, dynamic>?;

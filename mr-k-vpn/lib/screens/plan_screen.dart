@@ -206,7 +206,7 @@ class _PlanCard extends StatelessWidget {
           child: Text(t('no_plan_yet'), style: const TextStyle(color: Brand.muted)));
     }
     final limit = (p['data_limit'] as num?)?.toInt() ?? 0;
-    final used = (p['data_used'] as num?)?.toInt() ?? 0;
+    final used = app.planUsedBytes;
     final exp = DateTime.tryParse('${p['expires_at']}');
     final active = p['active'] == true;
     final ratio = limit == 0 ? 0.0 : min(1.0, used / limit);
@@ -238,9 +238,12 @@ class _PlanCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(t('data_left_of', [formatBytes(max(0, limit - used)), formatBytes(limit)])),
+          Text(t('data_used_of', [formatBytes(used), formatBytes(limit)]),
+              style: const TextStyle(fontWeight: FontWeight.w500)),
+          Text(t('data_left_of', [formatBytes(max(0, limit - used)), formatBytes(limit)]),
+              style: const TextStyle(color: Brand.muted, fontSize: 12)),
         ] else
-          Text(t('unlimited_data')),
+          Text(t('data_used_unlimited', [formatBytes(used)])),
         if (exp != null) ...[
           const SizedBox(height: 6),
           Text(

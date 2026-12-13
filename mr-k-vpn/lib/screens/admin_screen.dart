@@ -422,7 +422,7 @@ class _AdminScreenState extends State<AdminScreen> {
     'latest_version',
     'apk_url',
     'ads_enabled',
-    'ads_for_paying_users',
+    'house_ad_text',
     'admob_banner_id',
     'admob_interstitial_id',
   ];

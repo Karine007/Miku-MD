@@ -303,13 +303,7 @@ class _PlanChip extends StatelessWidget {
       text = t('plan_ended_tap');
       color = Brand.red;
     } else {
-      final limit = (p['data_limit'] as num?)?.toInt() ?? 0;
-      final used = (p['data_used'] as num?)?.toInt() ?? 0;
-      final exp = DateTime.tryParse('${p['expires_at']}');
-      final left = limit == 0 ? t('unlimited') : formatBytes(max(0, limit - used));
-      text = '${p['name']} · $left'
-          '${exp != null ? ' · ${t('until')} ${formatDate(exp)}' : ''}';
-      color = Brand.green;
+      return _PlanUsage(app: app, onTap: onTap);
     }
     return InkWell(
       onTap: onTap,
@@ -330,6 +324,71 @@ class _PlanChip extends StatelessWidget {
                   style: TextStyle(color: color, fontWeight: FontWeight.w500),
                   overflow: TextOverflow.ellipsis)),
         ]),
+      ),
+    );
+  }
+}
+
+/// Active plan: name, live data-usage bar and end date.
+class _PlanUsage extends StatelessWidget {
+  const _PlanUsage({required this.app, required this.onTap});
+  final AppState app;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = app.plan!;
+    final limit = (p['data_limit'] as num?)?.toInt() ?? 0;
+    final used = app.planUsedBytes;
+    final exp = DateTime.tryParse('${p['expires_at']}');
+    final ratio = limit == 0 ? 0.0 : min(1.0, used / limit);
+    final barColor = ratio > 0.9 ? Brand.red : (ratio > 0.7 ? Brand.gold : Brand.green);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: CardBox(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.workspace_premium_outlined, size: 18, color: Brand.green),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('${p['name']}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              if (exp != null)
+                Text('${t('until')} ${formatDate(exp)}',
+                    style: const TextStyle(color: Brand.muted, fontSize: 12)),
+            ]),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: limit == 0 ? 1.0 : ratio,
+                minHeight: 10,
+                backgroundColor: Brand.surface2,
+                color: limit == 0 ? Brand.green.withValues(alpha: 0.5) : barColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: Text(
+                  limit == 0
+                      ? t('data_used_unlimited', [formatBytes(used)])
+                      : t('data_used_of', [formatBytes(used), formatBytes(limit)]),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ),
+              if (limit > 0)
+                Text(t('data_left', [formatBytes(max(0, limit - used))]),
+                    style: TextStyle(color: barColor, fontWeight: FontWeight.w600)),
+            ]),
+          ]),
+        ),
       ),
     );
   }

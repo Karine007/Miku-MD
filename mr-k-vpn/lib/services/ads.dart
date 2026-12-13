@@ -4,12 +4,13 @@ import 'package:google_mobile_ads/google_mobile_ads.dart' hide AppState;
 import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
+import '../i18n.dart';
 import 'app_state.dart';
 
 /// Google AdMob: a banner on the Home screen and a full-screen ad after
 /// connecting. Controlled from the admin panel (app settings):
 ///   ads_enabled            '1' or '0'
-///   ads_for_paying_users   '1' to also show ads to users with an active plan
+///   house_ad_text          extra message for Mr. K's own banner (optional)
 ///   admob_banner_id        AdMob banner ad unit ID
 ///   admob_interstitial_id  AdMob interstitial ad unit ID
 /// Until real IDs are set, Google's test ads are used.
@@ -56,14 +57,9 @@ class Ads extends ChangeNotifier {
   String? get offReason {
     final app = _app;
     if (app == null || !_started) return 'AdMob has not started yet';
+    if (!houseEnabled) return 'turned off in the admin panel (ads_enabled)';
     if (!_canRequest) return 'no ad consent on this phone';
-    if (testMode) return null;
-    if ('${_s['ads_enabled'] ?? AppConfig.adsDefault}' != '1') {
-      return 'turned off in the admin panel (ads_enabled)';
-    }
-    if (app.planActive && '${_s['ads_for_paying_users'] ?? '0'}' != '1') {
-      return 'this phone has an active plan (ads_for_paying_users is 0)';
-    }
+    if (!houseEnabled) return 'turned off in the admin panel (ads_enabled)';
     return null;
   }
 
@@ -72,6 +68,7 @@ class Ads extends ChangeNotifier {
     _app = app;
     if (_started) return;
     _started = true;
+    notifyListeners(); // Mr. K's own banner can show while Google starts.
     final done = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
@@ -105,15 +102,15 @@ class Ads extends ChangeNotifier {
 
   Map<String, dynamic> get _s => _app?.settings ?? const {};
 
-  /// Ads are shown unless the admin turned them off, and (by default) not
-  /// to users with an active plan.
-  bool get enabled {
-    final app = _app;
-    if (app == null || !_canRequest) return false;
+  /// Google ads can be requested: on for everyone (with or without a
+  /// plan) unless the admin turned ads off.
+  bool get enabled => _canRequest && houseEnabled;
+
+  /// Ads (Google's or Mr. K's own plan banners) are allowed at all.
+  bool get houseEnabled {
+    if (_app == null) return false;
     if (testMode) return true;
-    if ('${_s['ads_enabled'] ?? AppConfig.adsDefault}' != '1') return false;
-    if (app.planActive && '${_s['ads_for_paying_users'] ?? '0'}' != '1') return false;
-    return true;
+    return '${_s['ads_enabled'] ?? AppConfig.adsDefault}' == '1';
   }
 
   String get bannerId => _id('admob_banner_id', AppConfig.admobBannerId, testBanner);
@@ -186,8 +183,11 @@ class Ads extends ChangeNotifier {
 
 /// Adaptive banner. Shows nothing when ads are off or fail to load.
 class AdBanner extends StatefulWidget {
-  const AdBanner({super.key, required this.app});
+  const AdBanner({super.key, required this.app, this.onHouseTap});
   final AppState app;
+
+  /// Opens the plan screen when Mr. K's own banner is tapped.
+  final VoidCallback? onHouseTap;
 
   @override
   State<AdBanner> createState() => _AdBannerState();
@@ -208,7 +208,9 @@ class _AdBannerState extends State<AdBanner> {
   }
 
   void _onAdsChanged() {
-    if (mounted) _maybeLoad();
+    if (!mounted) return;
+    setState(() {});
+    _maybeLoad();
   }
 
   @override
@@ -293,13 +295,160 @@ class _AdBannerState extends State<AdBanner> {
   @override
   Widget build(BuildContext context) {
     final ad = _ad;
-    if (!Ads.instance.enabled || ad == null || !_loaded) return const SizedBox.shrink();
+    if (!Ads.instance.enabled || ad == null || !_loaded) {
+      // No Google ad right now: show Mr. K's own plan banner instead.
+      if (!Ads.instance.houseEnabled) return const SizedBox.shrink();
+      return HouseAd(app: widget.app, onTap: widget.onHouseTap);
+    }
     return SafeArea(
       top: false,
       child: SizedBox(
         width: ad.size.width.toDouble(),
         height: ad.size.height.toDouble(),
         child: AdWidget(ad: ad),
+      ),
+    );
+  }
+}
+
+
+/// Mr. K's own banner: rotates through the plans for sale (from the admin
+/// panel's offers, else the built-in list) and the admin's house_ad_text.
+class HouseAd extends StatefulWidget {
+  const HouseAd({super.key, required this.app, this.onTap});
+  final AppState app;
+  final VoidCallback? onTap;
+
+  /// Used until the admin panel has offers.
+  static const fallbackOffers = [
+    {'name': '10 GB', 'data_gb': 10, 'days': 30, 'price': 1000},
+    {'name': '20 GB', 'data_gb': 20, 'days': 30, 'price': 2000},
+    {'name': '30 GB', 'data_gb': 30, 'days': 30, 'price': 3000},
+    {'name': '1 week unlimited', 'data_gb': 0, 'days': 7, 'price': 3500},
+  ];
+
+  @override
+  State<HouseAd> createState() => _HouseAdState();
+}
+
+class _HouseAdState extends State<HouseAd> {
+  Timer? _timer;
+  int _i = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (mounted) setState(() => _i++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  List<String> _messages() {
+    final remote = (widget.app.remote?['offers'] as List?) ?? const [];
+    final offers = remote.isNotEmpty ? remote : HouseAd.fallbackOffers;
+    final out = <String>[];
+    for (final o in offers) {
+      final m = Map<String, dynamic>.from(o as Map);
+      final gb = (m['data_gb'] as num?) ?? 0;
+      final days = (m['days'] as num?)?.toInt() ?? 0;
+      final price = (m['price'] as num?)?.toInt() ?? 0;
+      final data = gb == 0 ? t('house_unlimited') : '${_num(gb)} GB';
+      final period = days == 7
+          ? t('house_week')
+          : days == 1
+              ? t('house_day')
+              : t('house_days', [days]);
+      out.add(t('house_offer', [data, period, _price(price)]));
+    }
+    final extra = '${widget.app.settings['house_ad_text'] ?? ''}'.trim();
+    if (extra.isNotEmpty) out.add(extra);
+    return out;
+  }
+
+  static String _num(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
+
+  static String _price(int p) {
+    final s = p.toString();
+    final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write(' ');
+      b.write(s[i]);
+    }
+    return '$b FCFA';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final msgs = _messages();
+    final text = msgs[_i % msgs.length];
+    return SafeArea(
+      top: false,
+      child: Material(
+        color: const Color(0xFF1A1405),
+        child: InkWell(
+          onTap: widget.onTap,
+          child: Container(
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: Color(0x66F5B700))),
+            ),
+            child: Row(children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5B700),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text('K',
+                    style: TextStyle(
+                        color: Colors.black, fontWeight: FontWeight.w900, fontSize: 18)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  child: Column(
+                    key: ValueKey(text),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Mr. K VPN',
+                          style: TextStyle(
+                              color: Color(0xFFF5B700),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold)),
+                      Text(text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5B700),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(t('house_buy'),
+                    style: const TextStyle(
+                        color: Colors.black, fontWeight: FontWeight.bold)),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }

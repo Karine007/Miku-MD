@@ -156,7 +156,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       body: SafeArea(child: IndexedStack(index: _tab, children: pages)),
       bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (_tab == 0) AdBanner(app: app),
+        if (_tab == 0) AdBanner(app: app, onHouseTap: () => setState(() => _tab = 2)),
         NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
