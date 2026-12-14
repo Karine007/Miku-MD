@@ -126,7 +126,18 @@ class Backend {
         'p_days': days,
       });
 
+  /// Sends a "Share and win" screenshot (JPEG, base64) for review.
+  Future<Map<String, dynamic>> shareRequest(String imageBase64) async =>
+      Map<String, dynamic>.from(
+          await _call('create_share_request', {'p_image': imageBase64}) as Map);
+
   // ------------------------------------------------------------ admin
+
+  Future<String?> adminShareImage(String id) async =>
+      (await _call('admin_share_image', {'p_id': id})) as String?;
+
+  Future<void> decideShare(String id, bool approve) =>
+      _call('admin_decide_share', {'p_id': id, 'p_approve': approve});
 
   Future<Map<String, dynamic>> claimAdmin() async =>
       Map<String, dynamic>.from(await _call('claim_admin') as Map);

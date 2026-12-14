@@ -75,7 +75,7 @@ class SshTunnel {
     Socket socket;
     try {
       socket = await Socket.connect(targetHost, targetPort,
-          timeout: const Duration(seconds: 12));
+          timeout: const Duration(seconds: 10));
     } on SocketException {
       throw const SshTunnelException('ssh_unreachable');
     }
@@ -215,8 +215,11 @@ class SshTunnel {
       local.add([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
 
       // Pipe both ways.
+      // close() (not destroy()) lets the last bytes reach the app first;
+      // destroy() here cut the end off pages and downloads.
       channel.stream.listen(local.add,
-          onDone: () => local.destroy(), onError: (_) => local.destroy());
+          onDone: () => local.close().catchError((_) {}),
+          onError: (_) => local.destroy());
       final rest = reader.leftover();
       if (rest.isNotEmpty) channel.sink.add(rest);
       reader.pipeRest(channel.sink.add, onDone: () {

@@ -91,6 +91,20 @@ create table if not exists payment_requests (
   decided_at  timestamptz
 );
 
+-- "Share and win": a user posts the app on their WhatsApp status and sends a
+-- screenshot; the admin checks it and approves a data bonus.
+create table if not exists share_requests (
+  id          uuid primary key default gen_random_uuid(),
+  device_id   text not null references devices(id) on delete cascade,
+  image       text not null,                    -- JPEG, base64
+  status      text not null default 'pending'
+              check (status in ('pending', 'approved', 'rejected')),
+  reward_gb   numeric,
+  created_at  timestamptz not null default now(),
+  decided_at  timestamptz
+);
+create index if not exists share_requests_device on share_requests(device_id, created_at desc);
+
 create table if not exists app_settings (
   key   text primary key,
   value text not null default ''
@@ -108,7 +122,13 @@ insert into app_settings(key, value) values
   ('ads_enabled', '1'),       -- AdMob ads on (1) / off (0)
   ('ads_for_paying_users', '0'),
   ('admob_banner_id', ''),    -- empty = Google test ads
-  ('admob_interstitial_id', '')
+  ('admob_interstitial_id', ''),
+  ('house_ad_text', ''),      -- extra message in the Mr. K banner
+  ('share_enabled', '1'),     -- "Share and win" on (1) / off (0)
+  ('share_reward_gb', '1'),   -- bonus GB for an approved share
+  ('share_reward_days', '7'), -- days of a bonus plan for users without a plan
+  ('share_cooldown_hours', '24'), -- minimum time between two share requests
+  ('share_link', '')          -- download link put in the shared message
 on conflict (key) do nothing;
 
 alter table devices          enable row level security;
@@ -120,6 +140,7 @@ alter table subscriptions    enable row level security;
 alter table activation_codes enable row level security;
 alter table payment_requests enable row level security;
 alter table app_settings     enable row level security;
+alter table share_requests   enable row level security;
 
 -- ---------------------------------------------------------------- helpers
 
@@ -247,7 +268,11 @@ begin
                                      where seller_id = p_device))
                  from resellers where device_id = p_device),
     'pending_payments', (select count(*) from payment_requests
-                         where device_id = p_device and status = 'pending')
+                         where device_id = p_device and status = 'pending'),
+    'share', (select jsonb_build_object('status', status, 'created_at', created_at,
+                     'decided_at', decided_at, 'reward_gb', reward_gb)
+              from share_requests where device_id = p_device
+              order by created_at desc limit 1)
   );
   return v_result;
 end $$;
@@ -374,6 +399,11 @@ begin
     'resellers', coalesce((select jsonb_agg(to_jsonb(r) order by created_at)
                            from resellers r), '[]'::jsonb),
     'settings', (select jsonb_object_agg(key, value) from app_settings),
+    'shares', coalesce((
+      select jsonb_agg(jsonb_build_object('id', id, 'device_id', device_id,
+               'status', status, 'created_at', created_at, 'reward_gb', reward_gb)
+               order by created_at)
+      from share_requests where status = 'pending'), '[]'::jsonb),
     'stats', jsonb_build_object(
       'devices', (select count(*) from devices),
       'active_plans', (select count(*) from subscriptions where expires_at > now()),
@@ -517,6 +547,91 @@ begin
   return get_status(p_device, p_secret);
 end $$;
 
+-- ---------------------------------------------------------------- share and win
+
+-- Adds bonus data: to an active plan (unlimited plans get +1 day instead),
+-- else a new bonus plan of p_days days.
+create or replace function _add_bonus(p_device text, p_gb numeric, p_days int)
+returns void language plpgsql security definer set search_path = public as $$
+declare s subscriptions;
+begin
+  select * into s from subscriptions where device_id = p_device for update;
+  if found and s.expires_at > now()
+     and (s.data_limit = 0 or s.data_used < s.data_limit) then
+    if s.data_limit = 0 then
+      update subscriptions set expires_at = expires_at + interval '1 day',
+                               updated_at = now()
+      where device_id = p_device;
+    else
+      update subscriptions
+      set data_limit = data_limit + (p_gb * 1024 * 1024 * 1024)::bigint,
+          updated_at = now()
+      where device_id = p_device;
+    end if;
+  else
+    perform _grant_plan(p_device, 'Share bonus', p_gb, p_days);
+  end if;
+end $$;
+
+create or replace function _setting(p_key text, p_default text) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select nullif(value, '') from app_settings where key = p_key), p_default)
+$$;
+
+create or replace function create_share_request(p_device text, p_secret text,
+    p_image text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_hours int;
+begin
+  perform _auth(p_device, p_secret);
+  if _setting('share_enabled', '1') <> '1' then raise exception 'share_disabled'; end if;
+  if p_image is null or length(p_image) < 1000 then raise exception 'share_no_image'; end if;
+  if length(p_image) > 1500000 then raise exception 'share_image_too_big'; end if;
+  perform pg_advisory_xact_lock(hashtext('share:' || p_device));
+  if exists (select 1 from share_requests
+             where device_id = p_device and status = 'pending') then
+    raise exception 'share_pending';
+  end if;
+  v_hours := coalesce(nullif(_setting('share_cooldown_hours', '24'), '')::int, 24);
+  if exists (select 1 from share_requests
+             where device_id = p_device and status = 'approved'
+               and decided_at > now() - make_interval(hours => v_hours)) then
+    raise exception 'share_too_soon';
+  end if;
+  insert into share_requests(device_id, image) values (p_device, p_image);
+  return get_status(p_device, p_secret);
+end $$;
+
+create or replace function admin_share_image(p_device text, p_secret text, p_id uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_admin(p_device, p_secret);
+  return (select image from share_requests where id = p_id);
+end $$;
+
+create or replace function admin_decide_share(p_device text, p_secret text,
+    p_id uuid, p_approve boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare r share_requests; v_gb numeric; v_days int;
+begin
+  perform _require_admin(p_device, p_secret);
+  select * into r from share_requests where id = p_id for update;
+  if not found then raise exception 'not_found'; end if;
+  if r.status <> 'pending' then raise exception 'already_decided'; end if;
+  if p_approve then
+    v_gb := coalesce(nullif(_setting('share_reward_gb', '1'), '')::numeric, 1);
+    v_days := coalesce(nullif(_setting('share_reward_days', '7'), '')::int, 7);
+    perform _add_bonus(r.device_id, v_gb, v_days);
+    update share_requests set status = 'approved', reward_gb = v_gb,
+                              decided_at = now() where id = p_id;
+  else
+    update share_requests set status = 'rejected', decided_at = now() where id = p_id;
+  end if;
+  -- Screenshots are only needed for the review: free the space.
+  update share_requests set image = ''
+  where status <> 'pending' and decided_at < now() - interval '7 days' and image <> '';
+end $$;
+
 -- ---------------------------------------------------------------- bootstrap
 -- Run ONCE by hand in the SQL editor to make your own phone the admin:
 --   select add_admin('MK-XXXX-XXXX');   -- your ID from the app's Settings tab
@@ -546,5 +661,8 @@ grant execute on function
   admin_delete_server(text, text, uuid),
   admin_save_offer(text, text, uuid, text, numeric, int, int, boolean),
   admin_set_setting(text, text, text, text),
-  admin_save_reseller(text, text, text, text, numeric, boolean)
+  admin_save_reseller(text, text, text, text, numeric, boolean),
+  create_share_request(text, text, text),
+  admin_share_image(text, text, uuid),
+  admin_decide_share(text, text, uuid, boolean)
 to anon, authenticated;

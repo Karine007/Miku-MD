@@ -218,7 +218,10 @@ class Links {
   /// this phone's hotspot can use the tunnel.
   /// [sni] replaces the TLS server name (custom SNI mode). For VLESS /
   /// VMess / Trojan it needs a server that uses TLS.
-  static String buildXrayConfig(String link, {bool hotspot = false, String? sni}) {
+  /// [vpn]: the config runs the phone's VPN (adds the TUN inbound); false
+  /// for server tests.
+  static String buildXrayConfig(String link,
+      {bool hotspot = false, String? sni, bool vpn = false}) {
     final p = protocolOf(link);
     Map<String, dynamic> cfg;
     switch (p) {
@@ -246,7 +249,7 @@ class Links {
         throw const FormatException('unsupported_link');
     }
     if (sni != null && sni.isNotEmpty && p != 'ssh') _applySni(cfg, sni);
-    _common(cfg, hotspot: hotspot);
+    _common(cfg, hotspot: hotspot, vpn: vpn);
     return jsonEncode(cfg);
   }
 
@@ -369,7 +372,7 @@ class Links {
     '::1/128', 'fc00::/7', 'fe80::/10',
   ];
 
-  static void _common(Map<String, dynamic> cfg, {required bool hotspot}) {
+  static void _common(Map<String, dynamic> cfg, {required bool hotspot, bool vpn = false}) {
     final isSsh = cfg.remove('_ssh') == true;
     final outs = [
       for (final o in cfg['outbounds'] as List) Map<String, dynamic>.from(o as Map)
@@ -388,6 +391,12 @@ class Links {
        'port': '53', 'outboundTag': 'dns-out'},
       // Never send private networks through the tunnel (no geoip file needed).
       {'type': 'field', 'ip': _privateNets, 'outboundTag': 'direct'},
+      // DNS answers are IPv4 only; refuse leftover IPv6 at once so apps
+      // switch to IPv4 instead of waiting.
+      {'type': 'field', 'ip': ['::/0'], 'outboundTag': 'blackhole'},
+      // QUIC (UDP 443) is slow or broken on most tunnels: refuse it so apps
+      // (YouTube, Google, Instagram…) use normal TCP straight away.
+      {'type': 'field', 'network': 'udp', 'port': '443', 'outboundTag': 'blackhole'},
       if (isSsh) {'type': 'field', 'network': 'udp', 'outboundTag': 'blackhole'},
     ]);
     // The engine otherwise adds rules sending all DNS outside the tunnel
@@ -411,6 +420,20 @@ class Links {
     }
 
     final inbounds = <Map<String, dynamic>>[
+      // The phone's VPN traffic. routeOnly: the sniffed site name is used
+      // for routing only, never to replace the address the app asked for
+      // (that broke apps that connect by IP, like WhatsApp and banking).
+      if (vpn)
+        {
+          'tag': 'tun',
+          'protocol': 'tun',
+          'settings': {'name': 'xray0', 'MTU': 1500, 'userLevel': 8},
+          'sniffing': {
+            'enabled': true,
+            'destOverride': ['http', 'tls'],
+            'routeOnly': true,
+          },
+        },
       // Hotspot inbounds first: the VPN service uses the LAST socks inbound.
       if (hotspot) ...[
         {

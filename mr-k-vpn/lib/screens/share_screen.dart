@@ -1,0 +1,294 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../i18n.dart';
+import '../services/app_state.dart';
+import '../widgets/common.dart';
+
+/// "Share and win": post the app on your WhatsApp status, send a screenshot,
+/// and get bonus data once the admin approves it.
+class ShareWin {
+  static bool enabled(AppState app) =>
+      app.backend.enabled && '${app.settings['share_enabled'] ?? '1'}' == '1';
+
+  static String rewardGb(AppState app) {
+    final v = '${app.settings['share_reward_gb'] ?? '1'}'.trim();
+    return v.isEmpty ? '1' : v;
+  }
+
+  static Map<String, dynamic>? last(AppState app) {
+    final s = app.remote?['share'];
+    return s is Map ? Map<String, dynamic>.from(s) : null;
+  }
+
+  /// When the next share can be sent, or null if it can be sent now.
+  static DateTime? nextAllowed(AppState app) {
+    final s = last(app);
+    if (s == null || s['status'] != 'approved') return null;
+    final decided = DateTime.tryParse('${s['decided_at']}');
+    final hours = int.tryParse('${app.settings['share_cooldown_hours'] ?? '24'}') ?? 24;
+    if (decided == null) return null;
+    final next = decided.toLocal().add(Duration(hours: hours));
+    return next.isAfter(DateTime.now()) ? next : null;
+  }
+}
+
+/// Card on the Plan tab.
+class ShareWinCard extends StatelessWidget {
+  const ShareWinCard({super.key, required this.app});
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ShareWin.last(app);
+    final status = s?['status'];
+    final sub = status == 'pending'
+        ? t('share_status_pending')
+        : t('share_card_desc', [ShareWin.rewardGb(app)]);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => ShareWinScreen(app: app))),
+      child: CardBox(
+        color: Brand.gold.withValues(alpha: 0.12),
+        child: Row(children: [
+          const Icon(Icons.card_giftcard, color: Brand.gold, size: 32),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('share_card_title', [ShareWin.rewardGb(app)]),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 2),
+              Text(sub, style: const TextStyle(color: Brand.muted, fontSize: 13)),
+            ]),
+          ),
+          const Icon(Icons.chevron_right),
+        ]),
+      ),
+    );
+  }
+}
+
+class ShareWinScreen extends StatefulWidget {
+  const ShareWinScreen({super.key, required this.app});
+  final AppState app;
+
+  @override
+  State<ShareWinScreen> createState() => _ShareWinScreenState();
+}
+
+class _ShareWinScreenState extends State<ShareWinScreen> {
+  Uint8List? _shot; // compressed JPEG to send
+  bool _busy = false;
+
+  AppState get app => widget.app;
+
+  String _message() {
+    final link = '${app.settings['share_link'] ?? ''}'.trim().isNotEmpty
+        ? '${app.settings['share_link']}'.trim()
+        : '${app.settings['apk_url'] ?? ''}'.trim();
+    final wa = app.contactWhatsapp;
+    return [
+      t('share_message_1'),
+      if (link.isNotEmpty) '${t('share_message_download')} $link',
+      if (wa.isNotEmpty) '${t('share_message_contact')} https://wa.me/$wa',
+    ].join('\n');
+  }
+
+  Future<void> _share() async {
+    try {
+      final data = await rootBundle.load('assets/share-poster.jpg');
+      await SharePlus.instance.share(ShareParams(
+        text: _message(),
+        files: [
+          XFile.fromData(data.buffer.asUint8List(),
+              mimeType: 'image/jpeg', name: 'mr-k-vpn.jpg'),
+        ],
+      ));
+    } catch (_) {
+      if (mounted) toast(context, t('share_failed'), error: true);
+    }
+  }
+
+  Future<void> _pick() async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (files.isEmpty || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final raw = await files.first.xFile.readAsBytes();
+      final jpg = await compute(_compress, raw);
+      if (!mounted) return;
+      setState(() => _shot = jpg);
+    } catch (_) {
+      if (mounted) toast(context, t('share_bad_image'), error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _send() async {
+    final shot = _shot;
+    if (shot == null) return;
+    setState(() => _busy = true);
+    try {
+      await app.applyResult(app.backend.shareRequest(base64Encode(shot)));
+      if (!mounted) return;
+      setState(() => _shot = null);
+      toast(context, t('share_sent'));
+    } catch (e) {
+      if (mounted) toastError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: app,
+        builder: (context, _) {
+          final last = ShareWin.last(app);
+          final status = last?['status'];
+          final next = ShareWin.nextAllowed(app);
+          final canSend = status != 'pending' && next == null;
+          final gb = ShareWin.rewardGb(app);
+          return Scaffold(
+            appBar: AppBar(title: Text(t('share_card_title', [gb]))),
+            body: ListView(padding: const EdgeInsets.all(16), children: [
+              if (_busy) const LinearProgressIndicator(minHeight: 2),
+              Text(t('share_intro', [gb]), style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 12),
+              if (status != null) _statusCard(last!, next),
+              SectionTitle(t('share_step1')),
+              CardBox(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('share_step1_desc'), style: const TextStyle(color: Brand.muted)),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset('assets/share-poster.jpg', height: 220),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.share),
+                    label: Text(t('share_now')),
+                    onPressed: _share,
+                  ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.copy, size: 18),
+                    label: Text(t('copy_message')),
+                    onPressed: () => copyText(context, _message()),
+                  ),
+                ]),
+              ),
+              SectionTitle(t('share_step2')),
+              CardBox(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('share_step2_desc'), style: const TextStyle(color: Brand.muted)),
+                  const SizedBox(height: 12),
+                  if (_shot != null) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.memory(_shot!, height: 260),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.image_outlined),
+                    label: Text(_shot == null ? t('share_pick') : t('share_pick_other')),
+                    onPressed: _busy || !canSend ? null : _pick,
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.send),
+                    label: Text(t('share_send')),
+                    onPressed: _busy || _shot == null || !canSend ? null : _send,
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              Text(t('share_rules', [gb]),
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+            ]),
+          );
+        },
+      );
+
+  Widget _statusCard(Map<String, dynamic> last, DateTime? next) {
+    final status = last['status'];
+    final (IconData icon, Color color, String text) = switch (status) {
+      'pending' => (Icons.hourglass_top, Brand.gold, t('share_status_pending')),
+      'approved' => (
+          Icons.check_circle,
+          Brand.green,
+          t('share_status_approved', ['${last['reward_gb'] ?? ShareWin.rewardGb(app)}'])
+        ),
+      _ => (Icons.cancel, Brand.red, t('share_status_rejected')),
+    };
+    return CardBox(
+      color: color.withValues(alpha: 0.12),
+      child: Row(children: [
+        Icon(icon, color: color),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            if (next != null)
+              Text(t('share_next', [formatDateTime(next)]),
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Shrinks a screenshot to a small JPEG (runs in a background isolate).
+Uint8List _compress(Uint8List raw) {
+  final decoded = img.decodeImage(raw);
+  if (decoded == null) throw const FormatException('bad image');
+  final w = min(720, decoded.width);
+  final small = decoded.width > w ? img.copyResize(decoded, width: w) : decoded;
+  return Uint8List.fromList(img.encodeJpg(small, quality: 70));
+}
+
+/// Admin: full-screen view of a share screenshot.
+Future<void> showShareScreenshot(BuildContext context, AppState app, String id) async {
+  String? b64;
+  try {
+    b64 = await app.backend.adminShareImage(id);
+  } catch (e) {
+    if (context.mounted) toastError(context, e);
+    return;
+  }
+  if (!context.mounted) return;
+  if (b64 == null || b64.isEmpty) {
+    toast(context, t('share_no_screenshot'), error: true);
+    return;
+  }
+  final bytes = base64Decode(b64);
+  await showDialog<void>(
+    context: context,
+    builder: (c) => Dialog(
+      backgroundColor: Colors.black,
+      insetPadding: const EdgeInsets.all(8),
+      child: Stack(children: [
+        InteractiveViewer(maxScale: 5, child: Center(child: Image.memory(bytes))),
+        Positioned(
+          right: 4,
+          top: 4,
+          child: IconButton(
+            icon: const Icon(Icons.close, color: Colors.white),
+            onPressed: () => Navigator.pop(c),
+          ),
+        ),
+      ]),
+    ),
+  );
+}

@@ -35,6 +35,9 @@ class AppState extends ChangeNotifier {
 
   late final V2ray _v2ray = V2ray(onStatusChanged: _onStatus);
   static const _keepAlive = MethodChannel('mrk/keepalive');
+  static const _network = EventChannel('mrk/network');
+  String _netId = '';
+  Timer? _netTimer;
 
   VpnState state = VpnState.disconnected;
   V2RayStatus status = V2RayStatus();
@@ -111,6 +114,35 @@ class AppState extends ChangeNotifier {
     if (backend.enabled) {
       unawaited(_registerAndRefresh());
     }
+    try {
+      _network.receiveBroadcastStream().listen((e) => _onNetwork('$e'),
+          onError: (_) {});
+    } catch (_) {}
+  }
+
+  /// The phone switched network (e.g. Wi-Fi to mobile data). The SSH
+  /// tunnel's connection belonged to the old network: rebuild it now
+  /// instead of waiting a minute for it to time out.
+  void _onNetwork(String event) {
+    final id = event.substring(event.indexOf(':') + 1);
+    final kind = event.split(':').first;
+    if (kind == 'none') return; // wait for the next network
+    final changed = _netId.isNotEmpty && id != _netId;
+    _netId = id;
+    if (!changed || state != VpnState.connected || _userStopped) return;
+    log('Network changed ($kind)');
+    _netTimer?.cancel();
+    _netTimer = Timer(const Duration(milliseconds: 1500), () async {
+      final ssh = _ssh;
+      if (ssh == null || _userStopped) return;
+      try {
+        await ssh.reconnect();
+        log('SSH moved to the new network');
+      } catch (e) {
+        log('SSH reconnect after network change failed: $e');
+        unawaited(_onSshDropped());
+      }
+    });
   }
 
   Future<void> _registerAndRefresh() async {
@@ -322,8 +354,8 @@ class AppState extends ChangeNotifier {
     connectedServer = server;
     notifyListeners();
     try {
-      final config =
-          Links.buildXrayConfig(server.link, hotspot: storage.hotspotSharing, sni: sni);
+      final config = Links.buildXrayConfig(server.link,
+          hotspot: storage.hotspotSharing, sni: sni, vpn: true);
       if (server.protocol == 'ssh') {
         await _startSsh(server, sni: sni);
       }
@@ -337,17 +369,22 @@ class AppState extends ChangeNotifier {
       // Wait for the engine, then check that traffic really flows.
       final up = await _waitFor(VpnState.connected, const Duration(seconds: 15));
       if (!up) throw const FormatException('connection_failed');
-      var delay = -1;
-      for (final url in const [
-        'https://www.gstatic.com/generate_204',
-        'http://cp.cloudflare.com/generate_204',
-      ]) {
-        delay = await _v2ray
-            .getConnectedServerDelay(url: url)
-            .timeout(const Duration(seconds: 12), onTimeout: () => -1);
-        if (delay >= 0) break;
-        log('No answer from $url through ${server.name}');
-      }
+      // Test that the internet answers through the server. A second test
+      // site starts 3 s later if the first is slow; the first answer wins.
+      // (Not both at once: the engine keeps one test address at a time.)
+      Future<int> test(String url) => _v2ray
+          .getConnectedServerDelay(url: url)
+          .timeout(const Duration(seconds: 10), onTimeout: () => -1)
+          .catchError((_) => -1);
+      var answered = false;
+      final first = test('https://www.gstatic.com/generate_204')
+          .then((v) {
+        if (v >= 0) answered = true;
+        return v;
+      });
+      final second = Future<void>.delayed(const Duration(seconds: 3)).then<int>(
+          (_) => answered ? Future.value(-1) : test('http://cp.cloudflare.com/generate_204'));
+      final delay = await _firstOk([first, second]);
       if (delay < 0) {
         // Tell apart "server unreachable from this network" from
         // "server reached but it gives no internet".
@@ -375,6 +412,20 @@ class AppState extends ChangeNotifier {
     log('Failed: ${server.name} ($lastError)');
     await _stopEngine();
     return false;
+  }
+
+  /// The first result >= 0 from [futures], or -1 when all fail.
+  static Future<int> _firstOk(List<Future<int>> futures) {
+    final done = Completer<int>();
+    var left = futures.length;
+    for (final f in futures) {
+      f.then((v) {
+        left--;
+        if (v >= 0 && !done.isCompleted) done.complete(v);
+        if (left == 0 && !done.isCompleted) done.complete(-1);
+      });
+    }
+    return done.future;
   }
 
   Future<void> _startSsh(VpnServer server, {String? sni}) async {

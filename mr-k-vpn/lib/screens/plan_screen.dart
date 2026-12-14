@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../i18n.dart';
 import '../services/app_state.dart';
 import '../widgets/common.dart';
+import 'share_screen.dart';
 
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key, required this.app});
@@ -48,6 +49,10 @@ class _PlanScreenState extends State<PlanScreen> {
         if (_busy) const LinearProgressIndicator(minHeight: 2),
         SectionTitle(t('my_plan')),
         _PlanCard(app: app),
+        if (ShareWin.enabled(app)) ...[
+          const SizedBox(height: 12),
+          ShareWinCard(app: app),
+        ],
         SectionTitle(t('activate_code')),
         CardBox(
           child: Row(children: [

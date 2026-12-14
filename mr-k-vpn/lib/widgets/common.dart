@@ -28,6 +28,9 @@ String formatBytes(num bytes) {
 
 String formatSpeed(num bytesPerSec) => '${formatBytes(bytesPerSec)}/s';
 
+/// Date and time (same as [formatDate], which already shows the time).
+String formatDateTime(DateTime d) => formatDate(d);
+
 String formatDate(DateTime d) {
   final l = d.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');

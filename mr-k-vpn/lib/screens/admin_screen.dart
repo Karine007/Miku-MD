@@ -5,6 +5,7 @@ import '../services/app_state.dart';
 import '../services/links.dart';
 import '../widgets/common.dart';
 import 'servers_screen.dart';
+import 'share_screen.dart';
 import 'plan_screen.dart';
 
 /// Admin space: payments to validate, codes, servers, offers, resellers,
@@ -108,8 +109,16 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Widget _payments() {
     final list = _list('pending');
-    if (list.isEmpty) return Center(child: Text(t('no_pending_payments')));
+    final shares = _list('shares');
+    if (list.isEmpty && shares.isEmpty) {
+      return Center(child: Text(t('no_pending_payments')));
+    }
     return ListView(padding: const EdgeInsets.all(12), children: [
+      if (shares.isNotEmpty) ...[
+        SectionTitle(t('share_requests')),
+        for (final r in shares) _shareRequest(r),
+        if (list.isNotEmpty) SectionTitle(t('payments')),
+      ],
       for (final p in list)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -153,6 +162,55 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
     ]);
   }
+
+  Widget _shareRequest(Map<String, dynamic> r) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: CardBox(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.card_giftcard, color: Brand.gold),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(t('share_request_title'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text('${t('client_id')}: ${r['device_id']}',
+                style: const TextStyle(color: Brand.muted)),
+            Text(formatDateTime(DateTime.parse('${r['created_at']}').toLocal()),
+                style: const TextStyle(color: Brand.muted, fontSize: 12)),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.image_outlined),
+              label: Text(t('share_view_screenshot')),
+              onPressed: () => showShareScreenshot(context, app, '${r['id']}'),
+            ),
+            Text(t('share_check_hint'),
+                style: const TextStyle(color: Brand.gold, fontSize: 12)),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _run(() => app.backend.decideShare('${r['id']}', false),
+                      reload: true, done: t('rejected')),
+                  child: Text(t('reject')),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => _run(() => app.backend.decideShare('${r['id']}', true),
+                      reload: true, done: t('approved')),
+                  child: Text(t('share_approve', [
+                    '${(_data?['settings'] as Map?)?['share_reward_gb'] ?? '1'}'
+                  ])),
+                ),
+              ),
+            ]),
+          ]),
+        ),
+      );
 
   // ------------------------------------------------------------ codes
 
@@ -479,6 +537,11 @@ class _AdminScreenState extends State<AdminScreen> {
     'apk_url',
     'ads_enabled',
     'house_ad_text',
+    'share_enabled',
+    'share_reward_gb',
+    'share_reward_days',
+    'share_cooldown_hours',
+    'share_link',
     'admob_banner_id',
     'admob_interstitial_id',
   ];
