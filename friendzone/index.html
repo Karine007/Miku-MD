@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friend Zone</title>
+<meta name="claude:search" content="Friend Zone is an event booking website where anyone can create an event, such as a movie night, a football match, a birthday party or a restaurant deal, and sell a limited number of places. Visitors browse events, reserve and pay for a spot, and receive a ticket with a QR code to show at the entrance. Organizers see their guest list, sales and check in tickets. It looks like a bright, poster-style ticketing site similar to an event marketplace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#home"><span class="dot"></span>Friend Zone</a>
+    <nav>
+      <a href="#home" data-nav="home">Events</a>
+      <a href="#tickets" data-nav="tickets">My tickets <b id="tcount"></b></a>
+      <a href="#organizer" data-nav="organizer">Organizer</a>
+      <a href="#create" class="btn small" data-nav="create">Create<span class="lg"> event</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#home"><span class="dot"></span>Friend Zone</a>
+      <p>Create an event, sell your places, scan tickets at the door. Movie nights, matches, birthdays, restaurant deals.</p>
+    </div>
+    <div class="cols">
+      <div><h4>Discover</h4><a href="#home">All events</a><a href="#tickets">My tickets</a></div>
+      <div><h4>Organize</h4><a href="#create">Create an event</a><a href="#organizer">Dashboard and check-in</a></div>
+    </div>
+    <p class="fine">Prototype. Payments are simulated and events are saved in this browser only.</p>
+  </div>
+</footer>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
