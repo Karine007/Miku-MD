@@ -282,10 +282,23 @@ Future<void> _add(BuildContext context, AppState app, String text) async {
 }
 
 /// Form to create or edit an SSH configuration (direct, payload, SSL/SNI).
+/// What the SSH form returns in admin mode (a server sent to all users).
+class AdminSshServer {
+  const AdminSshServer(this.name, this.link, this.country, this.sort, this.enabled);
+  final String name, link, country;
+  final int sort;
+  final bool enabled;
+}
+
 class SshFormScreen extends StatefulWidget {
-  const SshFormScreen({super.key, required this.app, this.existing});
+  const SshFormScreen({super.key, required this.app, this.existing, this.admin, this.adminMode = false});
   final AppState app;
   final VpnServer? existing;
+
+  /// Admin mode: the form returns an [AdminSshServer] instead of saving on
+  /// this phone. [admin] is the server being edited (null for a new one).
+  final bool adminMode;
+  final Map<String, dynamic>? admin;
 
   @override
   State<SshFormScreen> createState() => _SshFormScreenState();
@@ -301,6 +314,9 @@ class _SshFormScreenState extends State<SshFormScreen> {
   final _proxy = TextEditingController();
   final _payload = TextEditingController();
   final _sni = TextEditingController();
+  final _country = TextEditingController();
+  final _sort = TextEditingController(text: '0');
+  bool _enabled = true;
   bool _tls = false;
   bool _showPass = false;
 
@@ -311,8 +327,17 @@ class _SshFormScreenState extends State<SshFormScreen> {
   @override
   void initState() {
     super.initState();
-    final e = widget.existing;
-    if (e != null) {
+    final a = widget.admin;
+    if (a != null) {
+      _country.text = '${a['country'] ?? ''}';
+      _sort.text = '${a['sort'] ?? 0}';
+      _enabled = a['enabled'] != false;
+    }
+    final e = widget.existing ??
+        (a != null
+            ? VpnServer(id: '${a['id']}', name: '${a['name']}', link: '${a['link']}')
+            : null);
+    if (e != null && Links.protocolOf(e.link) == 'ssh') {
       final s = SshSettings.parse(e.link);
       _name.text = e.name;
       _host.text = s.host;
@@ -350,6 +375,13 @@ class _SshFormScreenState extends State<SshFormScreen> {
     );
     try {
       Links.validate(link);
+      if (widget.adminMode) {
+        Navigator.pop(
+            context,
+            AdminSshServer(name, link, _country.text.trim(),
+                int.tryParse(_sort.text.trim()) ?? 0, _enabled));
+        return;
+      }
       if (widget.existing != null) {
         await widget.app.updateMyServer(VpnServer(
             id: widget.existing!.id, name: name, link: link));
@@ -388,7 +420,9 @@ class _SshFormScreenState extends State<SshFormScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: Text(widget.existing == null ? t('create_ssh') : t('edit')),
+          title: Text(widget.existing == null && widget.admin == null
+              ? t('create_ssh')
+              : t('edit')),
           actions: [TextButton(onPressed: _save, child: Text(t('save')))],
         ),
         body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -422,6 +456,17 @@ class _SshFormScreenState extends State<SshFormScreen> {
             onChanged: (v) => setState(() => _tls = v),
           ),
           if (_tls) _field(_sni, t('sni_optional'), hint: 'www.example.com'),
+          if (widget.adminMode) ...[
+            SectionTitle(t('admin_server_options')),
+            _field(_country, t('country'), hint: '🇨🇲 Cameroun'),
+            _field(_sort, t('order'), type: TextInputType.number),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(t('enabled')),
+              value: _enabled,
+              onChanged: (v) => setState(() => _enabled = v),
+            ),
+          ],
           const SizedBox(height: 12),
           FilledButton(onPressed: _save, child: Text(t('save'))),
         ]),

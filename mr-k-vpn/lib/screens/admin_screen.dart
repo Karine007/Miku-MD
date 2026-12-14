@@ -4,6 +4,7 @@ import '../i18n.dart';
 import '../services/app_state.dart';
 import '../services/links.dart';
 import '../widgets/common.dart';
+import 'servers_screen.dart';
 import 'plan_screen.dart';
 
 /// Admin space: payments to validate, codes, servers, offers, resellers,
@@ -253,7 +254,62 @@ class _AdminScreenState extends State<AdminScreen> {
         ]),
       );
 
+  /// New server: choose the SSH form (like the Orange tab) or a link.
   Future<void> _editServer(Map<String, dynamic>? s) async {
+    String? kind;
+    if (s == null) {
+      kind = await showModalBottomSheet<String>(
+        context: context,
+        backgroundColor: Brand.surface,
+        builder: (c) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              leading: const Icon(Icons.terminal, color: Brand.gold),
+              title: Text(t('admin_add_ssh')),
+              subtitle: Text(t('admin_add_ssh_desc'),
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              onTap: () => Navigator.pop(c, 'ssh'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.link, color: Brand.gold),
+              title: Text(t('admin_add_link')),
+              subtitle: Text(t('admin_add_link_desc'),
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              onTap: () => Navigator.pop(c, 'link'),
+            ),
+          ]),
+        ),
+      );
+      if (kind == null) return;
+    } else {
+      kind = Links.protocolOf('${s['link']}') == 'ssh' ? 'ssh' : 'link';
+    }
+    if (kind == 'ssh') return _editSshServer(s);
+    return _editLinkServer(s);
+  }
+
+  Future<void> _editSshServer(Map<String, dynamic>? s) async {
+    final r = await Navigator.push<AdminSshServer>(
+      context,
+      MaterialPageRoute(
+          builder: (_) => SshFormScreen(app: app, adminMode: true, admin: s)),
+    );
+    if (r == null || !mounted) return;
+    await _run(
+        () => app.backend.saveServer(
+              id: s?['id'] as String?,
+              name: r.name,
+              link: r.link,
+              country: r.country,
+              enabled: r.enabled,
+              sort: r.sort,
+            ),
+        reload: true,
+        done: t('saved'));
+    await app.refresh();
+  }
+
+  Future<void> _editLinkServer(Map<String, dynamic>? s) async {
     final name = TextEditingController(text: '${s?['name'] ?? ''}');
     final link = TextEditingController(text: '${s?['link'] ?? ''}');
     final country = TextEditingController(text: '${s?['country'] ?? ''}');

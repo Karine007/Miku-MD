@@ -174,6 +174,11 @@ const _en = <String, String>{
   'ads_units_test': "Google's test units",
   'ads_test_mode': 'Show test ads on this phone',
   'ads_test_mode_desc': 'Shows Google\'s "Test Ad" banners so you can see where ads appear. Earns nothing. Only this phone. Turn off when done.',
+  'admin_add_ssh': 'SSH server (form)',
+  'admin_add_ssh_desc': 'Host, port, user, password, payload, proxy, SSL/SNI — like the Orange tab.',
+  'admin_add_link': 'Server link',
+  'admin_add_link_desc': 'vless://, vmess://, trojan://, ss:// or ssh:// link.',
+  'admin_server_options': 'Options for users',
   'claim_admin': 'Become administrator',
   'claim_admin_desc':
       'No administrator yet. If you own this app, tap below: this phone becomes the admin. Only the first phone can do this.',
@@ -472,6 +477,11 @@ const _fr = <String, String>{
   'ads_units_test': 'Blocs de test Google',
   'ads_test_mode': 'Pubs de test sur ce téléphone',
   'ads_test_mode_desc': 'Affiche les bannières « Test Ad » de Google pour voir où les pubs apparaissent. Ne rapporte rien. Ce téléphone seulement. À désactiver ensuite.',
+  'admin_add_ssh': 'Serveur SSH (formulaire)',
+  'admin_add_ssh_desc': 'Hôte, port, utilisateur, mot de passe, payload, proxy, SSL/SNI — comme l\'onglet Orange.',
+  'admin_add_link': 'Lien de serveur',
+  'admin_add_link_desc': 'Lien vless://, vmess://, trojan://, ss:// ou ssh://.',
+  'admin_server_options': 'Options pour les utilisateurs',
   'claim_admin': 'Devenir administrateur',
   'claim_admin_desc':
       'Pas encore d\'administrateur. Si cette appli est à vous, touchez ci-dessous : ce téléphone devient l\'administrateur. Seul le premier téléphone peut le faire.',
