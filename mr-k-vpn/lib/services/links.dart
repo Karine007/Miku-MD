@@ -14,6 +14,7 @@ class VpnServer {
     required this.link,
     this.country = '',
     this.fromPlan = false,
+    this.configId,
   });
 
   final String id;
@@ -21,6 +22,10 @@ class VpnServer {
   final String link;
   final String country;
   final bool fromPlan;
+
+  /// Set for servers that come from an imported config file (.mkr): their
+  /// settings are locked (no edit, no copy).
+  final String? configId;
 
   String get protocol => Links.protocolOf(link);
 

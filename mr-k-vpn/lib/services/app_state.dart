@@ -10,6 +10,7 @@ import '../config.dart';
 import 'ads.dart';
 import 'backend.dart';
 import 'links.dart';
+import 'mkr.dart';
 import 'ssh_tunnel.dart';
 import 'storage.dart';
 
@@ -51,6 +52,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? remote; // last get_status result
   List<VpnServer> myServers = [];
   List<VpnServer> planServers = [];
+  List<ImportedConfig> configs = []; // imported .mkr files
 
   SshTunnel? _ssh;
   Timer? _usageTimer;
@@ -58,7 +60,30 @@ class AppState extends ChangeNotifier {
   bool _userStopped = false;
   int _reconnects = 0;
 
-  List<VpnServer> get allServers => [...planServers, ...myServers];
+  List<VpnServer> get allServers => [...planServers, ...configServers, ...myServers];
+
+  /// Servers from imported config files (settings locked).
+  List<VpnServer> get configServers => [
+        for (final c in configs)
+          VpnServer(id: c.serverId, name: c.name, link: c.link, configId: c.id),
+      ];
+
+  ImportedConfig? configOf(VpnServer? s) {
+    final id = s?.configId;
+    if (id == null) return null;
+    return configs.where((c) => c.id == id).firstOrNull;
+  }
+
+  int configUnreported(String id) => storage.configUnreported[id] ?? 0;
+
+  /// Why a config file cannot be used now (error code), or null.
+  String? configEndReason(ImportedConfig c) => c.endReason(configUnreported(c.id));
+
+  bool _usable(VpnServer s) {
+    if (s.fromPlan && !planActive) return false;
+    final c = configOf(s);
+    return c == null || configEndReason(c) == null;
+  }
 
   VpnServer? get selectedServer {
     final id = storage.selectedServerId;
@@ -109,6 +134,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _init() async {
     myServers = storage.myServers;
+    configs = storage.configs;
     planServers = storage.cachedPlanServers;
     remote = storage.cachedStatus;
     try {
@@ -171,6 +197,130 @@ class AppState extends ChangeNotifier {
     if (!backend.enabled) return;
     final st = await backend.status();
     _applyStatus(st);
+    unawaited(_syncConfigs());
+  }
+
+  // ------------------------------------------------------------ config files
+
+  bool _syncingConfigs = false;
+
+  /// Gets the latest data use, expiry and server settings of every
+  /// imported config file.
+  Future<void> _syncConfigs() async {
+    if (_syncingConfigs) return;
+    _syncingConfigs = true;
+    try {
+      await _flushConfigUsage();
+      for (final c in configs.toList()) {
+        if (c.dead == 'config_used_elsewhere' || c.dead == 'config_not_found') continue;
+        await _syncConfig(c);
+      }
+    } finally {
+      _syncingConfigs = false;
+    }
+  }
+
+  /// Asks the backend about one config file. Returns false when the backend
+  /// could not be reached (nothing changed).
+  Future<bool> _syncConfig(ImportedConfig c) async {
+    try {
+      c.apply(await backend.importConfig(c.id, c.token));
+    } on BackendException catch (e) {
+      const final_ = {
+        'config_not_found',
+        'config_revoked',
+        'config_used_elsewhere',
+        'config_server_gone',
+      };
+      if (!final_.contains(e.code)) return false;
+      c.dead = e.code;
+    }
+    await storage.saveConfigs(configs);
+    notifyListeners();
+    return true;
+  }
+
+  /// Imports a config file (.mkr text). The backend binds it to this phone.
+  /// Offline, a file that carries its server settings is kept and checked
+  /// as soon as the VPN is on.
+  Future<ImportedConfig> importMkr(String text) async {
+    final f = MkrFile.decode(text);
+    final existing = configs.where((c) => c.id == f.id).firstOrNull;
+    final c = existing ??
+        ImportedConfig(
+          id: f.id,
+          token: f.token,
+          name: f.name,
+          link: f.link ?? '',
+          dataLimit: (f.gb * 1073741824).round(),
+          dataUsed: 0,
+          days: f.days,
+        );
+    try {
+      if (!backend.enabled) throw const BackendException('network_error');
+      c.apply(await backend.importConfig(f.id, f.token));
+    } on BackendException catch (e) {
+      const offline = {'network_error', 'server_error', 'auth_failed'};
+      if (!offline.contains(e.code)) rethrow;
+      if (c.link.isEmpty) throw const BackendException('config_needs_internet');
+      log('Config ${f.id} imported offline; it will be checked once connected');
+    }
+    if (existing == null) configs.add(c);
+    await storage.saveConfigs(configs);
+    storage.connectionMode = 'normal';
+    storage.selectedServerId = c.serverId;
+    notifyListeners();
+    return c;
+  }
+
+  Future<void> deleteConfig(ImportedConfig c) async {
+    configs.removeWhere((e) => e.id == c.id);
+    await storage.saveConfigs(configs);
+    final m = storage.configUnreported..remove(c.id);
+    storage.configUnreported = m;
+    notifyListeners();
+  }
+
+  /// A config file imported offline is checked through the tunnel once
+  /// connected; if the backend refuses it, the VPN stops.
+  Future<void> _confirmConfig(ImportedConfig c) async {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!await _syncConfig(c)) return;
+    final why = configEndReason(c);
+    if (why != null && configOf(connectedServer)?.id == c.id &&
+        state == VpnState.connected) {
+      lastError = why;
+      await disconnect();
+    }
+  }
+
+  Future<void> _flushConfigUsage() async {
+    if (!backend.enabled) return;
+    for (final id in storage.configUnreported.keys.toList()) {
+      final bytes = configUnreported(id);
+      final c = configs.where((x) => x.id == id).firstOrNull;
+      if (c == null) {
+        storage.configUnreported = storage.configUnreported..remove(id);
+        continue;
+      }
+      if (bytes <= 0 || !c.activated) continue;
+      try {
+        final r = await backend.reportConfigUsage(id, bytes);
+        final m = storage.configUnreported;
+        final left = (m[id] ?? 0) - bytes;
+        if (left > 0) {
+          m[id] = left;
+        } else {
+          m.remove(id);
+        }
+        storage.configUnreported = m;
+        c.apply(r);
+      } on BackendException catch (e) {
+        if (e.code == 'config_not_found') c.dead = 'config_used_elsewhere';
+      }
+    }
+    await storage.saveConfigs(configs);
+    notifyListeners();
   }
 
   void _applyStatus(Map<String, dynamic> st) {
@@ -302,7 +452,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> connect() async {
-    final first = selectedServer;
+    var first = selectedServer;
     lastError = null;
     if (storage.connectionMode == 'sni' && activeSni == null) {
       lastError = 'enter_sni';
@@ -319,6 +469,18 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    final cfg = configOf(first);
+    if (cfg != null) {
+      // Freshest limits and settings before connecting (when reachable).
+      if (!cfg.activated || cfg.link.isEmpty) await _syncConfig(cfg);
+      final why = configEndReason(cfg);
+      if (why != null) {
+        lastError = why;
+        notifyListeners();
+        return;
+      }
+      first = selectedServer!;
+    }
     _userStopped = false;
     state = VpnState.connecting;
     notifyListeners();
@@ -334,8 +496,8 @@ class AppState extends ChangeNotifier {
     final candidates = <VpnServer>[first];
     if (storage.autoFailover) {
       candidates.addAll(allServers.where((s) =>
-          s.id != first.id &&
-          (!s.fromPlan || planActive) &&
+          s.id != first!.id &&
+          _usable(s) &&
           (activeSni == null || Links.supportsSni(s.link))));
     }
     for (final server in candidates) {
@@ -347,6 +509,8 @@ class AppState extends ChangeNotifier {
         }
         _reconnects = 0;
         _startUsageTimer();
+        final c = configOf(server);
+        if (c != null && !c.activated) unawaited(_confirmConfig(c));
         Ads.instance.onConnected();
         return;
       }
@@ -547,6 +711,12 @@ class AppState extends ChangeNotifier {
     if (delta > 0 && connectedServer?.fromPlan == true) {
       storage.unreportedBytes = storage.unreportedBytes + delta;
     }
+    final cfgId = connectedServer?.configId;
+    if (delta > 0 && cfgId != null) {
+      final m = storage.configUnreported;
+      m[cfgId] = (m[cfgId] ?? 0) + delta;
+      storage.configUnreported = m;
+    }
   }
 
   void _startUsageTimer() {
@@ -573,6 +743,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _flushUsage() async {
+    await _flushConfigUsage();
     final bytes = storage.unreportedBytes;
     if (bytes <= 0 || !backend.enabled) return;
     try {
@@ -599,6 +770,15 @@ class AppState extends ChangeNotifier {
 
   /// Offline safety net: stop plan servers when the plan is over.
   void _checkLocalPlan() {
+    final c = configOf(connectedServer);
+    if (c != null && state == VpnState.connected) {
+      final why = configEndReason(c);
+      if (why != null) {
+        lastError = why;
+        unawaited(disconnect());
+      }
+      return;
+    }
     final p = plan;
     if (p == null || connectedServer?.fromPlan != true) return;
     final expires = DateTime.tryParse('${p['expires_at']}');

@@ -253,9 +253,9 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
 Uint8List _compress(Uint8List raw) {
   final decoded = img.decodeImage(raw);
   if (decoded == null) throw const FormatException('bad image');
-  final w = min(720, decoded.width);
+  final w = min(640, decoded.width);
   final small = decoded.width > w ? img.copyResize(decoded, width: w) : decoded;
-  return Uint8List.fromList(img.encodeJpg(small, quality: 70));
+  return Uint8List.fromList(img.encodeJpg(small, quality: 65));
 }
 
 /// Admin: full-screen view of a share screenshot.

@@ -147,7 +147,77 @@ class Backend {
       Map<String, dynamic>.from(
           await _call('create_share_request', {'p_image': imageBase64}) as Map);
 
+  // ------------------------------------------------------------ resellers
+
+  /// Logs in a reseller account on this phone. Returns the new status.
+  Future<Map<String, dynamic>> resellerLogin(String username, String password) async {
+    final r = Map<String, dynamic>.from(await _call('reseller_login',
+        {'p_username': username, 'p_password': password}) as Map);
+    if (r['error'] is String) throw BackendException(r['error'] as String);
+    return r;
+  }
+
+  Future<Map<String, dynamic>> resellerLogout() async =>
+      Map<String, dynamic>.from(await _call('reseller_logout') as Map);
+
+  // ------------------------------------------------------------ config files
+
+  List<Map<String, dynamic>> _maps(Object? v) =>
+      ((v as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+
+  /// Plan servers an admin or reseller can put in a file (no links).
+  Future<List<Map<String, dynamic>>> configServers() async =>
+      _maps(await _call('config_servers'));
+
+  /// Creates a config file: [serverId] (plan server) or [link] (own server).
+  Future<Map<String, dynamic>> createConfig({
+    required String name,
+    String? serverId,
+    String? link,
+    required double gb,
+    required int days,
+  }) async =>
+      Map<String, dynamic>.from(await _call('create_config', {
+        'p_name': name,
+        'p_server_id': serverId,
+        'p_link': link,
+        'p_gb': gb,
+        'p_days': days,
+      }) as Map);
+
+  Future<Map<String, dynamic>> importConfig(String id, String token) async =>
+      Map<String, dynamic>.from(
+          await _call('import_config', {'p_id': id, 'p_token': token}) as Map);
+
+  Future<Map<String, dynamic>> reportConfigUsage(String id, int bytes) async =>
+      Map<String, dynamic>.from(await _call(
+          'report_config_usage', {'p_id': id, 'p_bytes': bytes}) as Map);
+
+  Future<List<Map<String, dynamic>>> myConfigs() async => _maps(await _call('my_configs'));
+
+  Future<List<Map<String, dynamic>>> adminConfigs(String search) async =>
+      _maps(await _call('admin_configs', {'p_search': search}));
+
+  Future<void> revokeConfig(String id) => _call('revoke_config', {'p_id': id});
+
   // ------------------------------------------------------------ admin
+
+  Future<Map<String, dynamic>> saveResellerLogin({
+    String? id,
+    required String name,
+    required String username,
+    required String password,
+    required double addStockGb,
+    required bool enabled,
+  }) async =>
+      Map<String, dynamic>.from(await _call('admin_save_reseller_login', {
+        'p_id': id,
+        'p_name': name,
+        'p_username': username,
+        'p_password': password,
+        'p_add_stock_gb': addStockGb,
+        'p_enabled': enabled,
+      }) as Map);
 
   Future<String?> adminShareImage(String id) async =>
       (await _call('admin_share_image', {'p_id': id})) as String?;

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../i18n.dart';
 import '../services/app_state.dart';
 import '../widgets/common.dart';
+import 'config_screen.dart';
 import 'share_screen.dart';
 
 class PlanScreen extends StatefulWidget {
@@ -142,12 +143,62 @@ class _PlanScreenState extends State<PlanScreen> {
           SectionTitle(t('help')),
           Wrap(spacing: 8, runSpacing: 8, children: contact),
         ],
-        if (app.reseller != null) ...[
-          SectionTitle(t('reseller_space')),
-          _ResellerPanel(app: app, run: _run),
-        ],
+        SectionTitle(t('reseller_space')),
+        if (app.reseller != null)
+          _ResellerPanel(app: app, run: _run)
+        else
+          CardBox(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('reseller_login_desc'), style: const TextStyle(color: Brand.muted)),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                icon: const Icon(Icons.login),
+                label: Text(t('reseller_login')),
+                onPressed: _busy ? null : _resellerLogin,
+              ),
+            ]),
+          ),
       ]),
     );
+  }
+
+  Future<void> _resellerLogin() async {
+    final user = TextEditingController();
+    final pass = TextEditingController();
+    var show = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) => AlertDialog(
+          title: Text(t('reseller_login')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: user,
+              autocorrect: false,
+              decoration: InputDecoration(labelText: t('username')),
+            ),
+            TextField(
+              controller: pass,
+              obscureText: !show,
+              decoration: InputDecoration(
+                labelText: t('password'),
+                suffixIcon: IconButton(
+                  icon: Icon(show ? Icons.visibility_off : Icons.visibility),
+                  onPressed: () => set(() => show = !show),
+                ),
+              ),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('log_in'))),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || user.text.trim().isEmpty || pass.text.isEmpty) return;
+    await _run(() => app.applyResult(app.backend.resellerLogin(user.text.trim(), pass.text)),
+        done: t('reseller_logged_in'));
   }
 
   List<Widget> _contactLinks() {
@@ -277,6 +328,20 @@ class _ResellerPanel extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(t('reseller_disabled'), style: const TextStyle(color: Brand.red)),
           ),
+        if (r['username'] != null)
+          Row(children: [
+            Expanded(
+              child: Text(t('reseller_logged_as', [r['username']]),
+                  style: const TextStyle(color: Brand.muted)),
+            ),
+            TextButton(
+              onPressed: () async {
+                if (!await confirm(context, t('log_out'), t('reseller_logout_confirm'))) return;
+                await run(() => app.applyResult(app.backend.resellerLogout()));
+              },
+              child: Text(t('log_out')),
+            ),
+          ]),
         Text(t('stock_left', [formatBytes((r['stock_bytes'] as num?) ?? 0)]),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
@@ -296,6 +361,15 @@ class _ResellerPanel extends StatelessWidget {
             style: const TextStyle(color: Brand.muted, fontSize: 12)),
         const SizedBox(height: 12),
         FilledButton.icon(
+          icon: const Icon(Icons.note_add_outlined),
+          label: Text(t('config_make_files')),
+          onPressed: enabled
+              ? () => Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => ConfigScreen(app: app, admin: app.isAdmin)))
+              : null,
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
           icon: const Icon(Icons.person_add_alt),
           label: Text(t('activate_client')),
           onPressed: enabled ? () => _activate(context) : null,

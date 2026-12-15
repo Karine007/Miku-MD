@@ -8,7 +8,9 @@ import '../i18n.dart';
 import '../services/app_state.dart';
 import '../services/links.dart';
 import '../widgets/common.dart';
+import 'config_screen.dart';
 import 'connect_tabs.dart';
+import '../services/mkr.dart';
 
 /// Servers tab: MTN (custom SNI), Orange (SSH) and the full server list.
 class ServersScreen extends StatelessWidget {
@@ -83,6 +85,11 @@ class ServerListTab extends StatelessWidget {
             for (final s in app.planServers)
               _ServerTile(app: app, server: s, selected: s.id == selected),
           ],
+          if (app.configs.isNotEmpty) ...[
+            SectionTitle(t('config_files_imported')),
+            for (final s in app.configServers)
+              _ServerTile(app: app, server: s, selected: s.id == selected),
+          ],
           SectionTitle(t('my_configs'),
               trailing: app.backend.enabled ? null : _PingButton(app: app)),
           if (app.myServers.isEmpty)
@@ -148,8 +155,10 @@ class _ServerTile extends StatelessWidget {
           ),
           title: Text(server.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(
-            '${server.protocol.toUpperCase()}'
-            '${server.country.isNotEmpty ? ' · ${server.country}' : ''}',
+            server.configId != null
+                ? '🔒 ${server.protocol.toUpperCase()} · ${importedConfigText(app, server)}'
+                : '${server.protocol.toUpperCase()}'
+                    '${server.country.isNotEmpty ? ' · ${server.country}' : ''}',
             style: const TextStyle(color: Brand.muted, fontSize: 12),
           ),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -169,11 +178,15 @@ class _ServerTile extends StatelessWidget {
               PopupMenuButton<String>(
                 onSelected: (v) => _menu(context, v),
                 itemBuilder: (_) => [
+                  if (server.configId != null)
+                    PopupMenuItem(value: 'delete', child: Text(t('delete')))
+                  else ...[
                   PopupMenuItem(value: 'rename', child: Text(t('rename'))),
                   if (server.protocol == 'ssh')
                     PopupMenuItem(value: 'edit', child: Text(t('edit'))),
                   PopupMenuItem(value: 'copy', child: Text(t('copy_link'))),
                   PopupMenuItem(value: 'delete', child: Text(t('delete'))),
+                  ],
                 ],
               ),
           ]),
@@ -200,7 +213,12 @@ class _ServerTile extends StatelessWidget {
       case 'delete':
         if (context.mounted &&
             await confirm(context, t('delete'), t('delete_config_confirm', [server.name]))) {
-          await app.deleteMyServer(server);
+          final c = app.configOf(server);
+          if (c != null) {
+            await app.deleteConfig(c);
+          } else {
+            await app.deleteMyServer(server);
+          }
         }
     }
   }
@@ -252,9 +270,26 @@ Future<void> showAddSheet(BuildContext context, AppState app) async {
               if (files.isEmpty || !context.mounted) return;
               final bytes = await files.first.xFile.readAsBytes();
               if (!context.mounted) return;
-              await _add(context, app, utf8.decode(bytes, allowMalformed: true));
+              final text = utf8.decode(bytes, allowMalformed: true);
+              if (MkrFile.looksLike(text)) {
+                await openMkrText(context, app, text);
+              } else {
+                await _add(context, app, text);
+              }
             },
           ),
+          if (app.backend.enabled)
+            ListTile(
+              leading: const Icon(Icons.note_add_outlined, color: Brand.gold),
+              title: Text(t('config_files')),
+              subtitle: Text(t('config_files_desc'),
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.push(context, MaterialPageRoute(
+                    builder: (_) => ConfigScreen(app: app, admin: app.isAdmin)));
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.terminal, color: Brand.gold),
             title: Text(t('create_ssh')),
@@ -273,6 +308,7 @@ Future<void> showAddSheet(BuildContext context, AppState app) async {
 }
 
 Future<void> _add(BuildContext context, AppState app, String text) async {
+  if (MkrFile.looksLike(text)) return openMkrText(context, app, text);
   try {
     final n = await app.addLinks(text);
     if (context.mounted) toast(context, t('configs_added', [n]));
@@ -291,7 +327,9 @@ class AdminSshServer {
 }
 
 class SshFormScreen extends StatefulWidget {
-  const SshFormScreen({super.key, required this.app, this.existing, this.admin, this.adminMode = false});
+  const SshFormScreen(
+      {super.key, required this.app, this.existing, this.admin, this.adminMode = false,
+       this.pickOnly = false});
   final AppState app;
   final VpnServer? existing;
 
@@ -299,6 +337,10 @@ class SshFormScreen extends StatefulWidget {
   /// this phone. [admin] is the server being edited (null for a new one).
   final bool adminMode;
   final Map<String, dynamic>? admin;
+
+  /// Returns the settings (an [AdminSshServer]) without saving them: used to
+  /// put new SSH settings in a config file.
+  final bool pickOnly;
 
   @override
   State<SshFormScreen> createState() => _SshFormScreenState();
@@ -375,7 +417,7 @@ class _SshFormScreenState extends State<SshFormScreen> {
     );
     try {
       Links.validate(link);
-      if (widget.adminMode) {
+      if (widget.adminMode || widget.pickOnly) {
         Navigator.pop(
             context,
             AdminSshServer(name, link, _country.text.trim(),

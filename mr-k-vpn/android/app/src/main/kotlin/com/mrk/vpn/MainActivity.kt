@@ -13,6 +13,58 @@ import android.net.NetworkCapabilities
 
 class MainActivity : FlutterActivity() {
     private var netCallback: ConnectivityManager.NetworkCallback? = null
+    private var filesChannel: MethodChannel? = null
+    private var pendingFile: String? = null
+
+    /** Text of a file opened with the app (VIEW or SEND), or null. */
+    private fun readOpenedFile(intent: Intent?): String? {
+        if (intent == null) return null
+        val uri: android.net.Uri? = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND ->
+                if (Build.VERSION.SDK_INT >= 33)
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (uri == null) return null
+        return try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val bytes = input.readBytes()
+                // Config files are small; anything big is not ours.
+                if (bytes.size > 200_000) "" else String(bytes, Charsets.UTF_8)
+            }
+        } catch (_: Throwable) { "" }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val text = readOpenedFile(intent) ?: return
+        val ch = filesChannel
+        if (ch != null) ch.invokeMethod("opened", text) else pendingFile = text
+    }
+
+    /** Saves a file in the phone's Downloads folder. Returns its name. */
+    private fun saveToDownloads(name: String, bytes: ByteArray): String {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+                put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(
+                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("insert failed")
+            contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            values.clear()
+            values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+            contentResolver.update(uri, values, null, null)
+            return "Download/$name"
+        }
+        val dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+        java.io.File(dir, name).writeBytes(bytes)
+        return java.io.File(dir, name).path
+    }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,6 +76,9 @@ class MainActivity : FlutterActivity() {
             if (report.isNotEmpty()) {
                 startActivity(Intent(this, CrashActivity::class.java).putExtra("report", report))
             }
+        }
+        if (savedInstanceState == null) {
+            readOpenedFile(intent)?.let { pendingFile = it }
         }
     }
 
@@ -61,6 +116,28 @@ class MainActivity : FlutterActivity() {
                     netCallback = null
                 }
             })
+        // Config files: Dart asks for the file the app was opened with, and
+        // gets later ones through "opened". Also saves files to Downloads.
+        filesChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mrk/files").also {
+            it.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "takePending" -> {
+                        result.success(pendingFile)
+                        pendingFile = null
+                    }
+                    "saveDownload" -> {
+                        try {
+                            val name = call.argument<String>("name") ?: "config.mkr"
+                            val bytes = call.argument<ByteArray>("bytes") ?: ByteArray(0)
+                            result.success(saveToDownloads(name, bytes))
+                        } catch (e: Throwable) {
+                            result.error("save_failed", e.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mrk/keepalive")
             .setMethodCallHandler { call, result ->
                 val intent = Intent(this, KeepAliveService::class.java)

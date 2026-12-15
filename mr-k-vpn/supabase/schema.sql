@@ -112,6 +112,52 @@ create table if not exists share_requests (
 );
 create index if not exists share_requests_device on share_requests(device_id, created_at desc);
 
+-- Resellers can log in with a user name and password (set by the admin) on
+-- any phone. The row gets its own id; device_id is the phone logged in now.
+alter table resellers add column if not exists username      text;
+alter table resellers add column if not exists password_hash text;
+do $$ begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'resellers'
+                   and column_name = 'id') then
+    alter table resellers add column id uuid not null default gen_random_uuid();
+    alter table resellers drop constraint resellers_pkey;
+    alter table resellers add primary key (id);
+    alter table resellers alter column device_id drop not null;
+    alter table resellers add constraint resellers_device_key unique (device_id);
+  end if;
+end $$;
+create unique index if not exists resellers_username on resellers(lower(username));
+
+create table if not exists login_failures (
+  username text not null,
+  at       timestamptz not null default now()
+);
+create index if not exists login_failures_user on login_failures(username, at);
+
+-- Config files (.mkr): a server + data limit + days, sent as a file. The
+-- first phone that imports it owns it; days count from that moment.
+create table if not exists configs (
+  id           text primary key,                 -- e.g. 7KQ2X9PMAB
+  token_hash   text not null,                    -- sha256 of the token in the file
+  name         text not null,
+  link         text,                             -- creator's own server, or
+  server_id    uuid references servers(id) on delete set null, -- a plan server
+  data_limit   bigint not null default 0,        -- bytes, 0 = unlimited
+  days         int not null,
+  data_used    bigint not null default 0,
+  created_by   text references devices(id) on delete set null,
+  reseller_id  uuid,                             -- reseller account that made it
+  stock_bytes  bigint not null default 0,        -- reseller stock it took
+  device_id    text references devices(id) on delete set null, -- importer
+  activated_at timestamptz,
+  expires_at   timestamptz,
+  revoked      boolean not null default false,
+  created_at   timestamptz not null default now()
+);
+create index if not exists configs_creator  on configs(created_by, created_at desc);
+create index if not exists configs_reseller on configs(reseller_id, created_at desc);
+
 create table if not exists app_settings (
   key   text primary key,
   value text not null default ''
@@ -141,6 +187,8 @@ on conflict (key) do nothing;
 alter table devices          enable row level security;
 alter table admins           enable row level security;
 alter table resellers        enable row level security;
+alter table login_failures   enable row level security;
+alter table configs          enable row level security;
 alter table servers          enable row level security;
 alter table offers           enable row level security;
 alter table subscriptions    enable row level security;
@@ -270,6 +318,7 @@ begin
                from devices d join resellers r on r.device_id = d.seller_id
                where d.id = p_device),
     'reseller', (select jsonb_build_object('name', name, 'stock_bytes', stock_bytes,
+                         'username', username,
                          'invite_code', invite_code, 'enabled', enabled,
                          'clients', (select count(*) from devices
                                      where seller_id = p_device))
@@ -404,8 +453,17 @@ begin
                          from servers s), '[]'::jsonb),
     'offers', coalesce((select jsonb_agg(to_jsonb(o) order by sort, price)
                         from offers o), '[]'::jsonb),
-    'resellers', coalesce((select jsonb_agg(to_jsonb(r) order by created_at)
+    'resellers', coalesce((select jsonb_agg((to_jsonb(r) - 'password_hash')
+                                     || jsonb_build_object('has_password', r.password_hash is not null)
+                                     order by created_at)
                            from resellers r), '[]'::jsonb),
+    'share_history', coalesce((
+      select jsonb_agg(x order by x->>'created_at' desc) from (
+        select jsonb_build_object('id', id, 'device_id', device_id, 'status', status,
+                 'created_at', created_at, 'decided_at', decided_at,
+                 'reward_gb', reward_gb) as x
+        from share_requests where status <> 'pending'
+        order by created_at desc limit 30) h), '[]'::jsonb),
     'settings', (select jsonb_object_agg(key, value) from app_settings),
     'shares', coalesce((
       select jsonb_agg(jsonb_build_object('id', id, 'device_id', device_id,
@@ -553,7 +611,7 @@ begin
     stock_bytes = resellers.stock_bytes
                   + (coalesce(p_add_stock_gb, 0) * 1024 * 1024 * 1024)::bigint,
     enabled = p_enabled;
-  return (select to_jsonb(r) from resellers r where device_id = v_id);
+  return (select to_jsonb(r) - 'password_hash' from resellers r where device_id = v_id);
 end $$;
 
 -- The very first phone to call this becomes the admin. After that it is
@@ -707,6 +765,274 @@ begin
   where status <> 'pending' and decided_at < now() - interval '7 days' and image <> '';
 end $$;
 
+-- ---------------------------------------------------------------- reseller login
+
+-- Admin: creates or edits a reseller account with a user name and password.
+-- p_id null = new account. p_password null/empty = keep the old one.
+create or replace function admin_save_reseller_login(p_device text, p_secret text,
+    p_id uuid, p_name text, p_username text, p_password text,
+    p_add_stock_gb numeric, p_enabled boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_user text := lower(trim(coalesce(p_username, ''))); v_id uuid := p_id;
+begin
+  perform _require_admin(p_device, p_secret);
+  if v_user !~ '^[a-z0-9._-]{3,32}$' then raise exception 'bad_username'; end if;
+  if exists (select 1 from resellers where lower(username) = v_user
+             and (v_id is null or id <> v_id)) then
+    raise exception 'username_taken';
+  end if;
+  if coalesce(p_password, '') <> '' and length(p_password) < 6 then
+    raise exception 'password_too_short';
+  end if;
+  if v_id is null then
+    if coalesce(p_password, '') = '' then raise exception 'password_too_short'; end if;
+    insert into resellers(name, username, password_hash, stock_bytes, invite_code, enabled)
+    values (coalesce(p_name, ''), v_user, extensions.crypt(p_password, extensions.gen_salt('bf')),
+            (greatest(coalesce(p_add_stock_gb, 0), 0) * 1073741824)::bigint,
+            _random_code(6), coalesce(p_enabled, true))
+    returning id into v_id;
+  else
+    update resellers set
+      name = coalesce(nullif(p_name, ''), name),
+      username = v_user,
+      password_hash = case when coalesce(p_password, '') = '' then password_hash
+                      else extensions.crypt(p_password, extensions.gen_salt('bf')) end,
+      stock_bytes = stock_bytes + (coalesce(p_add_stock_gb, 0) * 1073741824)::bigint,
+      enabled = coalesce(p_enabled, enabled)
+    where id = v_id;
+    if not found then raise exception 'not_found'; end if;
+  end if;
+  return (select to_jsonb(r) - 'password_hash' from resellers r where id = v_id);
+end $$;
+
+-- A reseller logs in on this phone. The account moves here from any other
+-- phone, with its clients.
+create or replace function reseller_login(p_device text, p_secret text,
+    p_username text, p_password text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_user text := lower(trim(coalesce(p_username, ''))); r resellers;
+begin
+  perform _auth(p_device, p_secret);
+  if (select count(*) from login_failures
+      where username = v_user and at > now() - interval '15 minutes') >= 8 then
+    raise exception 'too_many_attempts';
+  end if;
+  select * into r from resellers where lower(username) = v_user for update;
+  if not found or r.password_hash is null
+     or r.password_hash <> extensions.crypt(coalesce(p_password, ''), r.password_hash) then
+    -- Returned, not raised: an error would undo the failure count.
+    insert into login_failures(username) values (v_user);
+    delete from login_failures where at < now() - interval '1 day';
+    return jsonb_build_object('error', 'wrong_login');
+  end if;
+  if not r.enabled then raise exception 'reseller_disabled'; end if;
+  if r.device_id is distinct from p_device then
+    -- This phone may hold another reseller account: log it out first.
+    update resellers set device_id = null where device_id = p_device;
+    if r.device_id is not null then
+      update devices set seller_id = p_device where seller_id = r.device_id;
+    end if;
+    update resellers set device_id = p_device where id = r.id;
+  end if;
+  update devices set seller_id = null where id = p_device;
+  return get_status(p_device, p_secret);
+end $$;
+
+create or replace function reseller_logout(p_device text, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform _auth(p_device, p_secret);
+  update resellers set device_id = null where device_id = p_device and username is not null;
+  return get_status(p_device, p_secret);
+end $$;
+
+-- ---------------------------------------------------------------- config files
+
+-- Plan servers an admin or reseller may put in a config file (no links).
+create or replace function config_servers(p_device text, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform _auth(p_device, p_secret);
+  if not _is_admin(p_device) and not exists (
+      select 1 from resellers where device_id = p_device and enabled) then
+    return '[]'::jsonb;
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name,
+                      'country', country, 'protocol', split_part(link, ':', 1))
+                      order by sort, name)
+                   from servers where enabled), '[]'::jsonb);
+end $$;
+
+-- Creates a config file. Either p_link (the creator's own server: anyone)
+-- or p_server_id (a plan server: admin or reseller; resellers pay the GB
+-- from their stock). p_gb 0 = unlimited. Returns the id and the secret
+-- token that goes in the file (only shown here).
+create or replace function create_config(p_device text, p_secret text,
+    p_name text, p_server_id uuid, p_link text, p_gb numeric, p_days int)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_admin boolean; r resellers; v_bytes bigint; v_stock bigint := 0;
+  v_id text; v_token text; v_count int; v_max int;
+begin
+  perform _auth(p_device, p_secret);
+  v_admin := _is_admin(p_device);
+  select * into r from resellers where device_id = p_device and enabled for update;
+  if coalesce(trim(p_name), '') = '' or length(p_name) > 60 then raise exception 'bad_name'; end if;
+  if p_days is null or p_days < 1 or p_days > 3650 then raise exception 'bad_days'; end if;
+  if p_gb is null or p_gb < 0 or p_gb > 100000 then raise exception 'bad_gb'; end if;
+  v_bytes := (p_gb * 1073741824)::bigint;
+  if (p_server_id is null) = (coalesce(trim(p_link), '') = '') then
+    raise exception 'config_no_server';
+  end if;
+  if p_link is not null and length(p_link) > 8000 then raise exception 'damaged_link'; end if;
+  select count(*) into v_count from configs
+  where created_by = p_device and created_at > now() - interval '1 day';
+  v_max := case when v_admin then 1000 when r.id is not null then 300 else 30 end;
+  if v_count >= v_max then raise exception 'too_many_configs'; end if;
+  if p_server_id is not null then
+    if not exists (select 1 from servers where id = p_server_id and enabled) then
+      raise exception 'config_server_gone';
+    end if;
+    if not v_admin then
+      if r.id is null then raise exception 'not_reseller'; end if;
+      if v_bytes <= 0 then raise exception 'config_needs_gb'; end if;
+      if r.stock_bytes < v_bytes then raise exception 'not_enough_stock'; end if;
+      update resellers set stock_bytes = stock_bytes - v_bytes where id = r.id;
+      v_stock := v_bytes;
+    end if;
+  end if;
+  loop
+    v_id := _random_code(10);
+    exit when not exists (select 1 from configs where id = v_id);
+  end loop;
+  v_token := encode(extensions.gen_random_bytes(18), 'hex');
+  insert into configs(id, token_hash, name, link, server_id, data_limit, days,
+                      created_by, reseller_id, stock_bytes)
+  values (v_id, _hash(v_token), trim(p_name), nullif(trim(p_link), ''), p_server_id,
+          v_bytes, p_days, p_device, r.id, v_stock);
+  return jsonb_build_object('id', v_id, 'token', v_token, 'name', trim(p_name),
+                            'data_limit', v_bytes, 'days', p_days,
+                            'plan_server', p_server_id is not null);
+end $$;
+
+create or replace function _config_json(c configs) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'id', c.id, 'name', c.name, 'data_limit', c.data_limit, 'data_used', c.data_used,
+    'days', c.days, 'activated_at', c.activated_at, 'expires_at', c.expires_at,
+    'revoked', c.revoked,
+    'active', not c.revoked and (c.expires_at is null or c.expires_at > now())
+              and (c.data_limit = 0 or c.data_used < c.data_limit))
+$$;
+
+-- A phone imports a config file. The first phone owns it; days start now.
+create or replace function import_config(p_device text, p_secret text,
+    p_id text, p_token text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c configs; v_link text;
+begin
+  perform _auth(p_device, p_secret);
+  select * into c from configs where id = upper(trim(p_id)) for update;
+  if not found or c.token_hash <> _hash(coalesce(p_token, '')) then
+    raise exception 'config_not_found';
+  end if;
+  if c.revoked then raise exception 'config_revoked'; end if;
+  if c.device_id is not null and c.device_id <> p_device then
+    raise exception 'config_used_elsewhere';
+  end if;
+  if c.device_id is null then
+    update configs set device_id = p_device, activated_at = now(),
+                       expires_at = now() + make_interval(days => c.days)
+    where id = c.id returning * into c;
+  end if;
+  if c.server_id is not null then
+    select link into v_link from servers where id = c.server_id and enabled;
+    if v_link is null then raise exception 'config_server_gone'; end if;
+  else
+    v_link := c.link;
+  end if;
+  return _config_json(c) || jsonb_build_object('link', v_link);
+end $$;
+
+-- Data used on a config (sent by the phone that owns it).
+create or replace function report_config_usage(p_device text, p_secret text,
+    p_id text, p_bytes bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c configs;
+begin
+  perform _auth(p_device, p_secret);
+  if p_bytes < 0 or p_bytes > 50::bigint * 1024 * 1024 * 1024 then
+    raise exception 'bad_usage';
+  end if;
+  update configs set data_used = data_used + p_bytes
+  where id = upper(trim(p_id)) and device_id = p_device returning * into c;
+  if not found then raise exception 'config_not_found'; end if;
+  if c.server_id is not null then
+    update devices set total_used = total_used + p_bytes where id = p_device;
+  end if;
+  return _config_json(c);
+end $$;
+
+-- Config files this phone made (or its reseller account made), with usage.
+create or replace function my_configs(p_device text, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_res uuid;
+begin
+  perform _auth(p_device, p_secret);
+  select id into v_res from resellers where device_id = p_device;
+  return coalesce((select jsonb_agg(x) from (
+    select _config_json(c) || jsonb_build_object(
+             'device_id', c.device_id, 'created_at', c.created_at,
+             'server', coalesce((select name from servers where id = c.server_id), ''),
+             'plan_server', c.server_id is not null) as x
+    from configs c
+    where c.created_by = p_device or (v_res is not null and c.reseller_id = v_res)
+    order by c.created_at desc limit 300) y), '[]'::jsonb);
+end $$;
+
+-- Admin: every config file, newest first, with who made it.
+create or replace function admin_configs(p_device text, p_secret text, p_search text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_admin(p_device, p_secret);
+  return coalesce((select jsonb_agg(x) from (
+    select _config_json(c) || jsonb_build_object(
+             'device_id', c.device_id, 'created_at', c.created_at,
+             'created_by', c.created_by,
+             'reseller', (select coalesce(nullif(username, ''), name) from resellers
+                          where id = c.reseller_id),
+             'server', coalesce((select name from servers where id = c.server_id), ''),
+             'plan_server', c.server_id is not null) as x
+    from configs c
+    where coalesce(p_search, '') = ''
+       or c.id ilike '%' || trim(p_search) || '%'
+       or c.name ilike '%' || trim(p_search) || '%'
+       or c.device_id ilike '%' || trim(p_search) || '%'
+       or c.created_by ilike '%' || trim(p_search) || '%'
+    order by c.created_at desc limit 300) y), '[]'::jsonb);
+end $$;
+
+-- Stops a config file (creator, their reseller account, or the admin).
+-- A file never imported gives its reseller stock back.
+create or replace function revoke_config(p_device text, p_secret text, p_id text)
+returns void language plpgsql security definer set search_path = public as $$
+declare c configs; v_res uuid;
+begin
+  perform _auth(p_device, p_secret);
+  select id into v_res from resellers where device_id = p_device;
+  select * into c from configs where id = upper(trim(p_id)) for update;
+  if not found then raise exception 'not_found'; end if;
+  if not (_is_admin(p_device) or c.created_by = p_device
+          or (v_res is not null and c.reseller_id = v_res)) then
+    raise exception 'not_allowed';
+  end if;
+  if c.revoked then return; end if;
+  update configs set revoked = true where id = c.id;
+  if c.device_id is null and c.stock_bytes > 0 and c.reseller_id is not null then
+    update resellers set stock_bytes = stock_bytes + c.stock_bytes where id = c.reseller_id;
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------- bootstrap
 -- Run ONCE by hand in the SQL editor to make your own phone the admin:
 --   select add_admin('MK-XXXX-XXXX');   -- your ID from the app's Settings tab
@@ -740,6 +1066,16 @@ grant execute on function
   create_share_request(text, text, text),
   report_connection(text, text, text),
   admin_users(text, text, text, text),
+  admin_save_reseller_login(text, text, uuid, text, text, text, numeric, boolean),
+  reseller_login(text, text, text, text),
+  reseller_logout(text, text),
+  config_servers(text, text),
+  create_config(text, text, text, uuid, text, numeric, int),
+  import_config(text, text, text, text),
+  report_config_usage(text, text, text, bigint),
+  my_configs(text, text),
+  admin_configs(text, text, text),
+  revoke_config(text, text, text),
   admin_share_image(text, text, uuid),
   admin_decide_share(text, text, uuid, boolean)
 to anon, authenticated;

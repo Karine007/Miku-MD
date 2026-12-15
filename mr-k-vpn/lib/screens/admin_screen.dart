@@ -7,6 +7,7 @@ import '../services/app_state.dart';
 import '../services/links.dart';
 import '../widgets/common.dart';
 import 'admin_users.dart';
+import 'config_screen.dart';
 import 'servers_screen.dart';
 import 'share_screen.dart';
 import 'plan_screen.dart';
@@ -70,6 +71,9 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  /// Payments + share requests waiting for a decision.
+  int get _waiting => _list('pending').length + _list('shares').length;
+
   List<Map<String, dynamic>> _list(String key) =>
       ((_data?[key] as List?) ?? []).cast<Map<String, dynamic>>();
 
@@ -81,7 +85,7 @@ class _AdminScreenState extends State<AdminScreen> {
             title: Text(t('administration')),
             actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
             bottom: TabBar(isScrollable: true, tabs: [
-              Tab(text: t('payments')),
+              Tab(text: _waiting > 0 ? '${t('payments')} ($_waiting)' : t('payments')),
               Tab(text: t('users')),
               Tab(text: t('codes_and_plans')),
               Tab(text: t('servers')),
@@ -193,15 +197,15 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget _payments() {
     final list = _list('pending');
     final shares = _list('shares');
-    if (list.isEmpty && shares.isEmpty) {
-      return Center(child: Text(t('no_pending_payments')));
-    }
+    final history = _list('share_history');
     return ListView(padding: const EdgeInsets.all(12), children: [
-      if (shares.isNotEmpty) ...[
-        SectionTitle(t('share_requests')),
-        for (final r in shares) _shareRequest(r),
-        if (list.isNotEmpty) SectionTitle(t('payments')),
-      ],
+      SectionTitle('${t('share_requests')} (${shares.length})'),
+      if (shares.isEmpty)
+        Text(t('share_none_waiting'), style: const TextStyle(color: Brand.muted)),
+      for (final r in shares) _shareRequest(r),
+      SectionTitle('${t('payments')} (${list.length})'),
+      if (list.isEmpty)
+        Text(t('no_pending_payments'), style: const TextStyle(color: Brand.muted)),
       for (final p in list)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -243,6 +247,23 @@ class _AdminScreenState extends State<AdminScreen> {
             ]),
           ),
         ),
+      if (history.isNotEmpty) ...[
+        SectionTitle(t('share_history')),
+        for (final h in history)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+                h['status'] == 'approved' ? Icons.check_circle : Icons.cancel,
+                color: h['status'] == 'approved' ? Brand.green : Brand.red,
+                size: 20),
+            title: Text('${h['device_id']}'),
+            subtitle: Text(
+                '${h['status'] == 'approved' ? t('share_hist_approved', [h['reward_gb'] ?? '']) : t('rejected')}'
+                ' · ${formatDate(DateTime.parse('${h['created_at']}').toLocal())}',
+                style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          ),
+      ],
     ]);
   }
 
@@ -298,6 +319,19 @@ class _AdminScreenState extends State<AdminScreen> {
   // ------------------------------------------------------------ codes
 
   Widget _codes() => ListView(padding: const EdgeInsets.all(12), children: [
+        CardBox(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('config_admin_desc')),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              icon: const Icon(Icons.note_add_outlined),
+              label: Text(t('config_files')),
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => ConfigScreen(app: app, admin: true))),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 12),
         CardBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t('create_codes_desc')),
@@ -638,7 +672,7 @@ class _AdminScreenState extends State<AdminScreen> {
           trailing: TextButton.icon(
             icon: const Icon(Icons.add),
             label: Text(t('add')),
-            onPressed: () => _editReseller(null),
+            onPressed: () => _editResellerLogin(null),
           )),
       Text(t('resellers_desc'), style: const TextStyle(color: Brand.muted, fontSize: 12)),
       const SizedBox(height: 8),
@@ -648,13 +682,16 @@ class _AdminScreenState extends State<AdminScreen> {
           child: ListTile(
             leading: Icon(Icons.storefront,
                 color: r['enabled'] == true ? Brand.gold : Brand.muted),
-            title: Text('${(r['name'] as String?)?.isNotEmpty == true ? r['name'] : r['device_id']}'),
+            title: Text('${(r['name'] as String?)?.isNotEmpty == true ? r['name'] : (r['username'] ?? r['device_id'])}'),
             subtitle: Text(
-                '${r['device_id']} · ${t('code')} ${r['invite_code']}\n'
+                '${r['username'] != null ? '${t('username')}: ${r['username']} · ' : ''}'
+                '${r['device_id'] ?? t('reseller_not_logged_in')}\n'
                 '${t('stock_left', [formatBytes((r['stock_bytes'] as num?) ?? 0)])}',
                 style: const TextStyle(color: Brand.muted)),
             isThreeLine: true,
-            onTap: () => _editReseller(r),
+            onTap: () => r['username'] != null || r['device_id'] == null
+                ? _editResellerLogin(r)
+                : _editReseller(r),
           ),
         ),
       SectionTitle(t('app_settings')),
@@ -676,6 +713,87 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
         ),
     ]);
+  }
+
+  /// Reseller account with a user name and password (logs in on any phone).
+  Future<void> _editResellerLogin(Map<String, dynamic>? r) async {
+    final name = TextEditingController(text: '${r?['name'] ?? ''}');
+    final user = TextEditingController(text: '${r?['username'] ?? ''}');
+    final pass = TextEditingController();
+    final stock = TextEditingController(text: r == null ? '10' : '0');
+    var enabled = r?['enabled'] != false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) => AlertDialog(
+          title: Text(r == null ? t('add_reseller') : t('edit')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: name, decoration: InputDecoration(labelText: t('name'))),
+              TextField(
+                controller: user,
+                autocorrect: false,
+                decoration: InputDecoration(labelText: t('username'), hintText: 'ex: shop.douala'),
+              ),
+              TextField(
+                controller: pass,
+                autocorrect: false,
+                decoration: InputDecoration(
+                    labelText: r == null ? t('password') : t('password_new_optional'),
+                    helperText: t('password_min')),
+              ),
+              TextField(
+                controller: stock,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: t('add_stock_gb')),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t('enabled')),
+                value: enabled,
+                onChanged: (v) => set(() => enabled = v),
+              ),
+              if (r == null)
+                Text(t('reseller_login_admin_note'),
+                    style: const TextStyle(color: Brand.muted, fontSize: 12)),
+            ]),
+          ),
+          actions: [
+            if (r == null)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(c, false);
+                  _editReseller(null);
+                },
+                child: Text(t('reseller_by_phone')),
+              ),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('save'))),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    final password = pass.text.trim();
+    var saved = false;
+    await _run(
+        () async {
+          await app.backend.saveResellerLogin(
+              id: r?['id'] as String?,
+              name: name.text.trim(),
+              username: user.text.trim(),
+              password: password,
+              addStockGb: double.tryParse(stock.text.replaceAll(',', '.')) ?? 0,
+              enabled: enabled,
+            );
+          saved = true;
+        },
+        reload: true,
+        done: t('saved'));
+    if (mounted && saved && r == null && password.isNotEmpty) {
+      await copyText(context, '${t('username')}: ${user.text.trim().toLowerCase()}\n${t('password')}: $password',
+          done: t('reseller_login_copied'));
+    }
   }
 
   Future<void> _editReseller(Map<String, dynamic>? r) async {

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'links.dart';
+import 'mkr.dart';
 
 /// Everything the app keeps on the phone.
 class Storage {
@@ -116,4 +117,37 @@ class Storage {
   /// Bytes used but not yet reported to the backend.
   int get unreportedBytes => _p.getInt('unreported') ?? 0;
   set unreportedBytes(int v) => _p.setInt('unreported', v);
+
+  // ------------------------------------------------------------ config files
+
+  /// Config files (.mkr) imported on this phone.
+  List<ImportedConfig> get configs {
+    final raw = _p.getString('configs');
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List)
+        .map((e) => ImportedConfig.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveConfigs(List<ImportedConfig> list) => _p.setString(
+      'configs', jsonEncode(list.map((e) => e.toJson()).toList()));
+
+  /// Bytes used on each config file, not yet reported (id -> bytes).
+  Map<String, int> get configUnreported {
+    final raw = _p.getString('config_unreported');
+    if (raw == null) return {};
+    return (jsonDecode(raw) as Map).map((k, v) => MapEntry('$k', (v as num).toInt()));
+  }
+
+  set configUnreported(Map<String, int> v) =>
+      _p.setString('config_unreported', jsonEncode(v));
+
+  /// Files this phone made (id -> file text), to share them again.
+  Map<String, String> get madeFiles {
+    final raw = _p.getString('made_files');
+    if (raw == null) return {};
+    return (jsonDecode(raw) as Map).map((k, v) => MapEntry('$k', '$v'));
+  }
+
+  set madeFiles(Map<String, String> v) => _p.setString('made_files', jsonEncode(v));
 }

@@ -13,6 +13,8 @@ import 'services/ads.dart';
 import 'services/app_state.dart';
 import 'services/backend.dart';
 import 'widgets/common.dart';
+import 'screens/config_screen.dart';
+import 'services/files.dart';
 
 Future<void> main() async {
   runZonedGuarded(_start, (e, st) => debugPrint('Uncaught: $e'));
@@ -125,7 +127,19 @@ class _HomeShellState extends State<HomeShell> {
     // Consent form (EU/UK only) and AdMob start once the screen is up.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Ads.instance.start(widget.app).catchError((_) {});
+      // Config files (.mkr) opened with the app.
+      AppFiles.listen(_openFile);
+      AppFiles.takePending().then((t) {
+        if (t != null) _openFile(t);
+      });
     });
+  }
+
+  Future<void> _openFile(String text) async {
+    if (!mounted) return;
+    if (text.trim().isEmpty) return toast(context, t('mkr_not_ours'), error: true);
+    await openMkrText(context, widget.app, text);
+    if (mounted) setState(() => _tab = 0);
   }
 
   @override
