@@ -150,6 +150,13 @@ class Backend {
   Future<Map<String, dynamic>> adminOverview() async =>
       Map<String, dynamic>.from(await _call('admin_overview') as Map);
 
+  /// Users list (up to 200): plan, data used, total data, last seen.
+  /// [sort] is 'recent', 'usage' or 'connected'.
+  Future<List<Map<String, dynamic>>> adminUsers(String search, String sort) async =>
+      ((await _call('admin_users', {'p_search': search, 'p_sort': sort}) as List?) ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+
   Future<void> decidePayment(String id, bool approve) =>
       _call('admin_decide_payment', {'p_id': id, 'p_approve': approve});
 

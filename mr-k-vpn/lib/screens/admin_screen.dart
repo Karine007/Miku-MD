@@ -6,6 +6,7 @@ import '../i18n.dart';
 import '../services/app_state.dart';
 import '../services/links.dart';
 import '../widgets/common.dart';
+import 'admin_users.dart';
 import 'servers_screen.dart';
 import 'share_screen.dart';
 import 'plan_screen.dart';
@@ -74,13 +75,14 @@ class _AdminScreenState extends State<AdminScreen> {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 5,
+        length: 6,
         child: Scaffold(
           appBar: AppBar(
             title: Text(t('administration')),
             actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
             bottom: TabBar(isScrollable: true, tabs: [
               Tab(text: t('payments')),
+              Tab(text: t('users')),
               Tab(text: t('codes_and_plans')),
               Tab(text: t('servers')),
               Tab(text: t('offers')),
@@ -95,6 +97,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   ? const SizedBox()
                   : TabBarView(children: [
                       _payments(),
+                      AdminUsersTab(app: app),
                       _codes(),
                       _servers(),
                       _offers(),
@@ -131,6 +134,7 @@ class _AdminScreenState extends State<AdminScreen> {
           box('🟢 ${t('stat_connected_now')}', s['connected_now'],
               color: Brand.green, onTap: _showConnected),
           box(t('stat_open_now'), s['open_now']),
+          box(t('stat_total_used'), formatBytes((s['total_used'] as num?) ?? 0)),
         ]),
         const SizedBox(height: 6),
         Row(children: [
@@ -165,7 +169,8 @@ class _AdminScreenState extends State<AdminScreen> {
               title: Text('${d['device_id']}'),
               subtitle: Text(
                   '${d['server'] ?? ''}\n${t('connected_since', [_since('${d['since']}')])}'
-                  '${d['app_version'] != null ? ' · v${d['app_version']}' : ''}',
+                  '${d['app_version'] != null ? ' · v${d['app_version']}' : ''}'
+                  '${d['plan'] != null ? '\n${d['plan']}: ${planUsageText(d)}' : ''}',
                   style: const TextStyle(color: Brand.muted, fontSize: 12)),
               isThreeLine: true,
             ),

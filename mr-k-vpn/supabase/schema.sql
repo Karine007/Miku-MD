@@ -29,6 +29,8 @@ create table if not exists devices (
 alter table devices add column if not exists vpn_seen   timestamptz;
 alter table devices add column if not exists vpn_since  timestamptz;
 alter table devices add column if not exists vpn_server text;
+-- All plan data this phone has used, across every plan.
+alter table devices add column if not exists total_used bigint not null default 0;
 
 create table if not exists admins (
   device_id text primary key references devices(id) on delete cascade
@@ -345,6 +347,7 @@ begin
   if p_bytes < 0 or p_bytes > 50::bigint * 1024 * 1024 * 1024 then
     raise exception 'bad_usage';
   end if;
+  update devices set total_used = total_used + p_bytes where id = p_device;
   update subscriptions set data_used = data_used + p_bytes, updated_at = now()
   where device_id = p_device returning * into s;
   if not found then return jsonb_build_object('active', false); end if;
@@ -410,16 +413,20 @@ begin
                order by created_at)
       from share_requests where status = 'pending'), '[]'::jsonb),
     'connected', coalesce((
-      select jsonb_agg(jsonb_build_object('device_id', id, 'server', vpn_server,
-               'since', vpn_since, 'app_version', app_version) order by vpn_since desc)
+      select jsonb_agg(jsonb_build_object('device_id', d.id, 'server', d.vpn_server,
+               'since', d.vpn_since, 'app_version', d.app_version,
+               'plan', sb.plan_name, 'data_used', sb.data_used,
+               'data_limit', sb.data_limit) order by d.vpn_since desc)
       from (select * from devices where vpn_seen > now() - interval '3 minutes'
-            order by vpn_since desc limit 300) d), '[]'::jsonb),
+            order by vpn_since desc limit 300) d
+      left join subscriptions sb on sb.device_id = d.id), '[]'::jsonb),
     'stats', jsonb_build_object(
       'connected_now', (select count(*) from devices
                         where vpn_seen > now() - interval '3 minutes'),
       'open_now', (select count(*) from devices
                    where last_seen > now() - interval '5 minutes'),
       'devices', (select count(*) from devices),
+      'total_used', (select coalesce(sum(total_used), 0) from devices),
       'active_plans', (select count(*) from subscriptions where expires_at > now()),
       'online_today', (select count(*) from devices
                        where last_seen > now() - interval '1 day'))
@@ -585,6 +592,36 @@ begin
   end if;
 end $$;
 
+-- Users list for the admin: plan, data used, lifetime data, last seen.
+-- p_sort: 'recent' (last seen), 'usage' (most data used) or 'connected'.
+create or replace function admin_users(p_device text, p_secret text,
+    p_search text, p_sort text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_admin(p_device, p_secret);
+  return coalesce((
+    select jsonb_agg(u) from (
+      select jsonb_build_object(
+          'device_id', d.id, 'last_seen', d.last_seen, 'app_version', d.app_version,
+          'total_used', d.total_used,
+          'connected', d.vpn_seen > now() - interval '3 minutes',
+          'server', case when d.vpn_seen > now() - interval '3 minutes'
+                         then d.vpn_server end,
+          'plan', sb.plan_name, 'data_used', sb.data_used,
+          'data_limit', sb.data_limit, 'expires_at', sb.expires_at,
+          'active', sb.expires_at > now()
+                    and (sb.data_limit = 0 or sb.data_used < sb.data_limit)) as u
+      from devices d left join subscriptions sb on sb.device_id = d.id
+      where coalesce(p_search, '') = ''
+         or d.id ilike '%' || trim(p_search) || '%'
+      order by
+        case when p_sort = 'connected'
+             then (d.vpn_seen > now() - interval '3 minutes') end desc nulls last,
+        case when p_sort = 'usage' then d.total_used end desc nulls last,
+        d.last_seen desc
+      limit 200) x), '[]'::jsonb);
+end $$;
+
 -- ---------------------------------------------------------------- share and win
 
 -- Adds bonus data: to an active plan (unlimited plans get +1 day instead),
@@ -702,6 +739,7 @@ grant execute on function
   admin_save_reseller(text, text, text, text, numeric, boolean),
   create_share_request(text, text, text),
   report_connection(text, text, text),
+  admin_users(text, text, text, text),
   admin_share_image(text, text, uuid),
   admin_decide_share(text, text, uuid, boolean)
 to anon, authenticated;
