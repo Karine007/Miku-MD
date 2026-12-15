@@ -12,6 +12,7 @@ import 'backend.dart';
 import 'links.dart';
 import 'mkr.dart';
 import 'ssh_tunnel.dart';
+import 'updater.dart';
 import 'storage.dart';
 
 enum VpnState { disconnected, connecting, connected, disconnecting }
@@ -125,10 +126,7 @@ class AppState extends ChangeNotifier {
     return v.isNotEmpty ? v : AppConfig.ownerTelegram;
   }
 
-  bool get updateAvailable {
-    final latest = '${settings['latest_version'] ?? ''}';
-    return latest.isNotEmpty && appVersion.isNotEmpty && _newer(latest, appVersion);
-  }
+  bool get updateAvailable => Updater.instance.available;
 
   // ------------------------------------------------------------ init
 
@@ -148,6 +146,7 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       log('VPN engine init failed: $e');
     }
+    unawaited(checkUpdate());
     if (backend.enabled) {
       unawaited(_registerAndRefresh());
     }
@@ -198,7 +197,12 @@ class AppState extends ChangeNotifier {
     final st = await backend.status();
     _applyStatus(st);
     unawaited(_syncConfigs());
+    unawaited(checkUpdate());
   }
+
+  /// Looks for a new app version (at most every 30 minutes unless forced).
+  Future<void> checkUpdate({bool force = false}) => Updater.instance
+      .check(currentVersion: appVersion, settings: settings, force: force);
 
   // ------------------------------------------------------------ config files
 
@@ -818,14 +822,4 @@ class AppState extends ChangeNotifier {
 
   void notify() => notifyListeners();
 
-  static bool _newer(String a, String b) {
-    final pa = a.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final pb = b.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    for (var i = 0; i < 3; i++) {
-      final x = i < pa.length ? pa[i] : 0;
-      final y = i < pb.length ? pb[i] : 0;
-      if (x != y) return x > y;
-    }
-    return false;
-  }
 }

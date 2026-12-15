@@ -6,6 +6,7 @@ import '../config.dart';
 import '../i18n.dart';
 import '../services/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/update_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.app, required this.onOpenTab});
@@ -27,13 +28,7 @@ class HomeScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          if (app.updateAvailable)
-            _Banner(
-              icon: Icons.system_update,
-              text: t('update_available', [app.settings['latest_version']]),
-              action: t('download'),
-              onTap: () => openUrl(context, '${app.settings['apk_url']}'),
-            ),
+          UpdateCard(app: app),
           if (announcement.isNotEmpty)
             _Banner(icon: Icons.campaign_outlined, text: announcement),
           if (app.backend.enabled) _PlanChip(app: app, onTap: () => onOpenTab(2)),
@@ -394,11 +389,9 @@ class _PlanUsage extends StatelessWidget {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.icon, required this.text, this.action, this.onTap});
+  const _Banner({required this.icon, required this.text});
   final IconData icon;
   final String text;
-  final String? action;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -410,8 +403,6 @@ class _Banner extends StatelessWidget {
             Icon(icon, color: Brand.gold),
             const SizedBox(width: 10),
             Expanded(child: Text(text)),
-            if (action != null)
-              TextButton(onPressed: onTap, child: Text(action!)),
           ]),
         ),
       );

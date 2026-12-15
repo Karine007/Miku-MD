@@ -138,6 +138,37 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        // In-app updates: install a downloaded APK.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mrk/update")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "install" -> {
+                        val path = call.argument<String>("path") ?: ""
+                        try {
+                            if (Build.VERSION.SDK_INT >= 26 &&
+                                !packageManager.canRequestPackageInstalls()) {
+                                // First time: the user allows "Install unknown apps".
+                                startActivity(Intent(
+                                    android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    android.net.Uri.parse("package:$packageName")))
+                                result.success("need_permission")
+                            } else {
+                                val uri = androidx.core.content.FileProvider.getUriForFile(
+                                    this, "$packageName.updates", java.io.File(path))
+                                startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(uri, "application/vnd.android.package-archive")
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                })
+                                result.success("started")
+                            }
+                        } catch (e: Throwable) {
+                            result.error("install_failed", e.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mrk/keepalive")
             .setMethodCallHandler { call, result ->
                 val intent = Intent(this, KeepAliveService::class.java)

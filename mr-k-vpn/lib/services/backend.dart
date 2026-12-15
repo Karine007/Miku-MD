@@ -29,13 +29,17 @@ class Backend {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseAnonKey,
-      httpClient: IOClient(HttpClient()
-        ..connectionTimeout = const Duration(seconds: 10)
-        ..findProxy = (_) => throughVpn
-            ? 'PROXY 127.0.0.1:${AppConfig.appHttpPort}; DIRECT'
-            : 'DIRECT'),
+      httpClient: IOClient(httpClient()),
     );
   }
+
+  /// An HTTP client for the app's own requests: through the VPN while it
+  /// is on (the app itself is left out of the VPN), direct otherwise.
+  static HttpClient httpClient() => HttpClient()
+    ..connectionTimeout = const Duration(seconds: 10)
+    ..findProxy = (_) => throughVpn
+        ? 'PROXY 127.0.0.1:${AppConfig.appHttpPort}; DIRECT'
+        : 'DIRECT';
 
   /// True while the VPN is connected: backend calls then go through the
   /// server (the app is left out of the VPN, and the phone may have no

@@ -5,6 +5,7 @@ import '../i18n.dart';
 import '../services/ads.dart';
 import '../services/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/update_card.dart';
 import 'admin_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -151,11 +152,10 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.info_outline),
             title: Text(t('version')),
             subtitle: Text(app.appVersion),
-            trailing: app.updateAvailable
-                ? TextButton(
-                    onPressed: () => openUrl(context, '${app.settings['apk_url']}'),
-                    child: Text(t('download')))
-                : null,
+            trailing: TextButton(
+              onPressed: () => showUpdateSheet(context, app),
+              child: Text(app.updateAvailable ? t('update_now') : t('update_check')),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.receipt_long_outlined),

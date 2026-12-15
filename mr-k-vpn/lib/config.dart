@@ -33,6 +33,14 @@ class AppConfig {
   /// Local port of the SOCKS server that carries SSH tunnels.
   static const sshSocksPort = 10820;
 
+  /// In-app updates: a small JSON file on the public download page,
+  ///   {"version": "1.2.1", "url": "https://.../mr-k-vpn.apk", "notes_en": "...", "notes_fr": "..."}
+  /// The admin settings latest_version / apk_url can also announce one.
+  static const updateInfoUrl = String.fromEnvironment('UPDATE_INFO_URL',
+      defaultValue: 'https://raw.githubusercontent.com/karine007/mr-k-vpn/main/version.json');
+  static const defaultApkUrl = String.fromEnvironment('APK_URL',
+      defaultValue: 'https://github.com/karine007/mr-k-vpn/raw/main/mr-k-vpn.apk');
+
   /// Local HTTP proxy the app's own backend calls use while connected.
   static const appHttpPort = 10806;
 
