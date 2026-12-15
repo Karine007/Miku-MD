@@ -153,4 +153,14 @@ void main() {
     final servers = (cfg['dns'] as Map)['servers'] as List;
     expect(servers.every((s) => '$s'.startsWith('https://')), isTrue);
   });
+
+  test('WebSocket link without a path gets "/" as a string', () {
+    final c = jsonDecode(Links.buildXrayConfig(
+        'vless://11111111-2222-3333-4444-555555555555@1.2.3.4:443?security=tls&type=ws&sni=example.com#x',
+        vpn: true)) as Map<String, dynamic>;
+    final ws = c['outbounds'][0]['streamSettings']['wsSettings'] as Map;
+    expect(ws['path'], '/');
+    final tags = (c['inbounds'] as List).map((i) => i['tag']).toList();
+    expect(tags, contains('in_app_http'));
+  });
 }

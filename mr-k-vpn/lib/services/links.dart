@@ -249,8 +249,25 @@ class Links {
         throw const FormatException('unsupported_link');
     }
     if (sni != null && sni.isNotEmpty && p != 'ssh') _applySni(cfg, sni);
+    _fixWsPath(cfg);
     _common(cfg, hotspot: hotspot, vpn: vpn);
     return jsonEncode(cfg);
+  }
+
+  /// The link parser writes a missing WebSocket path as ["/"]; Xray wants
+  /// a single string and would refuse to start.
+  static void _fixWsPath(Map<String, dynamic> cfg) {
+    for (final out in (cfg['outbounds'] as List? ?? const [])) {
+      final stream = out is Map ? out['streamSettings'] : null;
+      if (stream is! Map) continue;
+      for (final k in ['wsSettings', 'httpupgradeSettings']) {
+        final m = stream[k];
+        if (m is Map && m['path'] is List) {
+          final l = m['path'] as List;
+          m['path'] = l.isEmpty ? '/' : '${l.first}';
+        }
+      }
+    }
   }
 
   /// True if [link] can use a custom SNI (SSH always; others need TLS).
@@ -451,6 +468,17 @@ class Links {
           'settings': {'auth': 'noauth', 'udp': !isSsh},
         },
       ],
+      // The app itself is left out of the VPN; its backend calls (usage,
+      // "connected now") use this local proxy, so they work even when the
+      // phone has internet only through the server.
+      if (vpn)
+        {
+          'tag': 'in_app_http',
+          'port': AppConfig.appHttpPort,
+          'listen': '127.0.0.1',
+          'protocol': 'http',
+          'settings': {'allowTransparent': false},
+        },
       {
         'tag': 'in_proxy',
         'port': 10807,

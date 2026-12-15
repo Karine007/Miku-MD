@@ -89,6 +89,17 @@ class AppState extends ChangeNotifier {
     return fromAdmin.isNotEmpty ? fromAdmin : AppConfig.ownerWhatsapp;
   }
 
+  /// Community links for the home page: admin setting, else built-in.
+  String get communityWhatsapp {
+    final v = '${settings['whatsapp_channel'] ?? ''}'.trim();
+    return v.isNotEmpty ? v : AppConfig.ownerWhatsappChannel;
+  }
+
+  String get communityTelegram {
+    final v = '${settings['telegram_community'] ?? ''}'.trim();
+    return v.isNotEmpty ? v : AppConfig.ownerTelegram;
+  }
+
   bool get updateAvailable {
     final latest = '${settings['latest_version'] ?? ''}';
     return latest.isNotEmpty && appVersion.isNotEmpty && _newer(latest, appVersion);
@@ -397,6 +408,7 @@ class AppState extends ChangeNotifier {
             direct < 0 ? 'server_unreachable' : 'no_internet_through_server');
       }
       log('Connected: ${delay}ms');
+      Backend.throughVpn = true;
       pings[server.id] = delay;
       state = VpnState.connected;
       notifyListeners();
@@ -493,7 +505,10 @@ class AppState extends ChangeNotifier {
     _userStopped = true;
     state = VpnState.disconnecting;
     notifyListeners();
-    unawaited(_reportConnection(stopped: true));
+    // Sent before the tunnel closes (it may be the only way online).
+    await _reportConnection(stopped: true)
+        .timeout(const Duration(seconds: 3), onTimeout: () {});
+    await _flushUsage().timeout(const Duration(seconds: 3), onTimeout: () {});
     await _stopEngine();
     await _cleanup();
     state = VpnState.disconnected;
@@ -501,6 +516,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _stopEngine() async {
+    Backend.throughVpn = false;
     try {
       await _v2ray.stopV2Ray();
     } catch (_) {}

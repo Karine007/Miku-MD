@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:http/io_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -28,8 +29,18 @@ class Backend {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseAnonKey,
+      httpClient: IOClient(HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10)
+        ..findProxy = (_) => throughVpn
+            ? 'PROXY 127.0.0.1:${AppConfig.appHttpPort}; DIRECT'
+            : 'DIRECT'),
     );
   }
+
+  /// True while the VPN is connected: backend calls then go through the
+  /// server (the app is left out of the VPN, and the phone may have no
+  /// internet without it). Falls back to direct if the proxy is down.
+  static bool throughVpn = false;
 
   static bool _apply(String json) {
     try {

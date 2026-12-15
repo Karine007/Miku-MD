@@ -147,6 +147,54 @@ Future<String?> askText(BuildContext context, String title,
 
 /// "Contact Mr. K on WhatsApp" button. Uses the admin's WhatsApp setting,
 /// or the owner's number built into the app.
+/// "Join the community" card: WhatsApp channel and Telegram buttons.
+class CommunityCard extends StatelessWidget {
+  const CommunityCard({super.key, required this.whatsapp, required this.telegram});
+  final String whatsapp; // full link
+  final String telegram; // full link, or @name
+
+  static String telegramUrl(String v) {
+    if (v.startsWith('http')) return v;
+    return 'https://t.me/${v.replaceAll('@', '')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (whatsapp.isEmpty && telegram.isEmpty) return const SizedBox.shrink();
+    Widget button(String label, Color color, IconData icon, String url) => Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+                backgroundColor: color, foregroundColor: Colors.white),
+            icon: Icon(icon, size: 18),
+            label: Text(label),
+            onPressed: () => openUrl(context, url),
+          ),
+        );
+    return CardBox(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.groups, color: Brand.gold),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(t('community_title'),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Text(t('community_desc'), style: const TextStyle(color: Brand.muted, fontSize: 13)),
+        const SizedBox(height: 10),
+        Row(children: [
+          if (whatsapp.isNotEmpty)
+            button('WhatsApp', const Color(0xFF128C7E), Icons.chat, whatsapp),
+          if (whatsapp.isNotEmpty && telegram.isNotEmpty) const SizedBox(width: 8),
+          if (telegram.isNotEmpty)
+            button('Telegram', const Color(0xFF229ED9), Icons.send, telegramUrl(telegram)),
+        ]),
+      ]),
+    );
+  }
+}
+
 class WhatsAppContactCard extends StatelessWidget {
   const WhatsAppContactCard({super.key, required this.number, required this.deviceId});
   final String number; // digits with country code

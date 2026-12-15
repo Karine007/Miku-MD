@@ -615,6 +615,8 @@ class _AdminScreenState extends State<AdminScreen> {
     'merchant_name',
     'whatsapp',
     'telegram',
+    'whatsapp_channel',
+    'telegram_community',
     'announcement',
     'latest_version',
     'apk_url',

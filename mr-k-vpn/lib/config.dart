@@ -33,6 +33,13 @@ class AppConfig {
   /// Local port of the SOCKS server that carries SSH tunnels.
   static const sshSocksPort = 10820;
 
+  /// Local HTTP proxy the app's own backend calls use while connected.
+  static const appHttpPort = 10806;
+
+  /// Community links shown on the home page (admin settings win).
+  static const ownerWhatsappChannel = String.fromEnvironment('OWNER_WA_CHANNEL');
+  static const ownerTelegram = String.fromEnvironment('OWNER_TELEGRAM');
+
   /// Ports offered to devices on this phone's hotspot.
   static const hotspotHttpPort = 8080;
   static const hotspotSocksPort = 1080;

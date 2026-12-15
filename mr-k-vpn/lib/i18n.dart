@@ -15,6 +15,10 @@ String t(String key, [List<Object?> args = const []]) {
 
 const _en = <String, String>{
   'contact_owner': 'Contact Mr. K on WhatsApp',
+  'community_title': 'Join the Mr. K community',
+  'community_desc': 'News, new servers, offers and help. Join us on WhatsApp and Telegram.',
+  'setting_whatsapp_channel': 'WhatsApp channel / community link (home page)',
+  'setting_telegram_community': 'Telegram community link (home page)',
   'all_servers': 'All servers',
   'select_server': 'SELECT SERVER',
   'start': 'START',
@@ -382,6 +386,10 @@ const _en = <String, String>{
 
 const _fr = <String, String>{
   'contact_owner': 'Contacter Mr. K sur WhatsApp',
+  'community_title': 'Rejoignez la communauté Mr. K',
+  'community_desc': 'Nouvelles, nouveaux serveurs, offres et aide. Rejoignez-nous sur WhatsApp et Telegram.',
+  'setting_whatsapp_channel': 'Lien chaîne / communauté WhatsApp (accueil)',
+  'setting_telegram_community': 'Lien communauté Telegram (accueil)',
   'all_servers': 'Tous les serveurs',
   'select_server': 'CHOISIR LE SERVEUR',
   'start': 'DÉMARRER',
