@@ -493,6 +493,7 @@ class AppState extends ChangeNotifier {
     _userStopped = true;
     state = VpnState.disconnecting;
     notifyListeners();
+    unawaited(_reportConnection(stopped: true));
     await _stopEngine();
     await _cleanup();
     state = VpnState.disconnected;
@@ -534,10 +535,25 @@ class AppState extends ChangeNotifier {
 
   void _startUsageTimer() {
     _usageTimer?.cancel();
+    unawaited(_reportConnection());
     _usageTimer = Timer.periodic(const Duration(seconds: 60), (_) async {
       await _flushUsage();
       _checkLocalPlan();
+      await _reportConnection();
     });
+  }
+
+  /// Lets the admin see this phone in "Connected now" (sent every minute
+  /// while connected; an empty name when the VPN stops).
+  Future<void> _reportConnection({bool stopped = false}) async {
+    if (!backend.enabled) return;
+    final s = connectedServer;
+    final name = stopped || s == null || state != VpnState.connected
+        ? ''
+        : '${s.name} · ${s.protocol.toUpperCase()}${s.fromPlan ? '' : ' (own)'}';
+    try {
+      await backend.reportConnection(name);
+    } catch (_) {}
   }
 
   Future<void> _flushUsage() async {

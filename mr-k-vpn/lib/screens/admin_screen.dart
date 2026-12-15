@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n.dart';
@@ -24,10 +26,26 @@ class _AdminScreenState extends State<AdminScreen> {
 
   AppState get app => widget.app;
 
+  Timer? _refresh;
+
   @override
   void initState() {
     super.initState();
     _load();
+    // Keep "Connected now" live while the admin panel is open.
+    _refresh = Timer.periodic(const Duration(seconds: 30), (_) async {
+      if (_busy || !mounted) return;
+      try {
+        final d = await app.backend.adminOverview();
+        if (mounted) setState(() => _data = d);
+      } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    _refresh?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() => _run(() async {
@@ -89,20 +107,80 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Widget _stats() {
     final s = Map<String, dynamic>.from(_data!['stats'] as Map);
-    Widget box(String label, Object v) => Expanded(
-          child: Column(children: [
-            Text('$v', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            Text(label, style: const TextStyle(color: Brand.muted, fontSize: 12)),
-          ]),
+    Widget box(String label, Object? v, {Color? color, VoidCallback? onTap}) => Expanded(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(children: [
+                Text('${v ?? 0}',
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              ]),
+            ),
+          ),
         );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(children: [
-        box(t('stat_devices'), s['devices']),
-        box(t('stat_active_plans'), s['active_plans']),
-        box(t('stat_today'), s['online_today']),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(children: [
+        Row(children: [
+          box('🟢 ${t('stat_connected_now')}', s['connected_now'],
+              color: Brand.green, onTap: _showConnected),
+          box(t('stat_open_now'), s['open_now']),
+        ]),
+        const SizedBox(height: 6),
+        Row(children: [
+          box(t('stat_devices'), s['devices']),
+          box(t('stat_active_plans'), s['active_plans']),
+          box(t('stat_today'), s['online_today']),
+        ]),
       ]),
     );
+  }
+
+  void _showConnected() {
+    final list = _list('connected');
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Brand.surface,
+      isScrollControlled: true,
+      builder: (c) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        builder: (c, scroll) => ListView(controller: scroll, padding: const EdgeInsets.all(16), children: [
+          Text(t('connected_list_title', [list.length]),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(t('connected_list_desc'),
+              style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          const SizedBox(height: 8),
+          if (list.isEmpty) Text(t('connected_none')),
+          for (final d in list)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.circle, color: Brand.green, size: 12),
+              title: Text('${d['device_id']}'),
+              subtitle: Text(
+                  '${d['server'] ?? ''}\n${t('connected_since', [_since('${d['since']}')])}'
+                  '${d['app_version'] != null ? ' · v${d['app_version']}' : ''}',
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              isThreeLine: true,
+            ),
+        ]),
+      ),
+    );
+  }
+
+  static String _since(String iso) {
+    final d = DateTime.tryParse(iso);
+    if (d == null) return '-';
+    final m = DateTime.now().difference(d.toLocal()).inMinutes;
+    if (m < 1) return '< 1 min';
+    if (m < 60) return '$m min';
+    return '${m ~/ 60} h ${m % 60} min';
   }
 
   // ------------------------------------------------------------ payments

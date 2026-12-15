@@ -25,6 +25,11 @@ create table if not exists devices (
   app_version  text
 );
 
+-- Live VPN connection: the app reports every minute while connected.
+alter table devices add column if not exists vpn_seen   timestamptz;
+alter table devices add column if not exists vpn_since  timestamptz;
+alter table devices add column if not exists vpn_server text;
+
 create table if not exists admins (
   device_id text primary key references devices(id) on delete cascade
 );
@@ -404,7 +409,16 @@ begin
                'status', status, 'created_at', created_at, 'reward_gb', reward_gb)
                order by created_at)
       from share_requests where status = 'pending'), '[]'::jsonb),
+    'connected', coalesce((
+      select jsonb_agg(jsonb_build_object('device_id', id, 'server', vpn_server,
+               'since', vpn_since, 'app_version', app_version) order by vpn_since desc)
+      from (select * from devices where vpn_seen > now() - interval '3 minutes'
+            order by vpn_since desc limit 300) d), '[]'::jsonb),
     'stats', jsonb_build_object(
+      'connected_now', (select count(*) from devices
+                        where vpn_seen > now() - interval '3 minutes'),
+      'open_now', (select count(*) from devices
+                   where last_seen > now() - interval '5 minutes'),
       'devices', (select count(*) from devices),
       'active_plans', (select count(*) from subscriptions where expires_at > now()),
       'online_today', (select count(*) from devices
@@ -547,6 +561,30 @@ begin
   return get_status(p_device, p_secret);
 end $$;
 
+-- ---------------------------------------------------------------- live connections
+
+-- Called every minute while the VPN is on (p_server = server name), and
+-- with an empty p_server when it stops. A phone counts as connected for
+-- 3 minutes after its last report.
+create or replace function report_connection(p_device text, p_secret text, p_server text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform _auth(p_device, p_secret);
+  if coalesce(trim(p_server), '') = '' then
+    update devices set vpn_seen = null, vpn_since = null, vpn_server = null,
+                       last_seen = now()
+    where id = p_device;
+  else
+    update devices set
+      vpn_since  = case when vpn_seen is null or vpn_seen < now() - interval '3 minutes'
+                        then now() else vpn_since end,
+      vpn_seen   = now(),
+      vpn_server = left(p_server, 80),
+      last_seen  = now()
+    where id = p_device;
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------- share and win
 
 -- Adds bonus data: to an active plan (unlimited plans get +1 day instead),
@@ -663,6 +701,7 @@ grant execute on function
   admin_set_setting(text, text, text, text),
   admin_save_reseller(text, text, text, text, numeric, boolean),
   create_share_request(text, text, text),
+  report_connection(text, text, text),
   admin_share_image(text, text, uuid),
   admin_decide_share(text, text, uuid, boolean)
 to anon, authenticated;

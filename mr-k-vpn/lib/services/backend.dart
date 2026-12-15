@@ -126,6 +126,11 @@ class Backend {
         'p_days': days,
       });
 
+  /// Tells the admin panel this phone is connected (server name), or that
+  /// it stopped (empty name).
+  Future<void> reportConnection(String server) =>
+      _call('report_connection', {'p_server': server});
+
   /// Sends a "Share and win" screenshot (JPEG, base64) for review.
   Future<Map<String, dynamic>> shareRequest(String imageBase64) async =>
       Map<String, dynamic>.from(
