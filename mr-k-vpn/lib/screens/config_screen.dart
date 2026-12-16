@@ -231,7 +231,7 @@ class _CreateTabState extends State<_CreateTab> with AutomaticKeepAliveClientMix
 
 /// After a file is made (or to send it again): share / save buttons.
 Future<void> showMadeFile(BuildContext context, AppState app, MkrFile f) async {
-  final apk = '${app.settings['apk_url'] ?? ''}'.trim();
+  final apk = app.downloadLink;
   final text = t('config_share_text', [f.name, _gbText(f.gb), f.days]) +
       (apk.isNotEmpty ? '\n${t('share_message_download')} $apk' : '');
   await showModalBottomSheet<void>(

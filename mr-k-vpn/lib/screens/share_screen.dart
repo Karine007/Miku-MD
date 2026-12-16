@@ -90,16 +90,60 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
 
   AppState get app => widget.app;
 
+  /// The text that goes with the flyer: download link and community links
+  /// (WhatsApp shows them as tappable links under the picture).
   String _message() {
-    final link = '${app.settings['share_link'] ?? ''}'.trim().isNotEmpty
-        ? '${app.settings['share_link']}'.trim()
-        : '${app.settings['apk_url'] ?? ''}'.trim();
-    final wa = app.contactWhatsapp;
+    final group = app.communityWhatsapp;
+    final tg = app.communityTelegram;
     return [
       t('share_message_1'),
-      if (link.isNotEmpty) '${t('share_message_download')} $link',
-      if (wa.isNotEmpty) '${t('share_message_contact')} https://wa.me/$wa',
+      '',
+      '${t('share_message_download')} ${app.downloadLink}',
+      if (group.isNotEmpty) '${t('share_message_group')} $group',
+      if (tg.isNotEmpty) '${t('share_message_telegram')} ${CommunityCard.telegramUrl(tg)}',
     ].join('\n');
+  }
+
+  /// The message as it will be shared, with links that open when tapped.
+  Widget _messagePreview() {
+    final group = app.communityWhatsapp;
+    final tg = app.communityTelegram;
+    Widget link(String label, String url, IconData icon) => InkWell(
+          onTap: () => openUrl(context, url),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(icon, size: 18, color: Brand.gold),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: const TextStyle(fontSize: 13)),
+                  Text(url,
+                      style: const TextStyle(
+                          color: Color(0xFF5AB0FF),
+                          decoration: TextDecoration.underline,
+                          fontSize: 13)),
+                ]),
+              ),
+            ]),
+          ),
+        );
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Brand.surface2,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(t('share_message_1'), style: const TextStyle(fontSize: 13)),
+        const SizedBox(height: 4),
+        link(t('share_message_download'), app.downloadLink, Icons.download),
+        if (group.isNotEmpty) link(t('share_message_group'), group, Icons.groups),
+        if (tg.isNotEmpty)
+          link(t('share_message_telegram'), CommunityCard.telegramUrl(tg), Icons.send),
+      ]),
+    );
   }
 
   Future<void> _share() async {
@@ -174,6 +218,11 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset('assets/share-poster.jpg', height: 220),
                   ),
+                  const SizedBox(height: 12),
+                  Text(t('share_message_title'),
+                      style: const TextStyle(color: Brand.muted, fontSize: 12)),
+                  const SizedBox(height: 6),
+                  _messagePreview(),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     icon: const Icon(Icons.share),

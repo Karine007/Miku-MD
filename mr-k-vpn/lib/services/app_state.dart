@@ -121,6 +121,16 @@ class AppState extends ChangeNotifier {
     return v.isNotEmpty ? v : AppConfig.ownerWhatsappChannel;
   }
 
+  /// Link people use to download the app (admin "share link", else the
+  /// admin "APK link", else the public download page).
+  String get downloadLink {
+    for (final k in ['share_link', 'apk_url']) {
+      final v = '${settings[k] ?? ''}'.trim();
+      if (v.startsWith('http')) return v;
+    }
+    return AppConfig.defaultApkUrl;
+  }
+
   String get communityTelegram {
     final v = '${settings['telegram_community'] ?? ''}'.trim();
     return v.isNotEmpty ? v : AppConfig.ownerTelegram;
