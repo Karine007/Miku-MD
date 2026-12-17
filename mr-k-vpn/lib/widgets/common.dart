@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n.dart';
+import '../services/backend.dart';
 
 class Brand {
   static const bg = Color(0xFF0A0E1A);
@@ -50,7 +51,12 @@ void toast(BuildContext context, String message, {bool error = false}) {
 /// Shows the translated message for an error code (from exceptions).
 void toastError(BuildContext context, Object e) {
   final code = e is FormatException ? e.message : e.toString();
-  toast(context, t(code), error: true);
+  var msg = t(code);
+  if (e is BackendException && e.detail != null) {
+    final d = e.detail!;
+    msg += '\n(${d.length > 160 ? '${d.substring(0, 160)}…' : d})';
+  }
+  toast(context, msg, error: true);
 }
 
 Future<void> copyText(BuildContext context, String text, {String? done}) async {

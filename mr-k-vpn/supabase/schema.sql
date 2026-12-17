@@ -1209,3 +1209,6 @@ grant execute on function
   admin_share_image(text, text, uuid),
   admin_decide_share(text, text, uuid, boolean)
 to anon, authenticated;
+
+-- Tell the API to see the new functions right away.
+notify pgrst, 'reload schema';

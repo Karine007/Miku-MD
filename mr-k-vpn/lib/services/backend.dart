@@ -90,8 +90,12 @@ class Backend {
       return await _db.rpc(fn, params: {..._auth, ...args});
     } on PostgrestException catch (e) {
       // Our SQL functions raise short codes like 'code_not_found'.
-      final code = RegExp(r'^[a-z_]+$').hasMatch(e.message) ? e.message : 'server_error';
-      throw BackendException(code);
+      if (RegExp(r'^[a-z_]+$').hasMatch(e.message)) throw BackendException(e.message);
+      // PGRST202: the function (or this version of it) is missing, so the
+      // database file has not been run in Supabase since the app was updated.
+      if (e.code == 'PGRST202' || e.code == '42883') throw const BackendException('db_outdated');
+      throw BackendException('server_error',
+          '${e.code ?? ''} ${e.message}'.trim().replaceAll(RegExp(r'\s+'), ' '));
     } catch (_) {
       throw const BackendException('network_error');
     }
@@ -336,8 +340,9 @@ class Backend {
 }
 
 class BackendException implements Exception {
-  const BackendException(this.code);
+  const BackendException(this.code, [this.detail]);
   final String code; // i18n key
+  final String? detail; // raw server message, shown after "Server error"
   @override
   String toString() => code;
 }
