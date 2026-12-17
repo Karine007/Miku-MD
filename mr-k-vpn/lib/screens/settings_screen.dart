@@ -7,6 +7,7 @@ import '../services/app_state.dart';
 import '../widgets/common.dart';
 import '../widgets/update_card.dart';
 import 'admin_screen.dart';
+import 'referral_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.app});
@@ -119,6 +120,10 @@ class SettingsScreen extends StatelessWidget {
           ),
         ]),
       ),
+      if (app.remote?['referral'] != null) ...[
+        SectionTitle(t('referral_title')),
+        ReferralCard(app: app),
+      ],
       SectionTitle(t('language')),
       CardBox(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

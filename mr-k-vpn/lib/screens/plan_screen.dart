@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -500,7 +502,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
   String _method = 'orange';
   final _phone = TextEditingController();
   final _txn = TextEditingController();
+  Uint8List? _shot; // screenshot of the payment message (small JPEG)
   bool _busy = false;
+
+  Future<void> _pick() async {
+    try {
+      final jpg = await pickScreenshot();
+      if (jpg != null && mounted) setState(() => _shot = jpg);
+    } catch (e) {
+      if (mounted) toastError(context, e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -546,6 +558,25 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ]),
         ),
         SectionTitle(t('step3_send_proof')),
+        CardBox(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('payment_screenshot_desc'), style: const TextStyle(color: Brand.muted)),
+            const SizedBox(height: 12),
+            if (_shot != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.memory(_shot!, height: 260),
+              ),
+              const SizedBox(height: 12),
+            ],
+            OutlinedButton.icon(
+              icon: const Icon(Icons.image_outlined),
+              label: Text(_shot == null ? t('payment_pick_screenshot') : t('share_pick_other')),
+              onPressed: _busy ? null : _pick,
+            ),
+          ]),
+        ),
+        const SizedBox(height: 12),
         TextField(
           controller: _phone,
           keyboardType: TextInputType.phone,
@@ -555,7 +586,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         TextField(
           controller: _txn,
           decoration: InputDecoration(
-              labelText: t('transaction_id'), helperText: t('transaction_id_help')),
+              labelText: t('transaction_id_optional'), helperText: t('transaction_id_help')),
         ),
         const SizedBox(height: 20),
         FilledButton(
@@ -573,7 +604,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   Future<void> _submit() async {
-    if (_phone.text.trim().length < 8 || _txn.text.trim().length < 4) {
+    final shot = _shot;
+    if (shot == null) {
+      toast(context, t('payment_no_image'), error: true);
+      return;
+    }
+    final txn = _txn.text.trim();
+    if (_phone.text.replaceAll(RegExp(r'[^0-9]'), '').length < 8 ||
+        (txn.isNotEmpty && txn.length < 4)) {
       toast(context, t('check_fields'), error: true);
       return;
     }
@@ -583,7 +621,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
         offerId: '${widget.offer['id']}',
         method: _method,
         phone: _phone.text.trim(),
-        txnId: _txn.text.trim(),
+        txnId: txn,
+        imageBase64: base64Encode(shot),
       ));
       if (!mounted) return;
       toast(context, t('proof_sent'));

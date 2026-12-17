@@ -215,11 +215,21 @@ class _AdminScreenState extends State<AdminScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 6),
               Text('${p['method'] == 'orange' ? 'Orange Money' : 'MTN MoMo'} · ${p['payer_phone']}'),
-              SelectableText('${t('transaction_id')}: ${p['txn_id']}'),
+              if (p['txn_id'] != null)
+                SelectableText('${t('transaction_id')}: ${p['txn_id']}'),
               Text('${t('client_id')}: ${p['device_id']}',
                   style: const TextStyle(color: Brand.muted)),
               Text(formatDate(DateTime.parse('${p['created_at']}')),
                   style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              if (p['has_image'] == true) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.receipt_long),
+                  label: Text(t('payment_view_screenshot')),
+                  onPressed: () => showScreenshot(
+                      context, () => app.backend.adminPaymentImage('${p['id']}')),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(t('check_sms_before'), style: const TextStyle(color: Brand.gold, fontSize: 12)),
               const SizedBox(height: 8),
@@ -661,6 +671,11 @@ class _AdminScreenState extends State<AdminScreen> {
     'share_reward_days',
     'share_cooldown_hours',
     'share_link',
+    'referral_enabled',
+    'referral_reward_gb',
+    'referral_reward_days',
+    'referral_max_per_month',
+    'referral_new_days',
     'admob_banner_id',
     'admob_interstitial_id',
   ];

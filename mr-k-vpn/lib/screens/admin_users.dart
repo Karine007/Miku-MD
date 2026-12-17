@@ -149,7 +149,9 @@ class _AdminUsersTabState extends State<AdminUsersTab>
           Text(
             '${t('users_total', [formatBytes((u['total_used'] as num?) ?? 0)])}'
             ' · ${t('users_seen', [seen == null ? '-' : formatDate(seen.toLocal())])}'
-            '${u['app_version'] != null ? ' · v${u['app_version']}' : ''}',
+            '${u['app_version'] != null ? ' · v${u['app_version']}' : ''}'
+            '${((u['referrals'] as num?) ?? 0) > 0 ? ' · ${t('users_referrals', ['${u['referrals']}'])}' : ''}'
+            '${u['referred_by'] != null ? ' · ${t('users_referred_by', ['${u['referred_by']}'])}' : ''}',
             style: const TextStyle(color: Brand.muted, fontSize: 12),
           ),
         ]),

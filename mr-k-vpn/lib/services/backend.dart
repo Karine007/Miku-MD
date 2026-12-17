@@ -116,12 +116,14 @@ class Backend {
     required String method,
     required String phone,
     required String txnId,
+    required String imageBase64,
   }) async =>
       Map<String, dynamic>.from(await _call('create_payment_request', {
         'p_offer': offerId,
         'p_method': method,
         'p_phone': phone,
         'p_txn': txnId,
+        'p_image': imageBase64,
       }) as Map);
 
   Future<Map<String, dynamic>> reportUsage(int bytes) async =>
@@ -222,6 +224,13 @@ class Backend {
         'p_add_stock_gb': addStockGb,
         'p_enabled': enabled,
       }) as Map);
+
+  Future<String?> adminPaymentImage(String id) async =>
+      (await _call('admin_payment_image', {'p_id': id})) as String?;
+
+  /// Enters the code (phone ID) of the person who invited this phone.
+  Future<Map<String, dynamic>> useReferral(String code) async =>
+      Map<String, dynamic>.from(await _call('use_referral', {'p_code': code}) as Map);
 
   Future<String?> adminShareImage(String id) async =>
       (await _call('admin_share_image', {'p_id': id})) as String?;

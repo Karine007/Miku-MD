@@ -167,7 +167,7 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
     setState(() => _busy = true);
     try {
       final raw = await files.first.xFile.readAsBytes();
-      final jpg = await compute(_compress, raw);
+      final jpg = await compute(compressScreenshot, raw);
       if (!mounted) return;
       setState(() => _shot = jpg);
     } catch (_) {
@@ -298,8 +298,21 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
   }
 }
 
+/// Lets the user pick a screenshot and shrinks it to a small JPEG.
+/// Returns null if nothing was picked; throws FormatException('share_bad_image').
+Future<Uint8List?> pickScreenshot() async {
+  final files = await FilePicker.pickFiles(type: FileType.image);
+  if (files.isEmpty) return null;
+  try {
+    final raw = await files.first.xFile.readAsBytes();
+    return await compute(compressScreenshot, raw);
+  } catch (_) {
+    throw const FormatException('share_bad_image');
+  }
+}
+
 /// Shrinks a screenshot to a small JPEG (runs in a background isolate).
-Uint8List _compress(Uint8List raw) {
+Uint8List compressScreenshot(Uint8List raw) {
   final decoded = img.decodeImage(raw);
   if (decoded == null) throw const FormatException('bad image');
   final w = min(640, decoded.width);
@@ -308,10 +321,14 @@ Uint8List _compress(Uint8List raw) {
 }
 
 /// Admin: full-screen view of a share screenshot.
-Future<void> showShareScreenshot(BuildContext context, AppState app, String id) async {
+Future<void> showShareScreenshot(BuildContext context, AppState app, String id) =>
+    showScreenshot(context, () => app.backend.adminShareImage(id));
+
+/// Admin: full-screen view of a screenshot loaded by [load] (base64 JPEG).
+Future<void> showScreenshot(BuildContext context, Future<String?> Function() load) async {
   String? b64;
   try {
-    b64 = await app.backend.adminShareImage(id);
+    b64 = await load();
   } catch (e) {
     if (context.mounted) toastError(context, e);
     return;

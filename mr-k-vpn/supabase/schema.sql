@@ -112,6 +112,24 @@ create table if not exists share_requests (
 );
 create index if not exists share_requests_device on share_requests(device_id, created_at desc);
 
+-- Payment proof: a screenshot of the Mobile Money message (base64 JPEG).
+-- The transaction ID is now optional.
+alter table payment_requests add column if not exists image text;
+alter table payment_requests alter column txn_id drop not null;
+
+-- Referrals: a new user types the ID of the person who invited them; that
+-- person gets bonus data.
+alter table devices add column if not exists referred_by text references devices(id) on delete set null;
+alter table devices add column if not exists referred_at timestamptz;
+create table if not exists referrals (
+  id          uuid primary key default gen_random_uuid(),
+  referrer    text not null references devices(id) on delete cascade,
+  referred    text not null unique references devices(id) on delete cascade,
+  reward_gb   numeric not null default 0,
+  created_at  timestamptz not null default now()
+);
+create index if not exists referrals_referrer on referrals(referrer, created_at desc);
+
 -- Resellers can log in with a user name and password (set by the admin) on
 -- any phone. The row gets its own id; device_id is the phone logged in now.
 alter table resellers add column if not exists username      text;
@@ -181,7 +199,12 @@ insert into app_settings(key, value) values
   ('share_reward_gb', '1'),   -- bonus GB for an approved share
   ('share_reward_days', '7'), -- days of a bonus plan for users without a plan
   ('share_cooldown_hours', '24'), -- minimum time between two share requests
-  ('share_link', '')          -- download link put in the shared message
+  ('share_link', ''),         -- download link put in the shared message
+  ('referral_enabled', '1'),  -- referral codes on (1) / off (0)
+  ('referral_reward_gb', '1'),-- GB given to the person who invited
+  ('referral_reward_days', '7'), -- days of a bonus plan if they have no plan
+  ('referral_max_per_month', '20'), -- rewards one person can get per 30 days
+  ('referral_new_days', '7')  -- a phone can enter a code during its first N days
 on conflict (key) do nothing;
 
 alter table devices          enable row level security;
@@ -189,6 +212,7 @@ alter table admins           enable row level security;
 alter table resellers        enable row level security;
 alter table login_failures   enable row level security;
 alter table configs          enable row level security;
+alter table referrals        enable row level security;
 alter table servers          enable row level security;
 alter table offers           enable row level security;
 alter table subscriptions    enable row level security;
@@ -325,6 +349,15 @@ begin
                  from resellers where device_id = p_device),
     'pending_payments', (select count(*) from payment_requests
                          where device_id = p_device and status = 'pending'),
+    'referral', jsonb_build_object(
+        'referred_by', (select referred_by from devices where id = p_device),
+        'can_enter', (select referred_by is null
+                        and created_at > now() - make_interval(days =>
+                            coalesce(nullif(_setting('referral_new_days', '7'), '')::int, 7))
+                      from devices where id = p_device),
+        'count', (select count(*) from referrals where referrer = p_device),
+        'earned_gb', (select coalesce(sum(reward_gb), 0) from referrals
+                      where referrer = p_device)),
     'share', (select jsonb_build_object('status', status, 'created_at', created_at,
                      'decided_at', decided_at, 'reward_gb', reward_gb)
               from share_requests where device_id = p_device
@@ -387,6 +420,43 @@ begin
   return get_status(p_device, p_secret);
 end $$;
 
+-- Payment proof with a screenshot (transaction ID optional).
+create or replace function create_payment_request(p_device text, p_secret text,
+    p_offer uuid, p_method text, p_phone text, p_txn text, p_image text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_txn text := nullif(upper(trim(coalesce(p_txn, ''))), '');
+begin
+  perform _auth(p_device, p_secret);
+  if p_method not in ('orange', 'mtn') then raise exception 'bad_method'; end if;
+  if length(regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')) < 8 then
+    raise exception 'bad_phone';
+  end if;
+  if v_txn is not null and length(v_txn) not between 4 and 40 then raise exception 'bad_txn'; end if;
+  if p_image is null or length(p_image) < 1000 then raise exception 'payment_no_image'; end if;
+  if length(p_image) > 1500000 then raise exception 'share_image_too_big'; end if;
+  if not exists (select 1 from offers where id = p_offer and enabled) then
+    raise exception 'offer_not_found';
+  end if;
+  if (select count(*) from payment_requests
+      where device_id = p_device and status = 'pending') >= 3 then
+    raise exception 'too_many_pending';
+  end if;
+  begin
+    insert into payment_requests(device_id, offer_id, method, payer_phone, txn_id, image)
+    values (p_device, p_offer, p_method, trim(p_phone), v_txn, p_image);
+  exception when unique_violation then
+    raise exception 'txn_already_used';
+  end;
+  return get_status(p_device, p_secret);
+end $$;
+
+create or replace function admin_payment_image(p_device text, p_secret text, p_id uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_admin(p_device, p_secret);
+  return (select image from payment_requests where id = p_id);
+end $$;
+
 -- The app reports data used while connected. Returns the plan's state.
 create or replace function report_usage(p_device text, p_secret text, p_bytes bigint)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -445,6 +515,7 @@ begin
     'pending', coalesce((
       select jsonb_agg(jsonb_build_object('id', p.id, 'device_id', p.device_id,
                'method', p.method, 'payer_phone', p.payer_phone, 'txn_id', p.txn_id,
+               'has_image', coalesce(p.image, '') <> '',
                'created_at', p.created_at, 'offer', o.name, 'price', o.price)
                order by p.created_at)
       from payment_requests p join offers o on o.id = p.offer_id
@@ -507,6 +578,9 @@ begin
     select * into o from offers where id = p.offer_id;
     perform _grant_plan(p.device_id, o.name, o.data_gb, o.days);
   end if;
+  -- Screenshots are kept 30 days after the decision, then removed.
+  update payment_requests set image = null
+  where status <> 'pending' and decided_at < now() - interval '30 days' and image is not null;
 end $$;
 
 -- Creates p_count activation codes and returns them.
@@ -662,6 +736,8 @@ begin
       select jsonb_build_object(
           'device_id', d.id, 'last_seen', d.last_seen, 'app_version', d.app_version,
           'total_used', d.total_used,
+          'referred_by', d.referred_by,
+          'referrals', (select count(*) from referrals r where r.referrer = d.id),
           'connected', d.vpn_seen > now() - interval '3 minutes',
           'server', case when d.vpn_seen > now() - interval '3 minutes'
                          then d.vpn_server end,
@@ -686,6 +762,12 @@ end $$;
 -- else a new bonus plan of p_days days.
 create or replace function _add_bonus(p_device text, p_gb numeric, p_days int)
 returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform _add_bonus(p_device, p_gb, p_days, 'Share bonus');
+end $$;
+
+create or replace function _add_bonus(p_device text, p_gb numeric, p_days int, p_name text)
+returns void language plpgsql security definer set search_path = public as $$
 declare s subscriptions;
 begin
   select * into s from subscriptions where device_id = p_device for update;
@@ -702,7 +784,7 @@ begin
       where device_id = p_device;
     end if;
   else
-    perform _grant_plan(p_device, 'Share bonus', p_gb, p_days);
+    perform _grant_plan(p_device, p_name, p_gb, p_days);
   end if;
 end $$;
 
@@ -1033,6 +1115,51 @@ begin
   end if;
 end $$;
 
+-- ---------------------------------------------------------------- referrals
+
+-- A new phone types the code (phone ID) of the person who invited it. That
+-- person gets referral_reward_gb at once (added to their plan, or a bonus
+-- plan). Limits: one code per phone, only during the phone's first days,
+-- not your own code, not someone you invited, and a monthly maximum.
+create or replace function use_referral(p_device text, p_secret text, p_code text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_code text := upper(trim(coalesce(p_code, '')));
+  me devices; v_gb numeric; v_days int; v_max int; v_new int; v_count int;
+begin
+  perform _auth(p_device, p_secret);
+  if _setting('referral_enabled', '1') <> '1' then raise exception 'referral_disabled'; end if;
+  -- accept "mk7kq2x9pm" or "MK 7KQ2 X9PM" too
+  v_code := regexp_replace(v_code, '[^A-Z0-9]', '', 'g');
+  if v_code ~ '^MK[A-Z0-9]{8}$' then
+    v_code := 'MK-' || substr(v_code, 3, 4) || '-' || substr(v_code, 7, 4);
+  end if;
+  select * into me from devices where id = p_device for update;
+  if me.referred_by is not null then raise exception 'referral_already'; end if;
+  v_new := coalesce(nullif(_setting('referral_new_days', '7'), '')::int, 7);
+  if me.created_at < now() - make_interval(days => v_new) then
+    raise exception 'referral_too_late';
+  end if;
+  if v_code = p_device then raise exception 'referral_self'; end if;
+  if not exists (select 1 from devices where id = v_code) then
+    raise exception 'referral_not_found';
+  end if;
+  if exists (select 1 from devices where id = v_code and referred_by = p_device) then
+    raise exception 'referral_self';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('referral:' || v_code));
+  v_max := coalesce(nullif(_setting('referral_max_per_month', '20'), '')::int, 20);
+  select count(*) into v_count from referrals
+  where referrer = v_code and reward_gb > 0 and created_at > now() - interval '30 days';
+  v_gb := coalesce(nullif(_setting('referral_reward_gb', '1'), '')::numeric, 1);
+  v_days := coalesce(nullif(_setting('referral_reward_days', '7'), '')::int, 7);
+  if v_count >= v_max then v_gb := 0; end if;   -- linked, but no more rewards this month
+  update devices set referred_by = v_code, referred_at = now() where id = p_device;
+  insert into referrals(referrer, referred, reward_gb) values (v_code, p_device, v_gb);
+  if v_gb > 0 then perform _add_bonus(v_code, v_gb, v_days, 'Referral bonus'); end if;
+  return get_status(p_device, p_secret);
+end $$;
+
 -- ---------------------------------------------------------------- bootstrap
 -- Run ONCE by hand in the SQL editor to make your own phone the admin:
 --   select add_admin('MK-XXXX-XXXX');   -- your ID from the app's Settings tab
@@ -1051,6 +1178,9 @@ grant execute on function
   activate_code(text, text, text),
   join_seller(text, text, text),
   create_payment_request(text, text, uuid, text, text, text),
+  create_payment_request(text, text, uuid, text, text, text, text),
+  admin_payment_image(text, text, uuid),
+  use_referral(text, text, text),
   report_usage(text, text, bigint),
   claim_admin(text, text),
   reseller_activate(text, text, text, text, numeric, int),
