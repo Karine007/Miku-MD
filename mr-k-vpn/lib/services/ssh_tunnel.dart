@@ -65,6 +65,20 @@ class SshTunnel {
     await _connect();
   }
 
+  /// True if host:port talks plain SSH (sends an "SSH-" banner first).
+  Future<bool> _isPlainSsh(String host, int port) async {
+    Socket? sock;
+    try {
+      sock = await Socket.connect(host, port, timeout: const Duration(seconds: 5));
+      final first = await sock.first.timeout(const Duration(seconds: 4));
+      return String.fromCharCodes(first.take(4)) == 'SSH-';
+    } catch (_) {
+      return false;
+    } finally {
+      sock?.destroy();
+    }
+  }
+
   Future<void> _connect() async {
     final s = settings;
     final targetHost = s.useProxy ? s.proxyHost : s.host;
@@ -88,8 +102,14 @@ class SshTunnel {
         // real encryption and authentication.
         socket = await SecureSocket.secure(socket,
             host: sni, onBadCertificate: (_) => true);
-      } on Exception {
+      } on Exception catch (e) {
         socket.destroy();
+        _log('TLS error: $e');
+        // Most common cause: the port is a plain SSH port (no SSL/stunnel),
+        // so it answers "SSH-2.0-..." instead of a TLS handshake.
+        if (!s.useProxy && await _isPlainSsh(targetHost, targetPort)) {
+          throw const SshTunnelException('ssh_port_no_tls');
+        }
         throw const SshTunnelException('ssh_tls_failed');
       }
       _log('TLS ready (SNI $sni)');

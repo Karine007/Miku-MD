@@ -473,6 +473,7 @@ const _en = <String, String>{
   'ssh_bad_payload': 'Invalid payload in the link.',
   'ssh_unreachable': 'Cannot reach the SSH server. Check the address, port and your network.',
   'ssh_tls_failed': 'TLS (SSL) connection failed. Check the port and SNI.',
+  'ssh_port_no_tls': 'This server port is plain SSH, not SSL/TLS, so an SNI cannot be used on it. Use an SSH-SSL server (usually port 443), or switch to normal mode.',
   'ssh_timeout': 'The SSH server did not answer in time.',
   'ssh_auth_failed': 'SSH username or password refused.',
   'ssh_handshake_failed': 'SSH connection failed. Check the payload and the proxy.',
@@ -961,6 +962,7 @@ const _fr = <String, String>{
   'ssh_unreachable':
       'Impossible de joindre le serveur SSH. Vérifiez l\'adresse, le port et votre réseau.',
   'ssh_tls_failed': 'La connexion TLS (SSL) a échoué. Vérifiez le port et le SNI.',
+  'ssh_port_no_tls': 'Ce port du serveur est en SSH simple, pas en SSL/TLS : un SNI ne peut pas y être utilisé. Utilisez un serveur SSH-SSL (souvent port 443), ou passez en mode normal.',
   'ssh_timeout': 'Le serveur SSH n\'a pas répondu à temps.',
   'ssh_auth_failed': 'Identifiant ou mot de passe SSH refusé.',
   'ssh_handshake_failed': 'Connexion SSH échouée. Vérifiez le payload et le proxy.',
