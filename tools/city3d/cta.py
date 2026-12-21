@@ -327,3 +327,32 @@ def healer_icon(c, x, y, s, T):
     for j in range(3): ell(c, 180 + j * 22, 92, 10, 6, fill=hx("#52b788"), lw=2)
     c.restore()
 ICONS["HEALER"] = healer_icon
+def mammoth_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 150, 230, 22, fill=hx("#dfe7ef"), line=None)                                # snowy ground
+    for lx in (-90, -40, 40, 90): rrect(c, lx - 24, 40, 48, 110, 14, fill=hx("#7a4e2d"), lw=4)   # legs
+    ell(c, 0, 0, 150, 95, fill=hx("#8b5a33"), lw=4)                                       # shaggy body
+    ell(c, -20, -70, 70, 50, fill=hx("#8b5a33"), line=None)                               # shoulder hump
+    ell(c, -140, -30, 70, 70, fill=hx("#8b5a33"), lw=4)                                   # head
+    c.set_source_rgb(*hx("#7a4e2d")); c.set_line_width(34); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(-180, 0); c.curve_to(-200, 60, -210, 110, -185, 140 + 6 * math.sin(T * 2)); c.stroke()   # trunk
+    c.set_source_rgb(*hx("#fff3d6")); c.set_line_width(16)
+    c.move_to(-160, 20); c.curve_to(-230, 70, -260, 20, -235, -30); c.stroke()            # tusk
+    ell(c, -150, -50, 9, fill=OUT, line=None)
+    for q in range(9): c.set_source_rgb(*hx("#5e3b22")); c.set_line_width(3); c.move_to(-90 + q * 22, 60); c.line_to(-96 + q * 22, 95); c.stroke()
+    c.restore()
+def dinotanks_icon(c, x, y, s, T):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ell(c, 0, 150, 230, 22, fill=hx("#9bc06b"), line=None)
+    for lx in (-100, -40, 30, 90): rrect(c, lx - 20, 50, 40, 100, 12, fill=hx("#5f8f4e"), lw=4)
+    ell(c, 0, 20, 150, 75, fill=hx("#6aa35a"), lw=4)                                      # body
+    poly(c, [(-130, -20), (-230, -110), (-240, 20)], fill=hx("#e9c46a"), lw=4)           # frill
+    ell(c, -200, 30, 60, 42, fill=hx("#6aa35a"), lw=4)                                    # head
+    for hx_, hy_, l in ((-210, -10, 70), (-180, -15, 70)): poly(c, [(hx_ - 8, hy_), (hx_ - 40, hy_ - l), (hx_ + 8, hy_)], fill=hx("#fff3d6"), lw=3)
+    poly(c, [(-262, 25), (-290, 10), (-262, 45)], fill=hx("#fff3d6"), lw=3)              # nose horn
+    ell(c, -205, 18, 7, fill=OUT, line=None)
+    for q in range(6): poly(c, [(-100 + q * 40, -45), (-80 + q * 40, -80), (-60 + q * 40, -45)], fill=hx("#8d6e63"), lw=3)   # plates hint
+    c.set_source_rgb(*hx("#5f8f4e")); c.set_line_width(26); c.move_to(140, 20); c.line_to(220, 0); c.stroke()
+    ell(c, 230, 0, 30, 24, fill=hx("#8d6e63"), lw=4)                                      # tail club
+    c.restore()
+ICONS["MAMMOTH"] = mammoth_icon; ICONS["DINO TANKS"] = dinotanks_icon
