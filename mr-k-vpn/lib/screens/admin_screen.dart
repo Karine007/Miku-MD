@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import 'admin_users.dart';
 import 'config_screen.dart';
 import 'servers_screen.dart';
+import 'connect_tabs.dart' show presetModeLabel;
 import 'share_screen.dart';
 import 'plan_screen.dart';
 
@@ -409,6 +410,41 @@ class _AdminScreenState extends State<AdminScreen> {
           child: const Icon(Icons.add),
         ),
         body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 80), children: [
+          SectionTitle(t('mtn_ready_title'),
+              trailing: TextButton.icon(
+                icon: const Icon(Icons.add),
+                label: Text(t('add')),
+                onPressed: () => _editPreset(null),
+              )),
+          Text(t('admin_presets_desc'), style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          const SizedBox(height: 8),
+          for (final p in _list('presets'))
+            Card(
+              color: Brand.surface,
+              child: ListTile(
+                leading: Icon(Icons.bolt,
+                    color: p['enabled'] == true ? Brand.gold : Brand.muted),
+                title: Text('${p['name']}'),
+                subtitle: Text(
+                    '${presetModeLabel('${p['mode']}')} · ${p['server']}'
+                    ' · ${p['free'] == true ? t('preset_free') : t('preset_plan')}'
+                    '${p['mode'] == 'sni' ? '\nSNI: ${p['sni']}' : ''}'
+                    '${p['enabled'] == true ? '' : ' · ${t('disabled')}'}',
+                    style: const TextStyle(color: Brand.muted)),
+                onTap: () => _editPreset(p),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    if (await confirm(context, t('delete'),
+                        t('delete_config_confirm', [p['name']]))) {
+                      await _run(() => app.backend.deletePreset('${p['id']}'), reload: true);
+                      await app.refresh();
+                    }
+                  },
+                ),
+              ),
+            ),
+          SectionTitle(t('admin_servers_title')),
           Text(t('admin_servers_desc'), style: const TextStyle(color: Brand.muted)),
           const SizedBox(height: 8),
           for (final s in _list('servers'))
@@ -438,6 +474,149 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
         ]),
       );
+
+  /// Ready configuration: a server + plain SSH / SNI / payload.
+  Future<void> _editPreset(Map<String, dynamic>? p) async {
+    final servers = _list('servers');
+    if (servers.isEmpty) {
+      toast(context, t('preset_add_server_first'), error: true);
+      return;
+    }
+    final name = TextEditingController(text: '${p?['name'] ?? ''}');
+    final sni = TextEditingController(text: '${p?['sni'] ?? ''}');
+    final payload = TextEditingController(text: '${p?['payload'] ?? ''}');
+    final proxy = TextEditingController(text: '${p?['proxy'] ?? ''}');
+    final sort = TextEditingController(text: '${p?['sort'] ?? 0}');
+    var mode = '${p?['mode'] ?? 'sni'}';
+    String? serverId = p?['server_id'] as String?;
+    var free = p?['free'] == true;
+    var enabled = p?['enabled'] != false;
+
+    bool fits(Map<String, dynamic> s) {
+      final link = '${s['link']}';
+      if (mode == 'sni') return Links.supportsSni(link);
+      return Links.protocolOf(link) == 'ssh';
+    }
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(builder: (c, set) {
+        final options = servers.where(fits).toList();
+        if (!options.any((s) => s['id'] == serverId)) {
+          serverId = options.isEmpty ? null : options.first['id'] as String;
+        }
+        return AlertDialog(
+          title: Text(p == null ? t('preset_new') : t('edit')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              TextField(
+                  controller: name,
+                  decoration: InputDecoration(labelText: t('name'), hintText: 'MTN SNI 1')),
+              const SizedBox(height: 12),
+              SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  const ButtonSegment(value: 'ssh', label: Text('SSH')),
+                  const ButtonSegment(value: 'sni', label: Text('SNI')),
+                  ButtonSegment(value: 'payload', label: Text(t('payload'))),
+                ],
+                selected: {mode},
+                onSelectionChanged: (v) => set(() => mode = v.first),
+              ),
+              const SizedBox(height: 6),
+              Text(t('preset_mode_$mode'),
+                  style: const TextStyle(color: Brand.muted, fontSize: 12)),
+              const SizedBox(height: 8),
+              if (options.isEmpty)
+                Text(mode == 'sni' ? t('mtn_no_server') : t('preset_needs_ssh'),
+                    style: const TextStyle(color: Brand.red))
+              else
+                DropdownButtonFormField<String>(
+                  initialValue: serverId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: t('server')),
+                  items: [
+                    for (final s in options)
+                      DropdownMenuItem(
+                        value: s['id'] as String,
+                        child: Text('${s['name']} · ${Links.protocolOf('${s['link']}').toUpperCase()}',
+                            overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: (v) => set(() => serverId = v),
+                ),
+              if (mode == 'sni')
+                TextField(
+                  controller: sni,
+                  autocorrect: false,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(labelText: t('custom_sni'), hintText: t('sni_hint')),
+                ),
+              if (mode == 'payload') ...[
+                TextField(
+                  controller: payload,
+                  minLines: 3,
+                  maxLines: 8,
+                  autocorrect: false,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                  decoration: InputDecoration(
+                      labelText: t('payload'),
+                      hintText: 'GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]'),
+                ),
+                TextField(
+                  controller: proxy,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                      labelText: t('payload_proxy'), hintText: '1.2.3.4:8080'),
+                ),
+              ],
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t('preset_free_switch')),
+                subtitle: Text(free ? t('preset_free_desc') : t('preset_plan_desc'),
+                    style: const TextStyle(color: Brand.muted, fontSize: 12)),
+                value: free,
+                onChanged: (v) => set(() => free = v),
+              ),
+              TextField(
+                  controller: sort,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: t('order'))),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t('enabled')),
+                value: enabled,
+                onChanged: (v) => set(() => enabled = v),
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
+            FilledButton(
+                onPressed: serverId == null ? null : () => Navigator.pop(c, true),
+                child: Text(t('save'))),
+          ],
+        );
+      }),
+    );
+    if (ok != true || serverId == null || !mounted) return;
+    await _run(
+        () => app.backend.savePreset(
+              id: p?['id'] as String?,
+              name: name.text.trim().isEmpty ? t('preset_new') : name.text.trim(),
+              serverId: serverId!,
+              mode: mode,
+              sni: sni.text.trim(),
+              payload: payload.text,
+              proxy: proxy.text.trim(),
+              free: free,
+              enabled: enabled,
+              sort: int.tryParse(sort.text) ?? 0,
+            ),
+        reload: true,
+        done: t('saved'));
+    await app.refresh();
+  }
 
   /// New server: choose the SSH form (like the Orange tab) or a link.
   Future<void> _editServer(Map<String, dynamic>? s) async {

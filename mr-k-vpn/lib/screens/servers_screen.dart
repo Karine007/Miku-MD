@@ -76,6 +76,11 @@ class ServerListTab extends StatelessWidget {
               ),
             ),
           ]),
+          if (app.presetServers.isNotEmpty) ...[
+            SectionTitle(t('mtn_ready_title')),
+            for (final s in app.presetServers)
+              _ServerTile(app: app, server: s, selected: s.id == selected),
+          ],
           if (app.backend.enabled) ...[
             SectionTitle(t('plan_servers'),
                 trailing: _PingButton(app: app)),
@@ -157,6 +162,9 @@ class _ServerTile extends StatelessWidget {
           subtitle: Text(
             server.configId != null
                 ? '🔒 ${server.protocol.toUpperCase()} · ${importedConfigText(app, server)}'
+                : server.isPreset
+                    ? '${presetModeLabel(server.presetMode)} · '
+                        '${server.fromPlan ? t('preset_plan') : t('preset_free')}'
                 : '${server.protocol.toUpperCase()}'
                     '${server.country.isNotEmpty ? ' · ${server.country}' : ''}',
             style: const TextStyle(color: Brand.muted, fontSize: 12),
@@ -174,7 +182,7 @@ class _ServerTile extends StatelessWidget {
                           : Brand.gold,
                 ),
               ),
-            if (!server.fromPlan)
+            if (!server.fromPlan && !server.isPreset)
               PopupMenuButton<String>(
                 onSelected: (v) => _menu(context, v),
                 itemBuilder: (_) => [

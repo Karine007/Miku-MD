@@ -285,6 +285,33 @@ class Backend {
         'p_days': days,
       });
 
+  Future<void> savePreset({
+    String? id,
+    required String name,
+    required String serverId,
+    required String mode,
+    String sni = '',
+    String payload = '',
+    String proxy = '',
+    required bool free,
+    required bool enabled,
+    int sort = 0,
+  }) =>
+      _call('admin_save_preset', {
+        'p_id': id,
+        'p_name': name,
+        'p_server': serverId,
+        'p_mode': mode,
+        'p_sni': sni,
+        'p_payload': payload,
+        'p_proxy': proxy,
+        'p_free': free,
+        'p_enabled': enabled,
+        'p_sort': sort,
+      });
+
+  Future<void> deletePreset(String id) => _call('admin_delete_preset', {'p_id': id});
+
   Future<void> saveServer({
     String? id,
     required String name,

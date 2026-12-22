@@ -6,8 +6,10 @@ import '../services/links.dart';
 import '../widgets/common.dart';
 import 'servers_screen.dart';
 
-/// MTN tab: SSL / custom SNI mode. The user types the server name (SNI)
-/// and picks a server that supports TLS.
+/// MTN tab, three sections:
+/// * Ready   – configurations made by Mr. K in the admin panel
+/// * SNI     – the user types the server name (SNI), any TLS-capable server
+/// * Payload – the user types an HTTP payload (and optional proxy), SSH servers
 class MtnTab extends StatefulWidget {
   const MtnTab({super.key, required this.app});
   final AppState app;
@@ -18,49 +20,220 @@ class MtnTab extends StatefulWidget {
 
 class _MtnTabState extends State<MtnTab> {
   late final _sni = TextEditingController(text: widget.app.storage.customSni);
+  late final _payload = TextEditingController(text: widget.app.storage.customPayload);
+  late final _proxy = TextEditingController(text: widget.app.storage.customProxy);
+  late String _section = widget.app.storage.mtnSection;
   String? _serverId;
+
+  @override
+  void dispose() {
+    _sni.dispose();
+    _payload.dispose();
+    _proxy.dispose();
+    super.dispose();
+  }
+
+  void _setSection(String v) {
+    widget.app.storage.mtnSection = v;
+    setState(() {
+      _section = v;
+      _serverId = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final app = widget.app;
-    final servers = app.allServers
-        .where((s) => (!s.fromPlan || app.planActive) && Links.supportsSni(s.link))
-        .toList();
-    final running = app.storage.connectionMode == 'sni' &&
-        (app.state == VpnState.connected || app.state == VpnState.connecting);
+    final presets = app.presetServers;
+    final section = _section;
+    final List<VpnServer> servers;
+    switch (section) {
+      case 'ready':
+        servers = presets;
+        break;
+      case 'payload':
+        servers = app.allServers
+            .where((s) => !s.isPreset && s.protocol == 'ssh' && (!s.fromPlan || app.planActive))
+            .toList();
+        break;
+      default:
+        servers = app.allServers
+            .where((s) =>
+                !s.isPreset && (!s.fromPlan || app.planActive) && Links.supportsSni(s.link))
+            .toList();
+    }
+    final current = app.connectedServer;
+    final active = app.state == VpnState.connected || app.state == VpnState.connecting;
+    final running = active &&
+        switch (section) {
+          'ready' => current?.isPreset == true,
+          'payload' => app.storage.connectionMode == 'payload' && current?.isPreset != true,
+          _ => app.storage.connectionMode == 'sni' && current?.isPreset != true,
+        };
+
+    final picker = Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SegmentedButton<String>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(value: 'ready', label: Text(t('mtn_ready')), icon: const Icon(Icons.bolt)),
+          ButtonSegment(value: 'sni', label: const Text('SNI'), icon: const Icon(Icons.lock_outline)),
+          ButtonSegment(value: 'payload', label: Text(t('payload')), icon: const Icon(Icons.http)),
+        ],
+        selected: {section},
+        onSelectionChanged: (v) => _setSection(v.first),
+      ),
+    );
+
+    final Widget extra;
+    switch (section) {
+      case 'ready':
+        VpnServer? chosen;
+        if (servers.isNotEmpty) {
+          final wanted = _serverId ?? app.selectedServer?.id;
+          chosen = servers.firstWhere((s) => s.id == wanted, orElse: () => servers.first);
+        }
+        extra = chosen == null
+            ? const SizedBox()
+            : Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: CardBox(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      _Tag(text: presetModeLabel(chosen.presetMode)),
+                      const SizedBox(width: 8),
+                      _Tag(
+                          text: chosen.fromPlan ? t('preset_plan') : t('preset_free'),
+                          color: chosen.fromPlan ? Brand.gold : Brand.green),
+                    ]),
+                    const SizedBox(height: 8),
+                    Text(t('mtn_ready_help'),
+                        style: const TextStyle(color: Brand.muted, fontSize: 12)),
+                  ]),
+                ),
+              );
+        break;
+      case 'payload':
+        extra = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SectionTitle(t('payload')),
+          TextField(
+            controller: _payload,
+            minLines: 3,
+            maxLines: 8,
+            autocorrect: false,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            decoration: InputDecoration(
+                hintText: 'GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]'),
+            onChanged: (v) => app.storage.customPayload = v,
+          ),
+          const SizedBox(height: 6),
+          Text(t('payload_help'),
+              style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _proxy,
+            autocorrect: false,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+                labelText: t('payload_proxy'), hintText: '1.2.3.4:8080'),
+            onChanged: (v) => app.storage.customProxy = v.trim(),
+          ),
+          const SizedBox(height: 6),
+          Text(t('payload_proxy_help'),
+              style: const TextStyle(color: Brand.muted, fontSize: 12)),
+        ]);
+        break;
+      default:
+        extra = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SectionTitle(t('custom_sni')),
+          TextField(
+            controller: _sni,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: InputDecoration(hintText: t('sni_hint')),
+            onChanged: (v) => app.storage.customSni = v.trim(),
+          ),
+          const SizedBox(height: 6),
+          Text(t('custom_sni_help'),
+              style: const TextStyle(color: Brand.muted, fontSize: 12)),
+        ]);
+    }
+
     return _TabBody(
       app: app,
+      header: picker,
       servers: servers,
       serverId: _serverId,
       onServer: (id) => setState(() => _serverId = id),
-      emptyText: t('mtn_no_server'),
-      modeTitle: t('mode_sni'),
-      modeSubtitle: t('mode_sni_desc'),
-      modeIcon: Icons.rocket_launch_outlined,
+      emptyText: switch (section) {
+        'ready' => t('mtn_ready_none'),
+        'payload' => t('orange_no_server'),
+        _ => t('mtn_no_server'),
+      },
+      modeTitle: switch (section) {
+        'ready' => t('mtn_ready_title'),
+        'payload' => t('mode_payload'),
+        _ => t('mode_sni'),
+      },
+      modeSubtitle: switch (section) {
+        'ready' => t('mtn_ready_desc'),
+        'payload' => t('mode_payload_desc'),
+        _ => t('mode_sni_desc'),
+      },
+      modeIcon: switch (section) {
+        'ready' => Icons.bolt,
+        'payload' => Icons.http,
+        _ => Icons.rocket_launch_outlined,
+      },
       running: running,
-      extra: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionTitle(t('custom_sni')),
-        TextField(
-          controller: _sni,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          decoration: InputDecoration(hintText: t('sni_hint')),
-          onChanged: (v) => app.storage.customSni = v.trim(),
-        ),
-        const SizedBox(height: 6),
-        Text(t('custom_sni_help'),
-            style: const TextStyle(color: Brand.muted, fontSize: 12)),
-      ]),
+      extra: extra,
       onStart: (server) {
-        if (_sni.text.trim().isEmpty) {
-          toast(context, t('enter_sni'), error: true);
-          return;
+        switch (section) {
+          case 'ready':
+            app.startIn('normal', server);
+            break;
+          case 'payload':
+            if (_payload.text.trim().isEmpty) {
+              toast(context, t('enter_payload'), error: true);
+              return;
+            }
+            app.storage.customPayload = _payload.text;
+            app.storage.customProxy = _proxy.text.trim();
+            app.startIn('payload', server);
+            break;
+          default:
+            if (_sni.text.trim().isEmpty) {
+              toast(context, t('enter_sni'), error: true);
+              return;
+            }
+            app.storage.customSni = _sni.text.trim();
+            app.startIn('sni', server);
         }
-        app.storage.customSni = _sni.text.trim();
-        app.startIn('sni', server);
       },
     );
   }
+}
+
+String presetModeLabel(String? mode) => switch (mode) {
+      'sni' => 'SNI',
+      'payload' => t('payload'),
+      _ => 'SSH',
+    };
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.text, this.color = Brand.muted});
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          border: Border.all(color: color),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(text, style: TextStyle(color: color, fontSize: 12)),
+      );
 }
 
 /// Orange tab: the SSH connections (direct, payload, SSL).
@@ -79,9 +252,10 @@ class _OrangeTabState extends State<OrangeTab> {
   Widget build(BuildContext context) {
     final app = widget.app;
     final servers = app.allServers
-        .where((s) => s.protocol == 'ssh' && (!s.fromPlan || app.planActive))
+        .where((s) => !s.isPreset && s.protocol == 'ssh' && (!s.fromPlan || app.planActive))
         .toList();
-    final running = app.storage.connectionMode != 'sni' &&
+    final running = app.storage.connectionMode == 'normal' &&
+        app.connectedServer?.isPreset != true &&
         app.connectedServer?.protocol == 'ssh' &&
         (app.state == VpnState.connected || app.state == VpnState.connecting);
     return _TabBody(
@@ -112,6 +286,7 @@ class _OrangeTabState extends State<OrangeTab> {
 class _TabBody extends StatelessWidget {
   const _TabBody({
     required this.app,
+    this.header,
     required this.servers,
     required this.serverId,
     required this.onServer,
@@ -125,6 +300,7 @@ class _TabBody extends StatelessWidget {
   });
 
   final AppState app;
+  final Widget? header;
   final List<VpnServer> servers;
   final String? serverId;
   final void Function(String id) onServer;
@@ -145,6 +321,7 @@ class _TabBody extends StatelessWidget {
     }
     final busy = app.state == VpnState.connecting || app.state == VpnState.disconnecting;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+      ?header,
       CardBox(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t('select_server'),

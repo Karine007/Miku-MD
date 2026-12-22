@@ -61,7 +61,15 @@ class AppState extends ChangeNotifier {
   bool _userStopped = false;
   int _reconnects = 0;
 
-  List<VpnServer> get allServers => [...planServers, ...configServers, ...myServers];
+  List<VpnServer> get allServers =>
+      [...presetServers, ...planServers, ...configServers, ...myServers];
+
+  /// Ready configurations made by the admin (free ones, plus the plan ones
+  /// while a plan is active), from the last status.
+  List<VpnServer> get presetServers => ((remote?['presets'] as List?) ?? [])
+      .map((e) => VpnServer.preset(Map<String, dynamic>.from(e as Map)))
+      .where((s) => s.link.isNotEmpty)
+      .toList();
 
   /// Servers from imported config files (settings locked).
   List<VpnServer> get configServers => [
@@ -455,6 +463,24 @@ class AppState extends ChangeNotifier {
     return storage.connectionMode == 'sni' && sni.isNotEmpty ? sni : null;
   }
 
+  /// The payload to send for this connection (MTN tab, payload mode).
+  String? get activePayload {
+    final p = storage.customPayload;
+    return storage.connectionMode == 'payload' && p.trim().isNotEmpty ? p : null;
+  }
+
+  /// What a server would connect with: its own ready settings, else the
+  /// SNI / payload typed in the MTN tab.
+  String? sniFor(VpnServer s) => s.isPreset ? s.sni : activeSni;
+  String? payloadFor(VpnServer s) => s.isPreset ? s.payload : activePayload;
+  String proxyFor(VpnServer s) => s.isPreset ? (s.proxy ?? '') : storage.customProxy;
+
+  bool _fitsMode(VpnServer s) {
+    if (activePayload != null) return s.protocol == 'ssh';
+    if (activeSni != null) return Links.supportsSni(s.link);
+    return true;
+  }
+
   /// Starts a connection in normal mode or custom SNI mode (from the tabs).
   Future<void> startIn(String mode, VpnServer server) async {
     storage.connectionMode = mode;
@@ -470,6 +496,16 @@ class AppState extends ChangeNotifier {
     lastError = null;
     if (storage.connectionMode == 'sni' && activeSni == null) {
       lastError = 'enter_sni';
+      notifyListeners();
+      return;
+    }
+    if (storage.connectionMode == 'payload' && activePayload == null) {
+      lastError = 'enter_payload';
+      notifyListeners();
+      return;
+    }
+    if (first != null && !first.isPreset && !_fitsMode(first)) {
+      lastError = activePayload != null ? 'payload_needs_ssh' : 'sni_needs_tls';
       notifyListeners();
       return;
     }
@@ -512,7 +548,9 @@ class AppState extends ChangeNotifier {
       candidates.addAll(allServers.where((s) =>
           s.id != first!.id &&
           _usable(s) &&
-          (activeSni == null || Links.supportsSni(s.link))));
+          !s.isPreset &&
+          !first.isPreset &&
+          _fitsMode(s)));
     }
     for (final server in candidates) {
       if (_userStopped) break;
@@ -537,16 +575,17 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> _connectTo(VpnServer server) async {
-    final sni = activeSni;
+    final sni = sniFor(server);
+    final payload = payloadFor(server);
     log('Connecting to ${server.name} (${server.protocol.toUpperCase()})'
-        '${sni != null ? ' with SNI $sni' : ''}');
+        '${sni != null ? ' with SNI $sni' : ''}${payload != null ? ' with payload' : ''}');
     connectedServer = server;
     notifyListeners();
     try {
       final config = Links.buildXrayConfig(server.link,
           hotspot: storage.hotspotSharing, sni: sni, vpn: true);
       if (server.protocol == 'ssh') {
-        await _startSsh(server, sni: sni);
+        await _startSsh(server, sni: sni, payload: payload, proxy: proxyFor(server));
       }
       await _v2ray.startV2Ray(
         remark: '${AppConfig.appName} · ${server.name}',
@@ -618,10 +657,12 @@ class AppState extends ChangeNotifier {
     return done.future;
   }
 
-  Future<void> _startSsh(VpnServer server, {String? sni}) async {
+  Future<void> _startSsh(VpnServer server,
+      {String? sni, String? payload, String proxy = ''}) async {
     await _ssh?.stop();
     var settings = SshSettings.parse(server.link);
     if (sni != null) settings = settings.withSni(sni);
+    if (payload != null) settings = settings.withPayload(payload, proxy: proxy);
     final tunnel = SshTunnel(settings,
         onLog: log, onDropped: _onSshDropped);
     await tunnel.start();

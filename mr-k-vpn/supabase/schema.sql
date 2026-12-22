@@ -55,6 +55,24 @@ create table if not exists servers (
   created_at timestamptz not null default now()
 );
 
+-- Ready configurations made by the admin: a server plus how to connect
+-- to it (plain SSH, custom SNI or HTTP payload). 'free' ones are given to
+-- every phone, the others only to phones with an active plan.
+create table if not exists presets (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null,
+  server_id  uuid not null references servers(id) on delete cascade,
+  mode       text not null check (mode in ('ssh', 'sni', 'payload')),
+  sni        text not null default '',
+  payload    text not null default '',
+  proxy      text not null default '',
+  free       boolean not null default false,
+  enabled    boolean not null default true,
+  sort       int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table presets enable row level security;
+
 create table if not exists offers (
   id        uuid primary key default gen_random_uuid(),
   name      text not null,
@@ -332,6 +350,14 @@ begin
         select jsonb_agg(jsonb_build_object('id', id, 'name', name,
                          'link', link, 'country', country) order by sort, name)
         from servers where enabled), '[]'::jsonb) else '[]'::jsonb end,
+    'presets', coalesce((
+        select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'mode', p.mode,
+                         'sni', p.sni, 'payload', p.payload, 'proxy', p.proxy,
+                         'free', p.free, 'link', sv.link, 'country', sv.country)
+                         order by p.sort, p.name)
+        from presets p join servers sv on sv.id = p.server_id
+        where p.enabled and sv.enabled
+          and (p.free or v_active or _is_admin(p_device))), '[]'::jsonb),
     'offers', coalesce((
         select jsonb_agg(jsonb_build_object('id', id, 'name', name,
                          'data_gb', data_gb, 'days', days, 'price', price)
@@ -522,6 +548,9 @@ begin
       where p.status = 'pending'), '[]'::jsonb),
     'servers', coalesce((select jsonb_agg(to_jsonb(s) order by sort, name)
                          from servers s), '[]'::jsonb),
+    'presets', coalesce((select jsonb_agg(to_jsonb(p) || jsonb_build_object('server', sv.name)
+                                          order by p.sort, p.name)
+                         from presets p join servers sv on sv.id = p.server_id), '[]'::jsonb),
     'offers', coalesce((select jsonb_agg(to_jsonb(o) order by sort, price)
                         from offers o), '[]'::jsonb),
     'resellers', coalesce((select jsonb_agg((to_jsonb(r) - 'password_hash')
@@ -636,6 +665,52 @@ returns void language plpgsql security definer set search_path = public as $$
 begin
   perform _require_admin(p_device, p_secret);
   delete from servers where id = p_id;
+end $$;
+
+create or replace function admin_save_preset(p_device text, p_secret text,
+    p_id uuid, p_name text, p_server uuid, p_mode text, p_sni text, p_payload text,
+    p_proxy text, p_free boolean, p_enabled boolean, p_sort int)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_link text;
+begin
+  perform _require_admin(p_device, p_secret);
+  select link into v_link from servers where id = p_server;
+  if v_link is null then raise exception 'server_not_found'; end if;
+  if p_mode not in ('ssh', 'sni', 'payload') then raise exception 'bad_preset'; end if;
+  if coalesce(trim(p_name), '') = '' or length(p_name) > 60 then raise exception 'bad_preset'; end if;
+  if p_mode = 'sni' and coalesce(trim(p_sni), '') = '' then raise exception 'enter_sni'; end if;
+  if p_mode = 'payload' and coalesce(trim(p_payload), '') = '' then raise exception 'enter_payload'; end if;
+  if p_mode in ('ssh', 'payload') and v_link !~* '^ssh://' then raise exception 'preset_needs_ssh'; end if;
+  if coalesce(trim(p_proxy), '') <> '' and trim(p_proxy) !~ '^[^\s:]+:[0-9]{1,5}$' then
+    raise exception 'ssh_bad_proxy';
+  end if;
+  if length(coalesce(p_payload, '')) > 4000 or length(coalesce(p_sni, '')) > 255 then
+    raise exception 'bad_preset';
+  end if;
+  if p_id is null then
+    insert into presets(name, server_id, mode, sni, payload, proxy, free, enabled, sort)
+    values (trim(p_name), p_server, p_mode,
+            case when p_mode = 'sni' then trim(p_sni) else '' end,
+            case when p_mode = 'payload' then p_payload else '' end,
+            case when p_mode = 'payload' then trim(coalesce(p_proxy, '')) else '' end,
+            coalesce(p_free, false), coalesce(p_enabled, true), coalesce(p_sort, 0));
+  else
+    update presets set name = trim(p_name), server_id = p_server, mode = p_mode,
+           sni = case when p_mode = 'sni' then trim(p_sni) else '' end,
+           payload = case when p_mode = 'payload' then p_payload else '' end,
+           proxy = case when p_mode = 'payload' then trim(coalesce(p_proxy, '')) else '' end,
+           free = coalesce(p_free, false), enabled = coalesce(p_enabled, true),
+           sort = coalesce(p_sort, 0)
+    where id = p_id;
+  end if;
+end $$;
+
+create or replace function admin_delete_preset(p_device text, p_secret text, p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_admin(p_device, p_secret);
+  delete from presets where id = p_id;
 end $$;
 
 create or replace function admin_save_offer(p_device text, p_secret text,
@@ -1190,6 +1265,8 @@ grant execute on function
   admin_grant_plan(text, text, text, text, numeric, int),
   admin_save_server(text, text, uuid, text, text, text, boolean, int),
   admin_delete_server(text, text, uuid),
+  admin_save_preset(text, text, uuid, text, uuid, text, text, text, text, boolean, boolean, int),
+  admin_delete_preset(text, text, uuid),
   admin_save_offer(text, text, uuid, text, numeric, int, int, boolean),
   admin_set_setting(text, text, text, text),
   admin_save_reseller(text, text, text, text, numeric, boolean),

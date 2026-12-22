@@ -80,6 +80,16 @@ class Storage {
   String get connectionMode => _p.getString('connection_mode') ?? 'normal';
   set connectionMode(String v) => _p.setString('connection_mode', v);
 
+  String get customPayload => _p.getString('custom_payload') ?? '';
+  set customPayload(String v) => _p.setString('custom_payload', v);
+
+  String get customProxy => _p.getString('custom_proxy') ?? '';
+  set customProxy(String v) => _p.setString('custom_proxy', v);
+
+  /// Last section used in the MTN tab: 'ready', 'sni' or 'payload'.
+  String get mtnSection => _p.getString('mtn_section') ?? 'ready';
+  set mtnSection(String v) => _p.setString('mtn_section', v);
+
   String get customSni => _p.getString('custom_sni') ?? '';
   set customSni(String v) => _p.setString('custom_sni', v);
 

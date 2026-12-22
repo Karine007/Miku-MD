@@ -15,7 +15,37 @@ class VpnServer {
     this.country = '',
     this.fromPlan = false,
     this.configId,
+    this.presetMode,
+    this.sni,
+    this.payload,
+    this.proxy,
   });
+
+  /// A ready configuration from the admin ("Ready" in the MTN tab):
+  /// 'ssh', 'sni' or 'payload', with the settings below applied on connect.
+  final String? presetMode;
+  final String? sni;
+  final String? payload;
+  final String? proxy; // host:port, payload mode only
+
+  bool get isPreset => presetMode != null;
+
+  /// Builds a ready configuration from get_status 'presets'.
+  factory VpnServer.preset(Map<String, dynamic> j) {
+    final mode = '${j['mode'] ?? 'ssh'}';
+    String? opt(String k) => '${j[k] ?? ''}'.trim().isEmpty ? null : '${j[k]}';
+    return VpnServer(
+      id: 'preset-${j['id']}',
+      name: '${j['name'] ?? ''}',
+      link: '${j['link'] ?? ''}',
+      country: '${j['country'] ?? ''}',
+      fromPlan: j['free'] != true,
+      presetMode: mode,
+      sni: mode == 'sni' ? opt('sni') : null,
+      payload: mode == 'payload' ? opt('payload') : null,
+      proxy: mode == 'payload' ? opt('proxy') : null,
+    );
+  }
 
   final String id;
   final String name;
@@ -92,6 +122,33 @@ class SshSettings {
         sni: serverName,
         tls: true,
       );
+
+  /// Same settings, with an HTTP payload sent first, through [proxy]
+  /// (host:port) when given, else straight to the server.
+  SshSettings withPayload(String text, {String proxy = ''}) {
+    var ph = proxyHost;
+    var pp = proxyPort;
+    final p = proxy.trim();
+    if (p.isNotEmpty) {
+      final i = p.lastIndexOf(':');
+      final port = i > 0 ? int.tryParse(p.substring(i + 1)) ?? 0 : 0;
+      if (i <= 0 || port <= 0 || port > 65535) throw const FormatException('ssh_bad_proxy');
+      ph = p.substring(0, i);
+      pp = port;
+    }
+    return SshSettings(
+      host: host,
+      port: port,
+      user: user,
+      password: password,
+      privateKey: privateKey,
+      proxyHost: ph,
+      proxyPort: pp,
+      payload: text,
+      sni: sni,
+      tls: tls,
+    );
+  }
 
   static SshSettings parse(String link) {
     final uri = Uri.tryParse(link.trim());
