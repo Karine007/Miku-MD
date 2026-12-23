@@ -839,6 +839,8 @@ class _AdminScreenState extends State<AdminScreen> {
     'whatsapp',
     'telegram',
     'whatsapp_channel',
+    'whatsapp_group',
+    'facebook_page',
     'telegram_community',
     'announcement',
     'latest_version',

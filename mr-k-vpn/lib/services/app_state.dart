@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config.dart';
+import '../widgets/common.dart' show CommunityCard;
 import 'ads.dart';
 import 'backend.dart';
 import 'links.dart';
@@ -124,6 +125,21 @@ class AppState extends ChangeNotifier {
   }
 
   /// Community links for the home page: admin setting, else built-in.
+  /// Links put in every shared message, in this order: WhatsApp channel,
+  /// WhatsApp group, Facebook, Telegram, then the download link.
+  /// Each entry: (i18n label key, url).
+  List<(String, String)> get shareLinks {
+    String s(String k) => '${settings[k] ?? ''}'.trim();
+    final tg = communityTelegram;
+    return [
+      if (communityWhatsapp.isNotEmpty) ('share_message_channel', communityWhatsapp),
+      if (s('whatsapp_group').isNotEmpty) ('share_message_group', s('whatsapp_group')),
+      if (s('facebook_page').isNotEmpty) ('share_message_facebook', s('facebook_page')),
+      if (tg.isNotEmpty) ('share_message_telegram', CommunityCard.telegramUrl(tg)),
+      ('share_message_download', downloadLink),
+    ];
+  }
+
   String get communityWhatsapp {
     final v = '${settings['whatsapp_channel'] ?? ''}'.trim();
     return v.isNotEmpty ? v : AppConfig.ownerWhatsappChannel;

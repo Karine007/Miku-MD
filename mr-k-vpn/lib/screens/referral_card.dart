@@ -56,14 +56,11 @@ class ReferralCard extends StatelessWidget {
   static String _gb(num v) => v == v.roundToDouble() ? '${v.toInt()}' : v.toStringAsFixed(1);
 
   Future<void> _share(String code) async {
-    final b = StringBuffer()
-      ..writeln(t('referral_share_1', [code]))
-      ..writeln()
-      ..writeln('${t('share_message_download')} ${app.downloadLink}');
-    if (app.communityWhatsapp.isNotEmpty) {
-      b.writeln('${t('share_message_group')} ${app.communityWhatsapp}');
-    }
-    await SharePlus.instance.share(ShareParams(text: b.toString().trim()));
+    final text = [
+      t('referral_share_1', [code]),
+      for (final (k, url) in app.shareLinks) ...['', t(k), url],
+    ].join('\n');
+    await SharePlus.instance.share(ShareParams(text: text));
   }
 
   Future<void> _enter(BuildContext context) async {

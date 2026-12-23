@@ -93,21 +93,16 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
   /// The text that goes with the flyer: download link and community links
   /// (WhatsApp shows them as tappable links under the picture).
   String _message() {
-    final group = app.communityWhatsapp;
-    final tg = app.communityTelegram;
+    // Each link on its own line, after its label, so WhatsApp / Facebook /
+    // SMS make it tappable.
     return [
       t('share_message_1'),
-      '',
-      '${t('share_message_download')} ${app.downloadLink}',
-      if (group.isNotEmpty) '${t('share_message_group')} $group',
-      if (tg.isNotEmpty) '${t('share_message_telegram')} ${CommunityCard.telegramUrl(tg)}',
+      for (final (k, url) in app.shareLinks) ...['', t(k), url],
     ].join('\n');
   }
 
   /// The message as it will be shared, with links that open when tapped.
   Widget _messagePreview() {
-    final group = app.communityWhatsapp;
-    final tg = app.communityTelegram;
     Widget link(String label, String url, IconData icon) => InkWell(
           onTap: () => openUrl(context, url),
           child: Padding(
@@ -138,12 +133,26 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(t('share_message_1'), style: const TextStyle(fontSize: 13)),
         const SizedBox(height: 4),
-        link(t('share_message_download'), app.downloadLink, Icons.download),
-        if (group.isNotEmpty) link(t('share_message_group'), group, Icons.groups),
-        if (tg.isNotEmpty)
-          link(t('share_message_telegram'), CommunityCard.telegramUrl(tg), Icons.send),
+        for (final (k, url) in app.shareLinks)
+          link(t(k), url, switch (k) {
+            'share_message_channel' => Icons.campaign,
+            'share_message_group' => Icons.groups,
+            'share_message_facebook' => Icons.facebook,
+            'share_message_telegram' => Icons.send,
+            _ => Icons.download,
+          }),
       ]),
     );
+  }
+
+  /// Text only (no picture): some apps, Facebook especially, drop the
+  /// text when a picture is attached, so this keeps the links.
+  Future<void> _shareText() async {
+    try {
+      await SharePlus.instance.share(ShareParams(text: _message()));
+    } catch (_) {
+      if (mounted) toast(context, t('share_failed'), error: true);
+    }
   }
 
   Future<void> _share() async {
@@ -228,6 +237,11 @@ class _ShareWinScreenState extends State<ShareWinScreen> {
                     icon: const Icon(Icons.share),
                     label: Text(t('share_now')),
                     onPressed: _share,
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.link),
+                    label: Text(t('share_links_only')),
+                    onPressed: _shareText,
                   ),
                   TextButton.icon(
                     icon: const Icon(Icons.copy, size: 18),

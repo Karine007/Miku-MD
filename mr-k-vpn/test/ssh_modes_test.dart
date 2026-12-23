@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 // Live test against a local sshd (port 2222), a payload proxy (8888) and a
 // TLS front (4443). Skipped unless MRK_LIVE_SSH=1.
 import 'dart:io';
