@@ -486,6 +486,8 @@ class _AdminScreenState extends State<AdminScreen> {
     final sni = TextEditingController(text: '${p?['sni'] ?? ''}');
     final payload = TextEditingController(text: '${p?['payload'] ?? ''}');
     final proxy = TextEditingController(text: '${p?['proxy'] ?? ''}');
+    final pport = TextEditingController(
+        text: p == null ? '443' : ((p['port'] as num?) ?? 0) > 0 ? '${p['port']}' : '');
     final sort = TextEditingController(text: '${p?['sort'] ?? 0}');
     var mode = '${p?['mode'] ?? 'sni'}';
     String? serverId = p?['server_id'] as String?;
@@ -576,6 +578,11 @@ class _AdminScreenState extends State<AdminScreen> {
                       hintText: 'GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]'),
                 ),
                 TextField(
+                  controller: pport,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: t('payload_port'), hintText: '443'),
+                ),
+                TextField(
                   controller: proxy,
                   autocorrect: false,
                   decoration: InputDecoration(
@@ -621,6 +628,7 @@ class _AdminScreenState extends State<AdminScreen> {
               sni: sni.text.trim(),
               payload: payload.text,
               proxy: proxy.text.trim(),
+              port: int.tryParse(pport.text.trim()) ?? 0,
               free: free,
               enabled: enabled,
               sort: int.tryParse(sort.text) ?? 0,

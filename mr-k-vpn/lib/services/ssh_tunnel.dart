@@ -34,8 +34,8 @@ class SshTunnel {
 
   bool get isUp => _client != null && !(_client!.isClosed);
 
-  /// True when the payload was not sent because the port is plain SSH.
-  bool payloadSkipped = false;
+  /// True when the payload port turned out to be a plain SSH port.
+  bool plainSshPort = false;
 
   /// Connects and starts the local SOCKS server. Throws on failure.
   Future<void> start() async {
@@ -92,7 +92,8 @@ class SshTunnel {
       socket = await Socket.connect(targetHost, targetPort,
           timeout: const Duration(seconds: 10));
     } on SocketException {
-      throw const SshTunnelException('ssh_unreachable');
+      throw SshTunnelException(
+          s.payload.isNotEmpty && !s.useProxy ? 'payload_port_closed' : 'ssh_unreachable');
     }
     socket.setOption(SocketOption.tcpNoDelay, true);
 
@@ -118,19 +119,15 @@ class SshTunnel {
 
     final wrapped = _TunnelSocket(socket, expectHttp: s.payload.isNotEmpty);
     if (s.payload.isNotEmpty) {
-      // A plain SSH port greets first ("SSH-2.0-…") and drops the
-      // connection if it gets anything else, so a payload sent there can
-      // never work: skip it and connect anyway.
-      final greeted = !s.useProxy && await wrapped.greetsFirst(const Duration(milliseconds: 900));
-      if (greeted) {
-        payloadSkipped = true;
-        _log('The server answered with SSH at once (plain SSH port): payload skipped');
-      } else {
-        final n = await Payload.send(socket, Payload.expand(s.payload, s.host, s.port));
-        _log('Payload sent ($n bytes)');
-        await wrapped.waitForBanner(const Duration(seconds: 6));
-        if (wrapped.lastStatus.isNotEmpty) _log('Payload answer: ${wrapped.lastStatus}');
-      }
+      // A plain SSH port greets first ("SSH-2.0-…"); it is noted so a
+      // failure can say why (such a port drops anything that is not SSH).
+      final greeted = !s.useProxy && await wrapped.greetsFirst(const Duration(milliseconds: 600));
+      if (greeted) _log('Port ${s.port} answered with SSH at once (plain SSH port)');
+      final n = await Payload.send(socket, Payload.expand(s.payload, s.host, s.port));
+      _log('Payload sent ($n bytes) to $targetHost:$targetPort');
+      await wrapped.waitForBanner(const Duration(seconds: 6));
+      if (wrapped.lastStatus.isNotEmpty) _log('Payload answer: ${wrapped.lastStatus}');
+      plainSshPort = greeted;
     }
 
     final client = SSHClient(
@@ -144,14 +141,14 @@ class SshTunnel {
       await client.authenticated.timeout(const Duration(seconds: 20));
     } on TimeoutException {
       client.close();
-      throw const SshTunnelException('ssh_timeout');
+      throw SshTunnelException(_payloadFailure(s, wrapped) ?? 'ssh_timeout');
     } on SSHAuthFailError {
       client.close();
       throw const SshTunnelException('ssh_auth_failed');
     } catch (e) {
       client.close();
       _log('SSH error: $e');
-      throw const SshTunnelException('ssh_handshake_failed');
+      throw SshTunnelException(_payloadFailure(s, wrapped) ?? 'ssh_handshake_failed');
     }
     _log('SSH connected as ${s.user}');
     _client = client;
@@ -162,6 +159,14 @@ class SshTunnel {
         onDropped?.call();
       }
     });
+  }
+
+  /// Why a payload connection failed, when it can be told.
+  String? _payloadFailure(SshSettings s, _TunnelSocket w) {
+    if (s.payload.isEmpty) return null;
+    if (plainSshPort) return 'payload_port_plain_ssh';
+    if (!w.sawBanner) return w.lastStatus.isNotEmpty ? 'payload_no_ssh_after' : 'payload_no_answer';
+    return null;
   }
 
   // ------------------------------------------------------------ SOCKS5
@@ -277,6 +282,8 @@ class _TunnelSocket implements SSHSocket {
   /// Waits up to [max] for the first bytes; true if they are an SSH greeting.
   Future<bool> greetsFirst(Duration max) =>
       _first.future.timeout(max, onTimeout: () => false);
+
+  bool get sawBanner => _banner.isCompleted;
 
   Future<void> waitForBanner(Duration max) =>
       _banner.future.timeout(max, onTimeout: () {});

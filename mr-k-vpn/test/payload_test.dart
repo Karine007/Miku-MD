@@ -56,14 +56,32 @@ void main() {
     expect(Links.addressOf('trojan://pw@t.com:8443?security=tls#c'), ('t.com', 8443));
   });
 
-  test('payload straight to a plain SSH port: skipped, still connects', () async {
-    final t = await run(ssh(2222).withPayload(ws));
-    expect(t.payloadSkipped, isTrue);
+  test('payload to a plain SSH port: refused, clear error', () async {
+    Object? err;
+    try {
+      await run(ssh(2222).withPayload(ws));
+    } catch (e) {
+      err = e;
+    }
+    expect('$err', 'payload_port_plain_ssh');
   }, skip: !live);
-  test('payload through a proxy', () async {
-    final t = await run(ssh(2222).withPayload('[raw]', proxy: '127.0.0.1:8888'));
-    expect(t.payloadSkipped, isFalse);
+  test('payload port replaces the server port', () async {
+    // Server link says 2222 (plain SSH); payload port 8081 is the front.
+    final s = ssh(2222).withPayload(ws, port: 8081);
+    expect(s.port, 8081);
+    await run(s);
   }, skip: !live);
+  test('closed payload port', () async {
+    Object? err;
+    try {
+      await run(ssh(2222).withPayload(ws, port: 1));
+    } catch (e) {
+      err = e;
+    }
+    expect('$err', 'payload_port_closed');
+  }, skip: !live);
+  test('payload through a proxy', () => run(ssh(2222).withPayload('[raw]', proxy: '127.0.0.1:8888')),
+      skip: !live);
   test('payload to a WebSocket front (101)', () => run(ssh(8081).withPayload(ws)), skip: !live);
   test('payload to a front answering with a page', () => run(ssh(8082).withPayload(ws)),
       skip: !live);

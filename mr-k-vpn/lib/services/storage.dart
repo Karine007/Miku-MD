@@ -83,6 +83,10 @@ class Storage {
   String get customPayload => _p.getString('custom_payload') ?? '';
   set customPayload(String v) => _p.setString('custom_payload', v);
 
+  /// Server port for payload mode (MTN tab); 0 = the server's own port.
+  int get customPayloadPort => _p.getInt('custom_payload_port') ?? 443;
+  set customPayloadPort(int v) => _p.setInt('custom_payload_port', v);
+
   String get customProxy => _p.getString('custom_proxy') ?? '';
   set customProxy(String v) => _p.setString('custom_proxy', v);
 

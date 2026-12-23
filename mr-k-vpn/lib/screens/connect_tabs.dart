@@ -22,6 +22,8 @@ class _MtnTabState extends State<MtnTab> {
   late final _sni = TextEditingController(text: widget.app.storage.customSni);
   late final _payload = TextEditingController(text: widget.app.storage.customPayload);
   late final _proxy = TextEditingController(text: widget.app.storage.customProxy);
+  late final _port = TextEditingController(
+      text: widget.app.storage.customPayloadPort > 0 ? '${widget.app.storage.customPayloadPort}' : '');
   late String _section = widget.app.storage.mtnSection;
   String? _serverId;
 
@@ -30,6 +32,7 @@ class _MtnTabState extends State<MtnTab> {
     _sni.dispose();
     _payload.dispose();
     _proxy.dispose();
+    _port.dispose();
     super.dispose();
   }
 
@@ -131,6 +134,26 @@ class _MtnTabState extends State<MtnTab> {
               style: const TextStyle(color: Brand.muted, fontSize: 12)),
           const SizedBox(height: 12),
           TextField(
+            controller: _port,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: t('payload_port'), hintText: '443'),
+            onChanged: (v) => app.storage.customPayloadPort = int.tryParse(v.trim()) ?? 0,
+          ),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, children: [
+            for (final p in const [443, 80, 8080, 8880])
+              ActionChip(
+                label: Text('$p'),
+                onPressed: () {
+                  _port.text = '$p';
+                  app.storage.customPayloadPort = p;
+                },
+              ),
+          ]),
+          Text(t('payload_port_help'),
+              style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          const SizedBox(height: 12),
+          TextField(
             controller: _proxy,
             autocorrect: false,
             keyboardType: TextInputType.url,
@@ -198,8 +221,14 @@ class _MtnTabState extends State<MtnTab> {
               toast(context, t('enter_payload'), error: true);
               return;
             }
+            final port = int.tryParse(_port.text.trim()) ?? 0;
+            if (_port.text.trim().isNotEmpty && (port <= 0 || port > 65535)) {
+              toast(context, t('payload_bad_port'), error: true);
+              return;
+            }
             app.storage.customPayload = _payload.text;
             app.storage.customProxy = _proxy.text.trim();
+            app.storage.customPayloadPort = port;
             app.startIn('payload', server);
             break;
           default:

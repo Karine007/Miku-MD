@@ -497,6 +497,9 @@ class AppState extends ChangeNotifier {
   String? payloadFor(VpnServer s) => s.isPreset ? s.payload : activePayload;
   String proxyFor(VpnServer s) => s.isPreset ? (s.proxy ?? '') : storage.customProxy;
 
+  /// Server port that receives the payload (0 = the server's own port).
+  int payloadPortFor(VpnServer s) => s.isPreset ? (s.payloadPort ?? 0) : storage.customPayloadPort;
+
   bool _fitsMode(VpnServer s) {
     if (activePayload != null) return true; // payload works with any server
     if (activeSni != null) return Links.supportsSni(s.link);
@@ -577,18 +580,7 @@ class AppState extends ChangeNotifier {
     notice = null;
     for (final server in candidates) {
       if (_userStopped) break;
-      var ok = await _connectTo(server);
-      if (!ok && !_userStopped && payloadFor(server) != null) {
-        // Force: the server did not accept the payload, so connect to it
-        // the normal way rather than not at all.
-        final why = lastError;
-        log('Payload did not work ($why): trying ${server.name} without payload');
-        ok = await _connectTo(server, withPayload: false);
-        if (ok) {
-          notice = 'connected_without_payload';
-          lastError = null;
-        }
-      }
+      final ok = await _connectTo(server);
       if (ok) {
         if (server.id != first.id) {
           log('Switched automatically to ${server.name}');
@@ -608,9 +600,10 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<bool> _connectTo(VpnServer server, {bool withPayload = true}) async {
+  Future<bool> _connectTo(VpnServer server) async {
     final sni = sniFor(server);
-    final payload = withPayload ? payloadFor(server) : null;
+    final payload = payloadFor(server);
+    final pport = payloadPortFor(server);
     log('Connecting to ${server.name} (${server.protocol.toUpperCase()})'
         '${sni != null ? ' with SNI $sni' : ''}${payload != null ? ' with payload' : ''}');
     connectedServer = server;
@@ -618,9 +611,13 @@ class AppState extends ChangeNotifier {
     try {
       int? forward;
       if (payload != null && server.protocol != 'ssh') {
-        final (host, port) = Links.addressOf(server.link);
+        final (host, linkPort) = Links.addressOf(server.link);
         final fwd = PayloadForwarder(
-            host: host, port: port, payload: payload, proxy: proxyFor(server), onLog: log);
+            host: host,
+            port: pport > 0 ? pport : linkPort,
+            payload: payload,
+            proxy: proxyFor(server),
+            onLog: log);
         await fwd.start();
         _fwd = fwd;
         forward = fwd.localPort;
@@ -632,8 +629,8 @@ class AppState extends ChangeNotifier {
       final config = Links.buildXrayConfig(server.link,
           hotspot: storage.hotspotSharing, sni: sni, vpn: true, forwardPort: forward);
       if (server.protocol == 'ssh') {
-        await _startSsh(server, sni: sni, payload: payload, proxy: proxyFor(server));
-        if (_ssh?.payloadSkipped == true) notice = 'payload_skipped_plain_ssh';
+        await _startSsh(server,
+            sni: sni, payload: payload, proxy: proxyFor(server), payloadPort: pport);
       }
       await _v2ray.startV2Ray(
         remark: '${AppConfig.appName} · ${server.name}',
@@ -706,11 +703,13 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _startSsh(VpnServer server,
-      {String? sni, String? payload, String proxy = ''}) async {
+      {String? sni, String? payload, String proxy = '', int payloadPort = 0}) async {
     await _ssh?.stop();
     var settings = SshSettings.parse(server.link);
     if (sni != null) settings = settings.withSni(sni);
-    if (payload != null) settings = settings.withPayload(payload, proxy: proxy);
+    if (payload != null) {
+      settings = settings.withPayload(payload, proxy: proxy, port: payloadPort);
+    }
     final tunnel = SshTunnel(settings,
         onLog: log, onDropped: _onSshDropped);
     await tunnel.start();

@@ -19,7 +19,11 @@ class VpnServer {
     this.sni,
     this.payload,
     this.proxy,
+    this.payloadPort,
   });
+
+  /// Payload mode: server port that receives the payload (0 = own port).
+  final int? payloadPort;
 
   /// A ready configuration from the admin ("Ready" in the MTN tab):
   /// 'ssh', 'sni' or 'payload', with the settings below applied on connect.
@@ -44,6 +48,7 @@ class VpnServer {
       sni: mode == 'sni' ? opt('sni') : null,
       payload: mode == 'payload' ? opt('payload') : null,
       proxy: mode == 'payload' ? opt('proxy') : null,
+      payloadPort: mode == 'payload' ? (j['port'] as num?)?.toInt() ?? 0 : null,
     );
   }
 
@@ -125,20 +130,23 @@ class SshSettings {
 
   /// Same settings, with an HTTP payload sent first, through [proxy]
   /// (host:port) when given, else straight to the server.
-  SshSettings withPayload(String text, {String proxy = ''}) {
+  /// [port] (when > 0) replaces the server port: the payload and SSH go to
+  /// that port of the server (e.g. 443, 80, 8080).
+  SshSettings withPayload(String text, {String proxy = '', int port = 0}) {
+    final newPort = port > 0 && port <= 65535 ? port : this.port;
     var ph = proxyHost;
     var pp = proxyPort;
     final p = proxy.trim();
     if (p.isNotEmpty) {
       final i = p.lastIndexOf(':');
-      final port = i > 0 ? int.tryParse(p.substring(i + 1)) ?? 0 : 0;
-      if (i <= 0 || port <= 0 || port > 65535) throw const FormatException('ssh_bad_proxy');
+      final pPort = i > 0 ? int.tryParse(p.substring(i + 1)) ?? 0 : 0;
+      if (i <= 0 || pPort <= 0 || pPort > 65535) throw const FormatException('ssh_bad_proxy');
       ph = p.substring(0, i);
-      pp = port;
+      pp = pPort;
     }
     return SshSettings(
       host: host,
-      port: port,
+      port: newPort,
       user: user,
       password: password,
       privateKey: privateKey,
