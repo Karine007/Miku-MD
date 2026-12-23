@@ -150,6 +150,8 @@ class PayloadForwarder {
     required this.port,
     required this.payload,
     this.proxy = '',
+    this.tls = false,
+    this.sni,
     this.onLog,
   });
 
@@ -157,6 +159,8 @@ class PayloadForwarder {
   final int port;
   final String payload;
   final String proxy;
+  final bool tls;      // wrap the connection to the server/proxy in SSL/TLS
+  final String? sni;   // TLS server name; null = the server host
   final void Function(String)? onLog;
 
   ServerSocket? _server;
@@ -185,9 +189,15 @@ class PayloadForwarder {
     Socket? remote;
     try {
       final (h, p) = proxy.trim().isNotEmpty ? Payload.parseHostPort(proxy) : (host, port);
-      remote = await Socket.connect(h, p, timeout: const Duration(seconds: 10));
+      Socket sock = await Socket.connect(h, p, timeout: const Duration(seconds: 10));
+      sock.setOption(SocketOption.tcpNoDelay, true);
+      if (tls) {
+        sock = await SecureSocket.secure(sock,
+            host: (sni != null && sni!.isNotEmpty) ? sni : host,
+            onBadCertificate: (_) => true);
+      }
+      remote = sock;
       _open.add(remote);
-      remote.setOption(SocketOption.tcpNoDelay, true);
       final r = remote;
       final strip = HttpAnswerStripper(local.add);
       r.listen(strip.add,

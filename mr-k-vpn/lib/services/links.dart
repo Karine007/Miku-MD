@@ -20,6 +20,7 @@ class VpnServer {
     this.payload,
     this.proxy,
     this.payloadPort,
+    this.tls,
   });
 
   /// Payload mode: server port that receives the payload (0 = own port).
@@ -31,6 +32,7 @@ class VpnServer {
   final String? sni;
   final String? payload;
   final String? proxy; // host:port, payload mode only
+  final bool? tls;      // payload mode: wrap in SSL/TLS before the payload
 
   bool get isPreset => presetMode != null;
 
@@ -45,10 +47,12 @@ class VpnServer {
       country: '${j['country'] ?? ''}',
       fromPlan: j['free'] != true,
       presetMode: mode,
-      sni: mode == 'sni' ? opt('sni') : null,
+      // sni is the custom SNI (sni mode) or the TLS name (payload + SSL).
+      sni: mode == 'sni' || mode == 'payload' ? opt('sni') : null,
       payload: mode == 'payload' ? opt('payload') : null,
       proxy: mode == 'payload' ? opt('proxy') : null,
       payloadPort: mode == 'payload' ? (j['port'] as num?)?.toInt() ?? 0 : null,
+      tls: mode == 'payload' ? j['tls'] == true : null,
     );
   }
 

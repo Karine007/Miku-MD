@@ -73,6 +73,7 @@ create table if not exists presets (
 );
 alter table presets enable row level security;
 alter table presets add column if not exists port int not null default 0; -- payload: server port (0 = own)
+alter table presets add column if not exists tls boolean not null default false; -- payload: wrap in SSL/TLS
 
 create table if not exists offers (
   id        uuid primary key default gen_random_uuid(),
@@ -353,7 +354,7 @@ begin
         from servers where enabled), '[]'::jsonb) else '[]'::jsonb end,
     'presets', coalesce((
         select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'mode', p.mode,
-                         'sni', p.sni, 'payload', p.payload, 'proxy', p.proxy, 'port', p.port,
+                         'sni', p.sni, 'payload', p.payload, 'proxy', p.proxy, 'port', p.port, 'tls', p.tls,
                          'free', p.free, 'link', sv.link, 'country', sv.country)
                          order by p.sort, p.name)
         from presets p join servers sv on sv.id = p.server_id
@@ -670,7 +671,7 @@ end $$;
 
 create or replace function admin_save_preset(p_device text, p_secret text,
     p_id uuid, p_name text, p_server uuid, p_mode text, p_sni text, p_payload text,
-    p_proxy text, p_port int, p_free boolean, p_enabled boolean, p_sort int)
+    p_proxy text, p_port int, p_tls boolean, p_free boolean, p_enabled boolean, p_sort int)
 returns void language plpgsql security definer set search_path = public as $$
 declare
   v_link text;
@@ -691,19 +692,21 @@ begin
     raise exception 'bad_preset';
   end if;
   if p_id is null then
-    insert into presets(name, server_id, mode, sni, payload, proxy, port, free, enabled, sort)
+    insert into presets(name, server_id, mode, sni, payload, proxy, port, tls, free, enabled, sort)
     values (trim(p_name), p_server, p_mode,
-            case when p_mode = 'sni' then trim(p_sni) else '' end,
+            case when p_mode in ('sni', 'payload') then trim(p_sni) else '' end,
             case when p_mode = 'payload' then p_payload else '' end,
             case when p_mode = 'payload' then trim(coalesce(p_proxy, '')) else '' end,
             case when p_mode = 'payload' then coalesce(p_port, 0) else 0 end,
+            case when p_mode = 'payload' then coalesce(p_tls, false) else false end,
             coalesce(p_free, false), coalesce(p_enabled, true), coalesce(p_sort, 0));
   else
     update presets set name = trim(p_name), server_id = p_server, mode = p_mode,
-           sni = case when p_mode = 'sni' then trim(p_sni) else '' end,
+           sni = case when p_mode in ('sni', 'payload') then trim(p_sni) else '' end,
            payload = case when p_mode = 'payload' then p_payload else '' end,
            proxy = case when p_mode = 'payload' then trim(coalesce(p_proxy, '')) else '' end,
            port = case when p_mode = 'payload' then coalesce(p_port, 0) else 0 end,
+           tls = case when p_mode = 'payload' then coalesce(p_tls, false) else false end,
            free = coalesce(p_free, false), enabled = coalesce(p_enabled, true),
            sort = coalesce(p_sort, 0)
     where id = p_id;
@@ -716,7 +719,16 @@ create or replace function admin_save_preset(p_device text, p_secret text,
     p_proxy text, p_free boolean, p_enabled boolean, p_sort int)
 returns void language sql security definer set search_path = public as $$
   select admin_save_preset(p_device, p_secret, p_id, p_name, p_server, p_mode, p_sni,
-                           p_payload, p_proxy, 0, p_free, p_enabled, p_sort);
+                           p_payload, p_proxy, 0, false, p_free, p_enabled, p_sort);
+$$;
+
+-- App 1.3.4 (port, no SSL field).
+create or replace function admin_save_preset(p_device text, p_secret text,
+    p_id uuid, p_name text, p_server uuid, p_mode text, p_sni text, p_payload text,
+    p_proxy text, p_port int, p_free boolean, p_enabled boolean, p_sort int)
+returns void language sql security definer set search_path = public as $$
+  select admin_save_preset(p_device, p_secret, p_id, p_name, p_server, p_mode, p_sni,
+                           p_payload, p_proxy, p_port, false, p_free, p_enabled, p_sort);
 $$;
 
 create or replace function admin_delete_preset(p_device text, p_secret text, p_id uuid)
@@ -1280,6 +1292,7 @@ grant execute on function
   admin_delete_server(text, text, uuid),
   admin_save_preset(text, text, uuid, text, uuid, text, text, text, text, boolean, boolean, int),
   admin_save_preset(text, text, uuid, text, uuid, text, text, text, text, int, boolean, boolean, int),
+  admin_save_preset(text, text, uuid, text, uuid, text, text, text, text, int, boolean, boolean, boolean, int),
   admin_delete_preset(text, text, uuid),
   admin_save_offer(text, text, uuid, text, numeric, int, int, boolean),
   admin_set_setting(text, text, text, text),

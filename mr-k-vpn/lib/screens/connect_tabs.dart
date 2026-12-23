@@ -24,6 +24,8 @@ class _MtnTabState extends State<MtnTab> {
   late final _proxy = TextEditingController(text: widget.app.storage.customProxy);
   late final _port = TextEditingController(
       text: widget.app.storage.customPayloadPort > 0 ? '${widget.app.storage.customPayloadPort}' : '');
+  late final _psni = TextEditingController(text: widget.app.storage.customPayloadSni);
+  late bool _ssl = widget.app.storage.customPayloadTls;
   late String _section = widget.app.storage.mtnSection;
   String? _serverId;
 
@@ -33,6 +35,7 @@ class _MtnTabState extends State<MtnTab> {
     _payload.dispose();
     _proxy.dispose();
     _port.dispose();
+    _psni.dispose();
     super.dispose();
   }
 
@@ -164,6 +167,27 @@ class _MtnTabState extends State<MtnTab> {
           const SizedBox(height: 6),
           Text(t('payload_proxy_help'),
               style: const TextStyle(color: Brand.muted, fontSize: 12)),
+          const SizedBox(height: 4),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t('payload_ssl')),
+            subtitle: Text(t('payload_ssl_desc'),
+                style: const TextStyle(color: Brand.muted, fontSize: 12)),
+            value: _ssl,
+            onChanged: (v) {
+              app.storage.customPayloadTls = v;
+              setState(() => _ssl = v);
+            },
+          ),
+          if (_ssl)
+            TextField(
+              controller: _psni,
+              autocorrect: false,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                  labelText: t('payload_ssl_sni'), hintText: t('sni_hint')),
+              onChanged: (v) => app.storage.customPayloadSni = v.trim(),
+            ),
         ]);
         break;
       default:
@@ -229,6 +253,8 @@ class _MtnTabState extends State<MtnTab> {
             app.storage.customPayload = _payload.text;
             app.storage.customProxy = _proxy.text.trim();
             app.storage.customPayloadPort = port;
+            app.storage.customPayloadTls = _ssl;
+            app.storage.customPayloadSni = _psni.text.trim();
             app.startIn('payload', server);
             break;
           default:

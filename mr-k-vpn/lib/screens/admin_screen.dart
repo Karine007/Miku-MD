@@ -491,6 +491,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final sort = TextEditingController(text: '${p?['sort'] ?? 0}');
     var mode = '${p?['mode'] ?? 'sni'}';
     String? serverId = p?['server_id'] as String?;
+    var ssl = p?['tls'] == true;
     var free = p?['free'] == true;
     var enabled = p?['enabled'] != false;
 
@@ -588,6 +589,19 @@ class _AdminScreenState extends State<AdminScreen> {
                   decoration: InputDecoration(
                       labelText: t('payload_proxy'), hintText: '1.2.3.4:8080'),
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t('payload_ssl')),
+                  value: ssl,
+                  onChanged: (v) => set(() => ssl = v),
+                ),
+                if (ssl)
+                  TextField(
+                    controller: sni,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                        labelText: t('payload_ssl_sni'), hintText: t('sni_hint')),
+                  ),
               ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -629,6 +643,7 @@ class _AdminScreenState extends State<AdminScreen> {
               payload: payload.text,
               proxy: proxy.text.trim(),
               port: int.tryParse(pport.text.trim()) ?? 0,
+              tls: ssl,
               free: free,
               enabled: enabled,
               sort: int.tryParse(sort.text) ?? 0,

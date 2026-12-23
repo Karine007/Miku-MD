@@ -493,7 +493,30 @@ class AppState extends ChangeNotifier {
 
   /// What a server would connect with: its own ready settings, else the
   /// SNI / payload typed in the MTN tab.
-  String? sniFor(VpnServer s) => s.isPreset ? s.sni : activeSni;
+  /// Wrap this connection in SSL/TLS? (SNI mode always; payload mode when
+  /// its SSL switch is on.)
+  bool tlsFor(VpnServer s) {
+    if (s.isPreset) {
+      return s.presetMode == 'sni' || (s.presetMode == 'payload' && (s.tls ?? false));
+    }
+    if (storage.connectionMode == 'sni') return true;
+    return storage.connectionMode == 'payload' && storage.customPayloadTls;
+  }
+
+  /// The TLS server name (SNI) for this connection, or null to use the host.
+  String? sniFor(VpnServer s) {
+    if (s.isPreset) {
+      if (s.presetMode == 'sni') return s.sni;
+      return s.presetMode == 'payload' && (s.tls ?? false) ? s.sni : null;
+    }
+    if (storage.connectionMode == 'sni') return activeSni;
+    if (storage.connectionMode == 'payload' && storage.customPayloadTls) {
+      final v = storage.customPayloadSni.trim();
+      return v.isEmpty ? null : v;
+    }
+    return null;
+  }
+
   String? payloadFor(VpnServer s) => s.isPreset ? s.payload : activePayload;
   String proxyFor(VpnServer s) => s.isPreset ? (s.proxy ?? '') : storage.customProxy;
 
@@ -604,8 +627,10 @@ class AppState extends ChangeNotifier {
     final sni = sniFor(server);
     final payload = payloadFor(server);
     final pport = payloadPortFor(server);
+    final tls = tlsFor(server);
     log('Connecting to ${server.name} (${server.protocol.toUpperCase()})'
-        '${sni != null ? ' with SNI $sni' : ''}${payload != null ? ' with payload' : ''}');
+        '${tls ? ' SSL' : ''}${sni != null ? ' SNI $sni' : ''}'
+        '${payload != null ? ' with payload' : ''}');
     connectedServer = server;
     notifyListeners();
     try {
@@ -617,6 +642,8 @@ class AppState extends ChangeNotifier {
             port: pport > 0 ? pport : linkPort,
             payload: payload,
             proxy: proxyFor(server),
+            tls: tls,
+            sni: sni,
             onLog: log);
         await fwd.start();
         _fwd = fwd;
@@ -630,7 +657,11 @@ class AppState extends ChangeNotifier {
           hotspot: storage.hotspotSharing, sni: sni, vpn: true, forwardPort: forward);
       if (server.protocol == 'ssh') {
         await _startSsh(server,
-            sni: sni, payload: payload, proxy: proxyFor(server), payloadPort: pport);
+            tls: tls,
+            sni: sni,
+            payload: payload,
+            proxy: proxyFor(server),
+            payloadPort: pport);
       }
       await _v2ray.startV2Ray(
         remark: '${AppConfig.appName} · ${server.name}',
@@ -703,10 +734,14 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _startSsh(VpnServer server,
-      {String? sni, String? payload, String proxy = '', int payloadPort = 0}) async {
+      {bool tls = false,
+      String? sni,
+      String? payload,
+      String proxy = '',
+      int payloadPort = 0}) async {
     await _ssh?.stop();
     var settings = SshSettings.parse(server.link);
-    if (sni != null) settings = settings.withSni(sni);
+    if (tls) settings = settings.withSni(sni ?? ''); // empty SNI = use host
     if (payload != null) {
       settings = settings.withPayload(payload, proxy: proxy, port: payloadPort);
     }

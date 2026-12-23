@@ -34,11 +34,12 @@ void main() {
   test('preset parsing', () {
     final p = VpnServer.preset({
       'id': 'x', 'name': 'P', 'mode': 'payload', 'payload': 'GET /', 'proxy': '1.2.3.4:80',
-      'sni': 'ignored', 'free': true, 'link': 'ssh://u:p@h:22#n',
+      'sni': 'tls.name', 'tls': true, 'free': true, 'link': 'ssh://u:p@h:22#n',
     });
     expect(p.id, 'preset-x');
     expect(p.fromPlan, isFalse);
-    expect(p.sni, isNull);
+    expect(p.sni, 'tls.name'); // kept as the TLS name for payload + SSL
+    expect(p.tls, isTrue);
     expect(p.payload, 'GET /');
     expect(p.proxy, '1.2.3.4:80');
     expect(() => base.withPayload('x', proxy: 'bad'), throwsFormatException);

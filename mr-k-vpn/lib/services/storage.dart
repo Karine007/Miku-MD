@@ -83,6 +83,14 @@ class Storage {
   String get customPayload => _p.getString('custom_payload') ?? '';
   set customPayload(String v) => _p.setString('custom_payload', v);
 
+  /// Payload mode: wrap the connection in SSL/TLS before sending the payload.
+  bool get customPayloadTls => _p.getBool('custom_payload_tls') ?? false;
+  set customPayloadTls(bool v) => _p.setBool('custom_payload_tls', v);
+
+  /// Payload + SSL: the TLS server name (SNI); empty = the server's host.
+  String get customPayloadSni => _p.getString('custom_payload_sni') ?? '';
+  set customPayloadSni(String v) => _p.setString('custom_payload_sni', v);
+
   /// Server port for payload mode (MTN tab); 0 = the server's own port.
   int get customPayloadPort => _p.getInt('custom_payload_port') ?? 443;
   set customPayloadPort(int v) => _p.setInt('custom_payload_port', v);
