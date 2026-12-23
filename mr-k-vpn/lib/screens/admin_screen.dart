@@ -501,10 +501,15 @@ class _AdminScreenState extends State<AdminScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(builder: (c, set) {
-        final options = servers.where(fits).toList();
+        // All servers are listed; the ones that do not fit this type are
+        // marked and cannot be saved with it.
+        final options = servers;
         if (!options.any((s) => s['id'] == serverId)) {
-          serverId = options.isEmpty ? null : options.first['id'] as String;
+          final good = options.where(fits).toList();
+          serverId = (good.isEmpty ? options.first : good.first)['id'] as String;
         }
+        final chosen = options.firstWhere((s) => s['id'] == serverId);
+        final chosenFits = fits(chosen);
         return AlertDialog(
           title: Text(p == null ? t('preset_new') : t('edit')),
           content: SingleChildScrollView(
@@ -527,11 +532,8 @@ class _AdminScreenState extends State<AdminScreen> {
               Text(t('preset_mode_$mode'),
                   style: const TextStyle(color: Brand.muted, fontSize: 12)),
               const SizedBox(height: 8),
-              if (options.isEmpty)
-                Text(mode == 'sni' ? t('mtn_no_server') : t('preset_needs_ssh'),
-                    style: const TextStyle(color: Brand.red))
-              else
-                DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(
+                  key: ValueKey('$mode-$serverId'),
                   initialValue: serverId,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: t('server')),
@@ -539,11 +541,20 @@ class _AdminScreenState extends State<AdminScreen> {
                     for (final s in options)
                       DropdownMenuItem(
                         value: s['id'] as String,
-                        child: Text('${s['name']} · ${Links.protocolOf('${s['link']}').toUpperCase()}',
-                            overflow: TextOverflow.ellipsis),
+                        child: Text(
+                            '${fits(s) ? '' : '🔒 '}${s['name']} · ${Links.protocolOf('${s['link']}').toUpperCase()}'
+                            '${fits(s) ? '' : ' · ${mode == 'sni' ? t('not_for_sni') : t('not_for_payload')}'}',
+                            overflow: TextOverflow.ellipsis,
+                            style: fits(s) ? null : const TextStyle(color: Brand.muted)),
                       ),
                   ],
                   onChanged: (v) => set(() => serverId = v),
+                ),
+              if (!chosenFits)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(mode == 'sni' ? t('sni_needs_tls') : t('preset_needs_ssh'),
+                      style: const TextStyle(color: Brand.red, fontSize: 12)),
                 ),
               if (mode == 'sni')
                 TextField(
@@ -593,7 +604,7 @@ class _AdminScreenState extends State<AdminScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
             FilledButton(
-                onPressed: serverId == null ? null : () => Navigator.pop(c, true),
+                onPressed: serverId == null || !chosenFits ? null : () => Navigator.pop(c, true),
                 child: Text(t('save'))),
           ],
         );

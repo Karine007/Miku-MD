@@ -51,17 +51,18 @@ class _MtnTabState extends State<MtnTab> {
       case 'ready':
         servers = presets;
         break;
-      case 'payload':
-        servers = app.allServers
-            .where((s) => !s.isPreset && s.protocol == 'ssh' && (!s.fromPlan || app.planActive))
-            .toList();
-        break;
       default:
-        servers = app.allServers
-            .where((s) =>
-                !s.isPreset && (!s.fromPlan || app.planActive) && Links.supportsSni(s.link))
-            .toList();
+        // Every server (admin's, imported and own); the ones that cannot
+        // be used in this section are marked and explained on START.
+        servers = app.allServers.where((s) => !s.isPreset).toList();
     }
+    String? blocked(VpnServer s) {
+      if (s.fromPlan && !app.planActive) return 'need_plan';
+      if (section == 'payload' && s.protocol != 'ssh') return 'payload_needs_ssh';
+      if (section == 'sni' && !Links.supportsSni(s.link)) return 'sni_needs_tls';
+      return null;
+    }
+
     final current = app.connectedServer;
     final active = app.state == VpnState.connected || app.state == VpnState.connecting;
     final running = active &&
@@ -187,6 +188,7 @@ class _MtnTabState extends State<MtnTab> {
       },
       running: running,
       extra: extra,
+      blocked: section == 'ready' ? null : blocked,
       onStart: (server) {
         switch (section) {
           case 'ready':
@@ -251,12 +253,9 @@ class _OrangeTabState extends State<OrangeTab> {
   @override
   Widget build(BuildContext context) {
     final app = widget.app;
-    final servers = app.allServers
-        .where((s) => !s.isPreset && s.protocol == 'ssh' && (!s.fromPlan || app.planActive))
-        .toList();
+    final servers = app.allServers.where((s) => !s.isPreset).toList();
     final running = app.storage.connectionMode == 'normal' &&
         app.connectedServer?.isPreset != true &&
-        app.connectedServer?.protocol == 'ssh' &&
         (app.state == VpnState.connected || app.state == VpnState.connecting);
     return _TabBody(
       app: app,
@@ -277,6 +276,7 @@ class _OrangeTabState extends State<OrangeTab> {
               MaterialPageRoute(builder: (_) => SshFormScreen(app: app))),
         ),
       ),
+      blocked: (s) => s.fromPlan && !app.planActive ? 'need_plan' : null,
       onStart: (server) => app.startIn('normal', server),
     );
   }
@@ -296,8 +296,12 @@ class _TabBody extends StatelessWidget {
     required this.modeIcon,
     required this.running,
     required this.extra,
+    this.blocked,
     required this.onStart,
   });
+
+  /// Why a server cannot be used here (i18n key), or null.
+  final String? Function(VpnServer s)? blocked;
 
   final AppState app;
   final Widget? header;
@@ -317,7 +321,9 @@ class _TabBody extends StatelessWidget {
     VpnServer? chosen;
     if (servers.isNotEmpty) {
       final wanted = serverId ?? app.selectedServer?.id;
-      chosen = servers.firstWhere((s) => s.id == wanted, orElse: () => servers.first);
+      chosen = servers.firstWhere((s) => s.id == wanted,
+          orElse: () => servers.firstWhere((s) => blocked?.call(s) == null,
+              orElse: () => servers.first));
     }
     final busy = app.state == VpnState.connecting || app.state == VpnState.disconnecting;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
@@ -338,8 +344,18 @@ class _TabBody extends StatelessWidget {
                 for (final s in servers)
                   DropdownMenuItem(
                     value: s.id,
-                    child: Text('${s.name} · ${s.protocol.toUpperCase()}',
-                        overflow: TextOverflow.ellipsis),
+                    child: Text(
+                        '${blocked?.call(s) != null ? '🔒 ' : ''}${s.name} · ${s.protocol.toUpperCase()}'
+                        '${switch (blocked?.call(s)) {
+                          'need_plan' => ' · ${t('preset_plan')}',
+                          'payload_needs_ssh' => ' · ${t('not_for_payload')}',
+                          'sni_needs_tls' => ' · ${t('not_for_sni')}',
+                          _ => '',
+                        }}',
+                        overflow: TextOverflow.ellipsis,
+                        style: blocked?.call(s) != null
+                            ? const TextStyle(color: Brand.muted)
+                            : null),
                   ),
               ],
               onChanged: (id) {
@@ -388,7 +404,18 @@ class _TabBody extends StatelessWidget {
           ),
           onPressed: chosen == null || (busy && !running)
               ? null
-              : () => running ? app.disconnect() : onStart(chosen!),
+              : () {
+                  if (running) {
+                    app.disconnect();
+                    return;
+                  }
+                  final why = blocked?.call(chosen!);
+                  if (why != null) {
+                    toast(context, t(why), error: true);
+                    return;
+                  }
+                  onStart(chosen!);
+                },
           child: Text(
             running
                 ? (app.state == VpnState.connecting ? t('btn_cancel') : t('btn_disconnect'))
