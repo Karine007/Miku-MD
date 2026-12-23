@@ -58,7 +58,6 @@ class _MtnTabState extends State<MtnTab> {
     }
     String? blocked(VpnServer s) {
       if (s.fromPlan && !app.planActive) return 'need_plan';
-      if (section == 'payload' && s.protocol != 'ssh') return 'payload_needs_ssh';
       if (section == 'sni' && !Links.supportsSni(s.link)) return 'sni_needs_tls';
       return null;
     }
@@ -389,6 +388,11 @@ class _TabBody extends StatelessWidget {
             Text('    ${app.status.duration}', style: const TextStyle(color: Brand.muted)),
         ]),
       ),
+      if (app.notice != null && running && app.state == VpnState.connected)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(t(app.notice!), style: const TextStyle(color: Brand.gold)),
+        ),
       if (app.lastError != null && app.state == VpnState.disconnected)
         Padding(
           padding: const EdgeInsets.only(top: 12),

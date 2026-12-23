@@ -495,6 +495,7 @@ class _AdminScreenState extends State<AdminScreen> {
     bool fits(Map<String, dynamic> s) {
       final link = '${s['link']}';
       if (mode == 'sni') return Links.supportsSni(link);
+      if (mode == 'payload') return true; // payload works with any server
       return Links.protocolOf(link) == 'ssh';
     }
 

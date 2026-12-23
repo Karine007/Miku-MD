@@ -10,6 +10,7 @@ import '../config.dart';
 import '../widgets/common.dart' show CommunityCard;
 import 'ads.dart';
 import 'backend.dart';
+import 'payload.dart';
 import 'links.dart';
 import 'mkr.dart';
 import 'ssh_tunnel.dart';
@@ -57,6 +58,11 @@ class AppState extends ChangeNotifier {
   List<ImportedConfig> configs = []; // imported .mkr files
 
   SshTunnel? _ssh;
+  PayloadForwarder? _fwd;
+
+  /// Shown under the START button while connected (i18n key), e.g. when
+  /// the payload was not accepted and the app connected without it.
+  String? notice;
   Timer? _usageTimer;
   int _lastTotal = 0;
   bool _userStopped = false;
@@ -492,7 +498,7 @@ class AppState extends ChangeNotifier {
   String proxyFor(VpnServer s) => s.isPreset ? (s.proxy ?? '') : storage.customProxy;
 
   bool _fitsMode(VpnServer s) {
-    if (activePayload != null) return s.protocol == 'ssh';
+    if (activePayload != null) return true; // payload works with any server
     if (activeSni != null) return Links.supportsSni(s.link);
     return true;
   }
@@ -568,9 +574,21 @@ class AppState extends ChangeNotifier {
           !first.isPreset &&
           _fitsMode(s)));
     }
+    notice = null;
     for (final server in candidates) {
       if (_userStopped) break;
-      final ok = await _connectTo(server);
+      var ok = await _connectTo(server);
+      if (!ok && !_userStopped && payloadFor(server) != null) {
+        // Force: the server did not accept the payload, so connect to it
+        // the normal way rather than not at all.
+        final why = lastError;
+        log('Payload did not work ($why): trying ${server.name} without payload');
+        ok = await _connectTo(server, withPayload: false);
+        if (ok) {
+          notice = 'connected_without_payload';
+          lastError = null;
+        }
+      }
       if (ok) {
         if (server.id != first.id) {
           log('Switched automatically to ${server.name}');
@@ -590,18 +608,32 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<bool> _connectTo(VpnServer server) async {
+  Future<bool> _connectTo(VpnServer server, {bool withPayload = true}) async {
     final sni = sniFor(server);
-    final payload = payloadFor(server);
+    final payload = withPayload ? payloadFor(server) : null;
     log('Connecting to ${server.name} (${server.protocol.toUpperCase()})'
         '${sni != null ? ' with SNI $sni' : ''}${payload != null ? ' with payload' : ''}');
     connectedServer = server;
     notifyListeners();
     try {
+      int? forward;
+      if (payload != null && server.protocol != 'ssh') {
+        final (host, port) = Links.addressOf(server.link);
+        final fwd = PayloadForwarder(
+            host: host, port: port, payload: payload, proxy: proxyFor(server), onLog: log);
+        await fwd.start();
+        _fwd = fwd;
+        forward = fwd.localPort;
+        // Keeps the app (and so the forwarder) running in the background.
+        try {
+          await _keepAlive.invokeMethod('start', {'title': AppConfig.appName});
+        } catch (_) {}
+      }
       final config = Links.buildXrayConfig(server.link,
-          hotspot: storage.hotspotSharing, sni: sni, vpn: true);
+          hotspot: storage.hotspotSharing, sni: sni, vpn: true, forwardPort: forward);
       if (server.protocol == 'ssh') {
         await _startSsh(server, sni: sni, payload: payload, proxy: proxyFor(server));
+        if (_ssh?.payloadSkipped == true) notice = 'payload_skipped_plain_ssh';
       }
       await _v2ray.startV2Ray(
         remark: '${AppConfig.appName} · ${server.name}',
@@ -757,6 +789,8 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
     await _ssh?.stop();
     _ssh = null;
+    await _fwd?.stop();
+    _fwd = null;
     try {
       await _keepAlive.invokeMethod('stop');
     } catch (_) {}
@@ -767,6 +801,9 @@ class AppState extends ChangeNotifier {
     _usageTimer = null;
     await _ssh?.stop();
     _ssh = null;
+    await _fwd?.stop();
+    _fwd = null;
+    notice = null;
     await _flushUsage();
     connectedServer = null;
     _lastTotal = 0;

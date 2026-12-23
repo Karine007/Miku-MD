@@ -7,6 +7,7 @@ import 'package:dartssh2/dartssh2.dart';
 
 import '../config.dart';
 import 'links.dart';
+import 'payload.dart';
 
 /// Opens an SSH connection (optionally through an HTTP payload, a proxy
 /// and/or TLS with a custom SNI) and serves a local SOCKS5 proxy on
@@ -30,11 +31,11 @@ class SshTunnel {
   bool _stopped = false;
   final _open = <Socket>{};
 
-  static const _ua =
-      'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) '
-      'Chrome/124.0 Mobile Safari/537.36';
 
   bool get isUp => _client != null && !(_client!.isClosed);
+
+  /// True when the payload was not sent because the port is plain SSH.
+  bool payloadSkipped = false;
 
   /// Connects and starts the local SOCKS server. Throws on failure.
   Future<void> start() async {
@@ -117,9 +118,19 @@ class SshTunnel {
 
     final wrapped = _TunnelSocket(socket, expectHttp: s.payload.isNotEmpty);
     if (s.payload.isNotEmpty) {
-      await _sendPayload(socket, s);
-      await wrapped.waitForHttp(const Duration(seconds: 4));
-      if (wrapped.lastStatus.isNotEmpty) _log('Payload answer: ${wrapped.lastStatus}');
+      // A plain SSH port greets first ("SSH-2.0-…") and drops the
+      // connection if it gets anything else, so a payload sent there can
+      // never work: skip it and connect anyway.
+      final greeted = !s.useProxy && await wrapped.greetsFirst(const Duration(milliseconds: 900));
+      if (greeted) {
+        payloadSkipped = true;
+        _log('The server answered with SSH at once (plain SSH port): payload skipped');
+      } else {
+        final n = await Payload.send(socket, Payload.expand(s.payload, s.host, s.port));
+        _log('Payload sent ($n bytes)');
+        await wrapped.waitForBanner(const Duration(seconds: 6));
+        if (wrapped.lastStatus.isNotEmpty) _log('Payload answer: ${wrapped.lastStatus}');
+      }
     }
 
     final client = SSHClient(
@@ -151,29 +162,6 @@ class SshTunnel {
         onDropped?.call();
       }
     });
-  }
-
-  Future<void> _sendPayload(Socket socket, SshSettings s) async {
-    final text = s.payload
-        .replaceAll('[host_port]', '${s.host}:${s.port}')
-        .replaceAll('[host]', s.host)
-        .replaceAll('[port]', '${s.port}')
-        .replaceAll('[ua]', _ua)
-        .replaceAll('[crlf]', '\r\n')
-        .replaceAll('[cr]', '\r')
-        .replaceAll('[lf]', '\n')
-        .replaceAll('\\r', '\r')
-        .replaceAll('\\n', '\n');
-    // [split] sends the parts separately, a short moment apart.
-    final parts = text.split('[split]');
-    for (var i = 0; i < parts.length; i++) {
-      socket.add(latin1.encode(parts[i]));
-      await socket.flush();
-      if (i < parts.length - 1) {
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-      }
-    }
-    _log('Payload sent (${text.length} bytes)');
   }
 
   // ------------------------------------------------------------ SOCKS5
@@ -264,8 +252,9 @@ class SshTunnelException implements Exception {
   String toString() => code;
 }
 
-/// Wraps a socket for dartssh2 and removes any HTTP responses that the
-/// proxy or server sends back to the payload before the SSH banner.
+/// Wraps a socket for dartssh2. After a payload, everything the proxy or
+/// front sends back (HTTP answers, pages, 101 Switching Protocols…) is
+/// dropped until the server's SSH greeting ("SSH-") appears.
 class _TunnelSocket implements SSHSocket {
   _TunnelSocket(this._socket, {required bool expectHttp})
       : _strip = expectHttp {
@@ -279,60 +268,55 @@ class _TunnelSocket implements SSHSocket {
   final _in = StreamController<Uint8List>();
   final _buf = BytesBuilder(copy: false);
   bool _strip;
-  final _httpSeen = Completer<void>();
+  int _dropped = 0;
+  static final _greetings = [latin1.encode('SSH-2.0-'), latin1.encode('SSH-1.99-')];
+  final _banner = Completer<void>();
+  final _first = Completer<bool>();
   String lastStatus = '';
 
-  Future<void> waitForHttp(Duration max) =>
-      _httpSeen.future.timeout(max, onTimeout: () {});
+  /// Waits up to [max] for the first bytes; true if they are an SSH greeting.
+  Future<bool> greetsFirst(Duration max) =>
+      _first.future.timeout(max, onTimeout: () => false);
+
+  Future<void> waitForBanner(Duration max) =>
+      _banner.future.timeout(max, onTimeout: () {});
 
   void _onData(Uint8List data) {
+    if (!_first.isCompleted) {
+      _first.complete(data.length >= 4 && latin1.decode(data.sublist(0, 4)) == 'SSH-');
+    }
     if (!_strip) {
       _in.add(data);
       return;
     }
     _buf.add(data);
-    while (true) {
-      final bytes = _buf.toBytes();
-      if (bytes.length < 5) return;
-      if (latin1.decode(bytes.sublist(0, 5)) == 'HTTP/') {
-        final end = _indexOf(bytes, const [13, 10, 13, 10]);
-        if (end < 0) {
-          if (bytes.length > 65536) _finish(bytes); // not a real header
-          return;
-        }
-        final firstLine = latin1.decode(bytes.sublist(0, end)).split('\r\n').first;
-        lastStatus = firstLine;
-        if (!_httpSeen.isCompleted) _httpSeen.complete();
+    final bytes = _buf.toBytes();
+    if (lastStatus.isEmpty && bytes.length >= 5 && latin1.decode(bytes.sublist(0, 5)) == 'HTTP/') {
+      final eol = bytes.indexOf(13);
+      if (eol > 0) lastStatus = latin1.decode(bytes.sublist(0, eol));
+    }
+    // The SSH greeting, wherever it starts (a page body may come right
+    // before it, without a line break).
+    for (final g in _greetings) {
+      final i = HttpAnswerStripper.indexOf(bytes, g);
+      if (i >= 0) {
+        _strip = false;
         _buf.clear();
-        final rest = bytes.sublist(end + 4);
-        if (rest.isEmpty) return;
-        _buf.add(rest);
-        continue;
+        if (!_banner.isCompleted) _banner.complete();
+        _in.add(Uint8List.sublistView(bytes, i));
+        return;
       }
-      _finish(bytes);
-      return;
     }
-  }
-
-  void _finish(Uint8List bytes) {
-    _strip = false;
-    _buf.clear();
-    if (!_httpSeen.isCompleted) _httpSeen.complete();
-    if (bytes.isNotEmpty) _in.add(bytes);
-  }
-
-  static int _indexOf(Uint8List h, List<int> n) {
-    for (var i = 0; i <= h.length - n.length; i++) {
-      var ok = true;
-      for (var j = 0; j < n.length; j++) {
-        if (h[i + j] != n[j]) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok) return i;
+    // Keep only the tail (a greeting may be split across reads).
+    const keep = 9;
+    if (bytes.length > keep) {
+      _dropped += bytes.length - keep;
+      _buf.clear();
+      _buf.add(Uint8List.sublistView(bytes, bytes.length - keep));
     }
-    return -1;
+    if (_dropped > 4 * 1024 * 1024) {
+      _socket.destroy(); // never found an SSH server behind the payload
+    }
   }
 
   @override

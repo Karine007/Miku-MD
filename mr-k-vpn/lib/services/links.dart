@@ -283,7 +283,7 @@ class Links {
   /// [vpn]: the config runs the phone's VPN (adds the TUN inbound); false
   /// for server tests.
   static String buildXrayConfig(String link,
-      {bool hotspot = false, String? sni, bool vpn = false}) {
+      {bool hotspot = false, String? sni, bool vpn = false, int? forwardPort}) {
     final p = protocolOf(link);
     Map<String, dynamic> cfg;
     switch (p) {
@@ -312,6 +312,7 @@ class Links {
     }
     if (sni != null && sni.isNotEmpty && p != 'ssh') _applySni(cfg, sni);
     _fixWsPath(cfg);
+    if (forwardPort != null && p != 'ssh') _applyForward(cfg, forwardPort);
     _common(cfg, hotspot: hotspot, vpn: vpn);
     return jsonEncode(cfg);
   }
@@ -371,6 +372,61 @@ class Links {
   }
 
   static bool _isIp(String v) => InternetAddress.tryParse(v) != null;
+
+  /// Payload mode for VLESS / VMess / Trojan / SS: the engine connects to
+  /// the app's local payload forwarder, which sends the payload and then
+  /// carries the connection to the real server. The real name is kept for
+  /// TLS and WebSocket so the server sees no difference.
+  static void _applyForward(Map<String, dynamic> cfg, int port) {
+    final outs = List<dynamic>.from(cfg['outbounds'] as List);
+    final out0 = Map<String, dynamic>.from(outs.first as Map);
+    final settings = Map<String, dynamic>.from((out0['settings'] as Map?) ?? {});
+    final key = settings['vnext'] is List ? 'vnext' : 'servers';
+    final list = List<dynamic>.from((settings[key] as List?) ?? const []);
+    if (list.isEmpty) throw const FormatException('missing_address');
+    final srv = Map<String, dynamic>.from(list.first as Map);
+    final realHost = '${srv['address']}';
+    srv['address'] = '127.0.0.1';
+    srv['port'] = port;
+    list[0] = srv;
+    settings[key] = list;
+    out0['settings'] = settings;
+    final stream = Map<String, dynamic>.from((out0['streamSettings'] as Map?) ?? {});
+    for (final k in ['tlsSettings', 'realitySettings']) {
+      final m = stream[k];
+      if (m is Map && '${m['serverName'] ?? ''}'.isEmpty) {
+        stream[k] = {...Map<String, dynamic>.from(m), 'serverName': realHost};
+      }
+    }
+    if (stream['security'] == 'tls' && stream['tlsSettings'] == null) {
+      stream['tlsSettings'] = {'serverName': realHost};
+    }
+    final ws = stream['wsSettings'];
+    if (ws is Map) {
+      final headers = Map<String, dynamic>.from((ws['headers'] as Map?) ?? {});
+      final host = '${ws['host'] ?? ''}'.isNotEmpty ? '${ws['host']}' : '${headers['Host'] ?? ''}';
+      if (host.isEmpty) headers['Host'] = realHost;
+      stream['wsSettings'] = {...Map<String, dynamic>.from(ws), 'headers': headers};
+    }
+    for (final k in ['httpupgradeSettings', 'xhttpSettings', 'splithttpSettings']) {
+      final m = stream[k];
+      if (m is Map && '${m['host'] ?? ''}'.isEmpty) {
+        stream[k] = {...Map<String, dynamic>.from(m), 'host': realHost};
+      }
+    }
+    out0['streamSettings'] = stream;
+    outs[0] = out0;
+    cfg['outbounds'] = outs;
+  }
+
+  /// Address and port the link connects to (for payload forwarding).
+  static (String, int) addressOf(String link) {
+    final cfg = jsonDecode(buildXrayConfig(link)) as Map<String, dynamic>;
+    final settings = ((cfg['outbounds'] as List).first as Map)['settings'] as Map;
+    final list = (settings['vnext'] ?? settings['servers']) as List;
+    final srv = list.first as Map;
+    return ('${srv['address']}', (srv['port'] as num).toInt());
+  }
 
   static void _applySni(Map<String, dynamic> cfg, String sni) {
     final out0 = Map<String, dynamic>.from((cfg['outbounds'] as List).first as Map);

@@ -681,7 +681,7 @@ begin
   if coalesce(trim(p_name), '') = '' or length(p_name) > 60 then raise exception 'bad_preset'; end if;
   if p_mode = 'sni' and coalesce(trim(p_sni), '') = '' then raise exception 'enter_sni'; end if;
   if p_mode = 'payload' and coalesce(trim(p_payload), '') = '' then raise exception 'enter_payload'; end if;
-  if p_mode in ('ssh', 'payload') and v_link !~* '^ssh://' then raise exception 'preset_needs_ssh'; end if;
+  if p_mode = 'ssh' and v_link !~* '^ssh://' then raise exception 'preset_needs_ssh'; end if;
   if coalesce(trim(p_proxy), '') <> '' and trim(p_proxy) !~ '^[^\s:]+:[0-9]{1,5}$' then
     raise exception 'ssh_bad_proxy';
   end if;
