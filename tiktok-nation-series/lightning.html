@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+    <div class="card" id="c1" style="top:250px"><div class="a">ONE LIGHTNING BOLT</div><div class="b">30,000 °C</div><div class="c">5× hotter than the surface of the Sun ☀️</div></div>
+  <div class="card" id="c2" style="top:250px"><div class="a">⚠️ THE RULE</div><div class="b">HEAR THUNDER? GET OUT.</div><div class="c">go inside · wait 30 min after the last thunder</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script src="lightning_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {SKY,CLOUDS,THREE,$,clamp,ease,easeOut,lerp,v3,scene,camera,sun,composer,bloom,std,phys,mesh,box,rbox,cyl,sph,tube,rnd,TX,tset,ripple,
+ human,face,house,tree,shrub,lounger,grassField,fenceRun,floatie,neighborPool,stage,finish} from './xcore.js';
+const TS=[0,2.98,6.56,10.56,14.62,18.14,22.06,25.58,27.82,31.22,33.04,36.06,38.86];const DUR=42.6;
+// ---------- storm mood (kept bright enough that every face reads clearly)
+SKY.material.color.set('#9aa7b8');CLOUDS.visible=false;scene.fog=new THREE.Fog('#aab4c0',90,420);sun.color.set('#e8eefc');const SUN0=2.1;sun.intensity=SUN0;
+const STORM=new THREE.Group();{const m=new THREE.MeshStandardMaterial({color:'#5b6573',roughness:1,fog:false});for(let i=0;i<60;i++){const s=mesh(new THREE.SphereGeometry(14+rnd()*14,14,10),m,(rnd()-.5)*420,70+rnd()*30,-60-rnd()*260);s.scale.y=.45;s.castShadow=false;s.userData.noOcc=true;STORM.add(s);}}scene.add(STORM);
+// ---------- yard with a real (deep) pool at the origin: lawn is 4 slabs around the pool hole
+const PW=10,PD=6,PH=1.7;const gM=tset(TX.grass,12,12,{roughness:1});
+for(const [w,d,x,z] of [[160,80,0,-PD/2-40-1.4],[160,80,0,PD/2+40+1.4],[80-PW/2,PD+2.8,-(80+PW/2)/2-1.4,0],[80-PW/2,PD+2.8,(80+PW/2)/2+1.4,0]])scene.add(box(w,.2,d,gM,x,.1,z));
+scene.add(box(500,.1,500,std('#55803a',{roughness:1}),0,-.2,0));
+{const pv=tset(TX.paver,5,3,{color:'#e9e3d6'});for(const [w,d,x,z] of [[PW+2.8,1.4,0,-PD/2-.7],[PW+2.8,1.4,0,PD/2+.7],[1.4,PD,-PW/2-.7,0],[1.4,PD,PW/2+.7,0]])scene.add(box(w,.1,d,pv,x,.25,z));
+ const tl=std('#ffffff',{map:TX.tile.map,normalMap:TX.tile.normal});scene.add(box(PW,.1,PD,tl,0,-PH,0));for(const [w,d,x,z] of [[PW,PH+.3,0,-PD/2],[PW,PH+.3,0,PD/2],[.05,PH+.3,-PW/2,0],[.05,PH+.3,PW/2,0]]){const b=box(w,PH+.3,.05,tl,x,-PH/2+.1,z);if(d===PH+.3&&w===.05){b.geometry=new THREE.BoxGeometry(.05,PH+.3,PD);}scene.add(b);}
+ scene.add(box(PW,.1,.08,std('#1f6fa8'),0,.22,-PD/2+.04));scene.add(box(PW,.1,.08,std('#1f6fa8'),0,.22,PD/2-.04));}
+const WATER=box(PW-.02,PH,PD-.02,std('#2fb8e2',{transparent:true,opacity:.62,roughness:.04,metalness:.1,normalMap:ripple.normal,normalScale:new THREE.Vector2(.5,.5)}),0,-PH/2+.12,0);WATER.userData.noOcc=true;WATER.castShadow=false;scene.add(WATER);
+const WTOP=.12;
+grassField(24000,-30,30,-24,20,(x,z)=>(Math.abs(x)<PW/2+1.6&&Math.abs(z)<PD/2+1.6)||(z<-11&&Math.abs(x)<8)||(x>17&&x<29&&z>-8&&z<4));
+const HOUSE=house(14,9,6.4,0,-16);const DOOR=v3(-1.75,.2,-11.5);
+tree(-18,-8,1.3);tree(-24,6,1.1);tree(14,12,1);shrub(-6,-11.2,1);shrub(5,-11.2,1);fenceRun(-34,-26,34,-26);fenceRun(16,-26,16,18);
+lounger(-3,4.6,0,scene,.32);lounger(-1.6,4.6,0,scene,.32);
+const NP=neighborPool(23,-2);
+// ---------- people
+const ME=human({skin:'#d9a27c',bare:true,bottom:'#1e88e5',hair:'#2b1d14',style:'short',shoes:'#263238'});ME.userData.name='you';scene.add(ME);
+const FL=floatie();scene.add(FL);
+const NB=NP.neigh;NB.userData.name='neighbor';
+// metal umbrella for the neighbor's pool
+const UMB=new THREE.Group();{const mt=std('#cfd8dc',{metalness:.95,roughness:.15});UMB.add(cyl(.04,.04,2.6,mt,0,1.3,0,10));const cn=mesh(new THREE.ConeGeometry(1.4,.55,16,1,true),std('#e53935',{side:THREE.DoubleSide,roughness:.5}),0,2.6,0);UMB.add(cn);UMB.add(sph(.06,mt,0,2.9,0,10));
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;UMB.add(tube([v3(0,2.85,0),v3(Math.cos(a)*1.35,2.34,Math.sin(a)*1.35)],.012,mt,4,4));}}
+UMB.position.set(24,-.2,-2.4);UMB.rotation.z=.12;scene.add(UMB);
+// ---------- lightning bolt builder (jagged channel + branches, bright for bloom)
+const BOLTM=new THREE.MeshBasicMaterial({color:'#eef4ff',toneMapped:false,fog:false});const GLOWM=new THREE.MeshBasicMaterial({color:'#9fc3ff',transparent:true,opacity:.35,toneMapped:false,fog:false,depthWrite:false});
+function bolt(a,b,seed,thick=.18){let s=seed;const r=()=>{s=(s*16807)%2147483647;return s/2147483647-.5;};const g=new THREE.Group();
+ const main=[];const N=22;for(let i=0;i<=N;i++){const k=i/N;const p=a.clone().lerp(b,k);if(i>0&&i<N){const amp=a.distanceTo(b)*.05;p.x+=r()*amp;p.z+=r()*amp;}main.push(p);}
+ const add=(pts,t)=>{g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),pts.length*4,t,6),BOLTM));g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),pts.length*4,t*4,6),GLOWM));};
+ add(main,thick);for(let j=0;j<5;j++){const i0=2+Math.floor((r()+.5)*12);const st=main[i0];const br=[st.clone()];let p=st.clone();const d=v3(r()*2,-1,r()*2).normalize();for(let k=0;k<6;k++){p=p.clone().add(d.clone().multiplyScalar(a.distanceTo(b)*.04)).add(v3(r(),0,r()).multiplyScalar(a.distanceTo(b)*.03));br.push(p);}add(br,thick*.45);}
+ g.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});g.visible=false;scene.add(g);return g;}
+const B_FAR=bolt(v3(-34,85,-92),v3(-26,0,-80),11,.4),B_POOL=bolt(v3(-4,70,-8),v3(.6,WTOP,.3),23,.16),B_STORM=bolt(v3(70,85,-190),v3(62,0,-180),37,.5),B_UMB=bolt(v3(26,70,-6),v3(24.15,2.92,-2.4),51,.14);
+const FLASHES=[[2.6,.35,B_FAR],[4.2,.3,B_FAR],[10.9,.6,B_POOL],[22.4,.3,B_STORM],[31.0,.3,B_STORM],[41.75,.6,B_UMB]];
+// electricity spreading on the surface: rings + sparks
+const RINGS=[...Array(6)].map((_,i)=>{const m=mesh(new THREE.RingGeometry(.92,1,64),new THREE.MeshBasicMaterial({color:'#bfe3ff',transparent:true,opacity:.9,toneMapped:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}),0,WTOP+.02,0);m.rotation.x=-Math.PI/2;m.userData.noOcc=true;m.castShadow=false;scene.add(m);return m;});
+const SPARK=new THREE.Group();scene.add(SPARK);const SPK=[];{let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<90;i++){const a=r()*Math.PI*2,d=r();const pts=[];let p=v3(Math.cos(a)*d*4.6,WTOP+.03,Math.sin(a)*d*2.7);for(let k=0;k<5;k++){pts.push(p.clone());p=p.clone().add(v3((r()-.5)*.5,0,(r()-.5)*.5));}
+ const m=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),12,.018,4),BOLTM);m.userData.noOcc=true;m.castShadow=false;SPARK.add(m);SPK.push({m,d,ph:r()});}}
+// deck sparks (current reaching the wet deck)
+const DECK=new THREE.Group();scene.add(DECK);const DSP=[];{let s=99;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<60;i++){const side=i%4;let x,z;if(side<2){x=(r()-.5)*(PW+2.6);z=(side?1:-1)*(PD/2+.2+r()*1.2);}else{z=(r()-.5)*(PD+2.6);x=(side==2?1:-1)*(PW/2+.2+r()*1.2);}
+ const pts=[];let p=v3(x,.32,z);for(let k=0;k<4;k++){pts.push(p.clone());p=p.clone().add(v3((r()-.5)*.45,0,(r()-.5)*.45));}const m=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),10,.018,4),BOLTM);m.userData.noOcc=true;m.castShadow=false;DECK.add(m);DSP.push({m,ph:r()});}}
+const WETDECK=[];for(const [w,d,x,z] of [[PW+2.8,1.4,0,-PD/2-.7],[PW+2.8,1.4,0,PD/2+.7],[1.4,PD,-PW/2-.7,0],[1.4,PD,PW/2+.7,0]]){const m=box(w,.01,d,new THREE.MeshBasicMaterial({color:'#7fd3ff',transparent:true,opacity:0,toneMapped:false,depthWrite:false}),x,.31,z);m.userData.noOcc=true;m.castShadow=false;scene.add(m);WETDECK.push(m);}
+// salt + chlorine "particles" (big, cartoon)
+const IONS=new THREE.Group();scene.add(IONS);const ION=[];for(let i=0;i<18;i++){const salt=i%2==0;const m=salt?rbox(.22,.22,.22,.03,std('#ffffff',{roughness:.3,emissive:'#ffffff',emissiveIntensity:.15}),0,0,0):sph(.13,std('#7cfc8a',{roughness:.3,emissive:'#3ecf5a',emissiveIntensity:.3}),0,0,0,16);m.position.set(-2.4+(i%6)*.95,WTOP+.25+(Math.floor(i/6))*.0,1.2-Math.floor(i/6)*1.1);m.userData.noOcc=true;IONS.add(m);ION.push(m);}
+// sound-wave rings for "if you can hear thunder"
+const WAVES=[...Array(5)].map(()=>{const m=mesh(new THREE.RingGeometry(.97,1,128),new THREE.MeshBasicMaterial({color:'#ffd54a',transparent:true,opacity:.7,toneMapped:false,depthWrite:false}),62,2,-180);m.rotation.x=-Math.PI/2;m.material.side=THREE.DoubleSide;m.userData.noOcc=true;m.castShadow=false;scene.add(m);return m;});
+const RULER=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:'#ffd54a',toneMapped:false});const a=v3(1,.6,1),b=v3(62,.6,-180);const L=a.distanceTo(b);const c=cyl(.25,.25,L,m,0,0,0,8);c.position.copy(a).lerp(b,.5);c.quaternion.setFromUnitVectors(v3(0,1,0),b.clone().sub(a).normalize());RULER.add(c);RULER.traverse(o=>{o.userData.noOcc=true;o.castShadow=false;});}scene.add(RULER);
+// the Earth for "45 times a second"
+const EARTH=new THREE.Group();{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#1d5fae';x.fillRect(0,0,512,256);x.fillStyle='#3f9d4a';
+ for(const [px,py,rx,ry] of [[120,80,50,40],[150,150,30,50],[260,70,40,30],[280,140,35,55],[380,90,70,40],[420,170,30,20],[90,200,20,15]]){x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill();}
+ x.fillStyle='#eef';x.fillRect(0,0,512,14);x.fillRect(0,242,512,14);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ EARTH.add(mesh(new THREE.SphereGeometry(10,64,48),new THREE.MeshStandardMaterial({map:t,roughness:.8,fog:false}),0,0,0));
+ EARTH.add(mesh(new THREE.SphereGeometry(10.5,48,32),new THREE.MeshBasicMaterial({color:'#9fd0ff',transparent:true,opacity:.18,fog:false,depthWrite:false}),0,0,0));}
+const EF=[...Array(45)].map(()=>{const m=sph(.35,new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false,fog:false}),0,0,0,8);m.userData.noOcc=true;EARTH.add(m);return m;});
+EARTH.position.set(0,600,0);EARTH.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});scene.add(EARTH);
+const ELIGHT=new THREE.DirectionalLight('#ffffff',2.2);ELIGHT.position.set(30,640,30);ELIGHT.target=EARTH;scene.add(ELIGHT);
+// ---------- poses
+const U=ME.userData;function reset(h){const W=h.userData;W.arms.forEach(a=>{a.up.rotation.set(0,0,0);a.lo.rotation.set(0,0,0);});W.legs.forEach(l=>{l.up.rotation.set(0,0,0);l.lo.rotation.set(0,0,0);});W.head.rotation.set(0,0,0);h.rotation.set(0,0,0);}
+// ---------- shots (people always head-to-toe)
+const SH=[
+ {t0:0,t1:2.98,p:[v3(3.6,2.6,2.6),v3(3.3,2.7,2.4)],l:[v3(-.7,.3,-.2),v3(-.7,.4,-.2)],fov:46,cap:'low'},
+ {t0:2.98,t1:6.56,p:[v3(4,10,14),v3(4.5,10.5,15)],l:[v3(-24,30,-80),v3(-25,32,-80)],fov:58},
+ {t0:6.56,t1:10.56,p:[v3(-14,12,-46),v3(-16,14,-42)],l:[v3(-30,30,-86),v3(-30,36,-86)],fov:54},
+ {t0:10.56,t1:14.62,p:[v3(7,7.5,12),v3(6,6.5,11)],l:[v3(0,0,0),v3(0,-.1,0)],fov:50},
+ {t0:14.62,t1:18.14,p:[v3(.6,1.4,4.4),v3(.2,1.3,4.1)],l:[v3(0,.2,.2),v3(0,.2,.2)],fov:52},
+ {t0:18.14,t1:22.06,p:[v3(9,7,11),v3(10,8,12.5)],l:[v3(0,0,0),v3(0,0,0)],fov:54,cap:'top'},
+ {t0:22.06,t1:25.58,p:[v3(2.6,2.1,6.6),v3(2.4,2.1,6.2)],l:[v3(-.6,.8,0),v3(-.6,.8,0)],fov:48},
+ {t0:25.58,t1:27.82,p:[v3(-6,30,46),v3(-8,34,50)],l:[v3(30,0,-90),v3(30,0,-90)],fov:56},
+ {t0:27.82,t1:31.22,p:[v3(-10,26,40),v3(-12,30,46)],l:[v3(28,0,-80),v3(28,0,-80)],fov:56,cap:'low'},
+ {t0:31.22,t1:33.04,fn:(t,k)=>{const p=ME.position;const c=p.clone().add(v3(4.6,2.0,-4.6));c.z=Math.max(c.z,-9.6);return [c,p.clone().add(v3(0,1.6,0))];},fov:46},
+ {t0:33.04,t1:36.06,p:[v3(1.2,2.2,-3.6),v3(.8,2.1,-4.2)],l:[v3(-1.75,2.3,-10.5),v3(-1.75,2.3,-10.5)],fov:50,cap:'low'},
+ {t0:36.06,t1:38.86,p:[v3(0,600,40),v3(0,603,36)],l:[v3(0,600,0),v3(0,600.5,0)],fov:42},
+ {t0:38.86,t1:DUR,p:[v3(19.2,2.2,6.8),v3(19.4,2.4,7.4)],l:[v3(22.6,1.6,-2.2),v3(23,1.9,-2.4)],fov:56},
+];
+const LBL=[
+ [()=>v3(-22,44,-80),'≈ <b>300,000,000</b> volts ⚡',3.6,6.5],
+ [()=>v3(0,2.6,0),'spreads across the <b>surface</b>',12.0,14.6],
+ [()=>v3(0,-1.25,1.6),'deep water: much weaker',12.8,14.6],
+ [()=>ION[0].position.clone().add(v3(0,.5,0)),'<b>salt</b> 🧂',15.2,18.1],[()=>ION[3].position.clone().add(v3(0,.45,0)),'<b>chlorine</b>',15.8,18.1],
+ [()=>v3(3.5,.6,PD/2+.7),'<b>wet deck</b> ⚡ danger',19.4,22.0],
+ [()=>v3(30,22,-90),'6 s ÷ 3 = <b>2 km</b>',25.9,27.8],
+ [()=>v3(30,12,-60),'thunder heard = <b>in range</b>',28.6,31.2],
+ [()=>v3(-1.75,3.6,-10.3),'⏱️ <b>30 MIN</b> after the last thunder',33.6,36.0],
+ [()=>v3(0,612.5,0),'≈ <b>45</b> strikes every second 🌍',36.4,38.8],
+];
+const ST=stage({SH,WORDS:window.WORDS||[],LBL,CARDS:[['c1',6.9,10.5],['c2',28.0,33.0]],BOOMS:[2.6,10.9,22.4,41.75]});
+// counting label (seconds between flash and thunder)
+const CNT=document.createElement('div');CNT.className='lbl';CNT.style.cssText='position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:64px;padding:10px 26px';$('ui').appendChild(CNT);
+function walk(h,ph,amp=.5){const W=h.userData;W.legs[0].up.rotation.x=Math.sin(ph)*amp;W.legs[1].up.rotation.x=-Math.sin(ph)*amp;W.legs[0].lo.rotation.x=Math.max(0,-Math.sin(ph))*.6;W.legs[1].lo.rotation.x=Math.max(0,Math.sin(ph))*.6;W.arms[0].up.rotation.x=-Math.sin(ph)*amp*.8;W.arms[1].up.rotation.x=Math.sin(ph)*amp*.8;}
+window.setTime=function(t){window.__t=t;
+ // --- you: on the floatie (0-3, 22-31.2), climbing out + walking in (31.2-33), at the door (33-36)
+ reset(ME);const onFloat=t<6.56||(t>=22.06&&t<31.22);FL.visible=t<10.56||t>=22.06;
+ FL.position.set(-.6+Math.sin(t*.35)*.3,WTOP+.08+Math.sin(t*1.6)*.025,.2);FL.rotation.y=t<6.56?.35:Math.PI/2+.25;
+ ME.visible=onFloat||(t>=31.22&&t<36.06);
+ if(onFloat){if(t<6.56){// lying back on the float, relaxed
+   if(ME.parent!==FL)FL.add(ME);ME.rotation.order='XYZ';ME.rotation.set(-Math.PI/2,0,0);ME.position.set(0,.2,.72);U.head.rotation.x=.15;U.arms.forEach((a,j)=>{a.up.rotation.z=(j?-1:1)*.35;});}
+  else{// sitting up, counting on fingers
+   if(ME.parent!==scene)scene.add(ME);ME.rotation.order='XYZ';ME.position.copy(FL.position).add(v3(.1,-.62,0));ME.rotation.set(0,FL.rotation.y-Math.PI/2+.6,0);U.legs.forEach(l=>{l.up.rotation.set(-1.5,0,0);l.lo.rotation.set(.05,0,0);});
+   const counting=t>=22.4&&t<25.58;U.arms[1].up.rotation.set(counting?-1.3:-.4,0,-.2);U.arms[1].lo.rotation.set(counting?-1.1:-.2,0,0);U.arms[0].up.rotation.set(-.3,0,.3);U.head.rotation.set(t>=27.8?-.2:0,t<25.58?-.25:0,0);}}
+ else if(t>=31.22&&t<33.04){if(ME.parent!==scene)scene.add(ME);ME.rotation.order='XYZ';const k=clamp((t-31.22)/1.82);// up the steps, across the deck toward the door
+   ME.position.set(lerp(-1.2,-1.75,k),.3,lerp(-PD/2-.6,-6.4,k));ME.rotation.set(0,Math.PI+.15,0);walk(ME,t*9,.55);}
+ else if(t>=33.04){if(ME.parent!==scene)scene.add(ME);ME.rotation.order='XYZ';ME.position.copy(DOOR).add(v3(0,.2,1.1));ME.rotation.set(0,0,0);U.arms[0].up.rotation.set(0,0,.2);U.arms[1].up.rotation.set(0,0,-1.25);U.arms[1].lo.rotation.set(0,0,-1.1+Math.sin(t*7)*.3);}
+ face(ME,t,false,1);
+ // --- neighbor: on the float early (off-screen), standing on the deck at the end
+ {reset(NB);if(t>=38.86){if(NB.parent!==scene){scene.add(NB);}NB.position.set(20.6,.32,-.9);NB.rotation.set(0,.55,0);const W=NB.userData;W.arms[0].up.rotation.set(0,0,.9+Math.sin(t*3)*.1);W.arms[1].up.rotation.set(0,0,-.9-Math.sin(t*3)*.1);W.arms.forEach(a=>a.lo.rotation.set(-.5,0,0));W.head.rotation.set(0,.3,0);
+   if(t>41.75){W.arms.forEach((a,j)=>{a.up.rotation.set(0,0,(j?-1:1)*2.7);});}}
+  else{if(NB.parent!==NP.float)NP.float.add(NB);NB.rotation.set(-Math.PI/2,0,0);NB.position.set(0,.12,.95);}
+  face(NB,t,false,4);}
+ UMB.visible=t>=38.86;
+ // --- lightning flashes: bolt visible + #flash + sky/sun pulse
+ let fl=0;[B_FAR,B_POOL,B_STORM,B_UMB].forEach(b=>b.visible=false);
+ for(const [ft,len,b] of FLASHES){const k=(t-ft)/len;if(k>=0&&k<1){b.visible=(k<.35)||(k>.5&&k<.65);fl=Math.max(fl,(1-k)*(b===B_POOL||b===B_UMB?1:.6));}}
+ if(t>=3.3&&t<10.56){B_FAR.visible=t>=6.56||((t*3.1)%1)<.85;}
+ if(t>=10.56&&t<12.2)B_POOL.visible=t<11.4||(t>11.55&&t<11.75);
+ $('flash').style.opacity=(fl*.55).toFixed(3);sun.intensity=SUN0+fl*3;
+ // --- surface spread
+ const spread=t>=10.9&&t<22.06;RINGS.forEach((r,i)=>{r.visible=spread;if(!spread)return;const k=((t-10.9)*.7+i/6)%1;const R=.3+k*(t<18.14?5.2:7.2);r.scale.set(R,R*.62,1);r.material.opacity=.85*(1-k);});
+ SPARK.visible=spread;SPK.forEach(o=>{o.m.visible=((t*6+o.ph*10)%1)<.5&&o.d<(t-10.9)*.9;});
+ const deck=t>=18.6&&t<22.06;DECK.visible=deck;DSP.forEach(o=>o.m.visible=((t*7+o.ph*10)%1)<.45);WETDECK.forEach(m=>m.material.opacity=deck?.25+.15*Math.sin(t*20):0);
+ IONS.visible=t>=14.62&&t<18.14;ION.forEach((m,i)=>{m.position.y=WTOP+.3+Math.sin(t*2+i)*.06;m.rotation.y=t+i;});
+ // --- counting + distance
+ const cnt=t>=22.5&&t<25.58;CNT.style.opacity=cnt?1:0;if(cnt){const n=Math.min(6,1+Math.floor((t-22.5)/.5));CNT.innerHTML=n+'…';const p=ME.position.clone().add(v3(.9,2.4,0)).project(camera);CNT.style.left=((p.x+1)/2*1080+230)+'px';CNT.style.top=((1-p.y)/2*1920)+'px';}
+ RULER.visible=t>=25.58&&t<27.82;RULER.scale.set(1,1,1);
+ WAVES.forEach((w,i)=>{w.visible=t>=27.82&&t<31.22;const k=((t-27.82)*.45+i/5)%1;const R=10+k*230;w.scale.setScalar(R);w.material.opacity=.7*(1-k);});
+ // --- Earth
+ const space=t>=36.06&&t<38.86;EARTH.visible=space;SKY.material.color.set(space?'#0b1020':'#9aa7b8');scene.fog.near=space?2000:90;scene.fog.far=space?3000:420;
+ EARTH.rotation.y=t*.3;EF.forEach((m,i)=>{const ph=(t*2.2+i*.618)%1;m.visible=space&&ph<.18;const a=i*2.39996,yy=((i*.37)%1)*1.6-.8;const rr=Math.sqrt(1-yy*yy);m.position.set(Math.cos(a)*rr*10.05,yy*10.05,Math.sin(a)*rr*10.05);});
+ const s=ST.shot(t);SKY.position.copy(camera.position);STORM.position.set(camera.position.x*.5,0,camera.position.z*.5);STORM.visible=!space;
+ composer.render();ST.ui(t);};
+window.DUR=DUR;finish();
+</script>
+</body>
+</html>

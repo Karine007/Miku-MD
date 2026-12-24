@@ -1,0 +1,181 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+    <div class="card" id="c1" style="top:250px"><div class="a">1982 · LOS ANGELES</div><div class="b">LARRY WALTERS</div><div class="c">45 weather balloons + 1 lawn chair</div></div>
+  <div class="card" id="c2" style="top:250px"><div class="a">AN AVERAGE HOUSE</div><div class="b">≈ 80 TONS</div><div class="c">80,000 kg ÷ 10 g = 8 million balloons</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script src="balloons_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {SKY,CLOUDS,THREE,$,clamp,ease,easeOut,lerp,v3,scene,camera,sun,composer,std,phys,mesh,box,rbox,cyl,sph,tube,rnd,TX,tset,
+ human,face,house,tree,shrub,lounger,grassField,fenceRun,neighborPool,stage,finish} from './xcore.js';
+const TS=[0,2.92,5.62,8.96,12.6,16.34,20.28,24.78,27.96,32.18,35.2,38.74,41.8];const DUR=44.2;
+// ---------- the backyard
+const lawnM=tset(TX.grass,14,14,{roughness:1});scene.add(box(140,.2,140,lawnM,0,.1,0));
+scene.add(box(400,.1,400,std('#5f8f3a',{roughness:1}),0,0,0));
+grassField(30000,-34,34,-30,24,(x,z)=>(x>-7&&x<7&&z>-12.5&&z<-3.5)||(x>16&&x<28&&z>-6&&z<2));
+const HOUSE=house(12,8,6,0,-8);
+house(14,9,6.4,34,-14,'#f4efe2',true);house(13,8,6,-32,-12,'#ffffff');
+tree(-14,-16,1.3);tree(-22,2,1.1);tree(12,-20,1.2);tree(-10,14,1.0);tree(30,10,1.1);
+for(const [x,z] of [[-7,-3.4],[-5,-3.6],[5,-3.6],[7,-3.4]])shrub(x,z,.9);
+fenceRun(-34,-24,34,-24);fenceRun(13,-24,13,14);
+const HOLE=new THREE.Group();HOLE.add(box(12.2,.05,8.2,tset(TX.clay||TX.grass,3,2,{roughness:1,color:'#6b4a2e'}),0,.22,-8));
+for(const [x,z,c] of [[-3,-9,'#9aa3ab'],[1.5,-7,'#c0c6cc'],[3.6,-10,'#b87333']])HOLE.add(cyl(.08,.08,.8,std(c,{metalness:.7,roughness:.3}),x,.6,z,10));HOLE.visible=false;scene.add(HOLE);
+const NP=neighborPool(22,-2);
+// ---------- balloon kit
+const BCOL=['#e53935','#fdd835','#1e88e5','#43a047','#fb8c00','#8e24aa','#ec407a','#00acc1','#ffffff'];
+const bGeo=new THREE.SphereGeometry(1,18,14);bGeo.scale(1,1.18,1);
+function balloon(c,r=.17){const g=new THREE.Group();g.add(mesh(bGeo,phys(c,{roughness:.25,clearcoat:.8}),0,0,0));g.children[0].scale.setScalar(r);const k=mesh(new THREE.ConeGeometry(r*.14,r*.22,8),std(c),0,-r*1.22,0);k.rotation.x=Math.PI;g.add(k);return g;}
+function cluster(N,R,Ry,rmin,rmax,seed=1){const m=new THREE.MeshPhysicalMaterial({roughness:.28,clearcoat:.7,envMapIntensity:.7});const im=new THREE.InstancedMesh(bGeo,m,N);im.castShadow=true;
+ const D=[];let s=seed;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};const col=new THREE.Color();
+ for(let i=0;i<N;i++){let x,y,z;do{x=r()*2-1;y=r()*2-1;z=r()*2-1;}while(x*x+y*y+z*z>1);D.push({p:v3(x*R,y*Ry,z*R),s:rmin+r()*(rmax-rmin),pop:r(),c:BCOL[i%BCOL.length]});im.setColorAt(i,col.set(BCOL[(i*7)%BCOL.length]));}
+ im.userData.D=D;return im;}
+const _o=new THREE.Object3D();
+function layCluster(im,grow=1,swell=1,popT=-1){const D=im.userData.D;let alive=0;D.forEach((d,i)=>{const on=d.p.y/(im.userData.Ry||1)<grow*2-1;const gone=popT>=0&&d.pop<popT;const sc=on&&!gone?d.s*swell:0;if(sc>0)alive++;
+  _o.position.copy(d.p);_o.scale.setScalar(Math.max(sc,1e-4));_o.updateMatrix();im.setMatrixAt(i,_o.matrix);});im.instanceMatrix.needsUpdate=true;return alive/D.length;}
+function lines(pairs,c='#f4f4f4'){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pairs.length*6,3));const L=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.8}));L.userData.noOcc=true;return L;}
+function setLines(L,pairs){const a=L.geometry.attributes.position;pairs.forEach(([p,q],i)=>{a.setXYZ(i*2,p.x,p.y,p.z);a.setXYZ(i*2+1,q.x,q.y,q.z);});a.needsUpdate=true;L.geometry.computeBoundingSphere();}
+function arrow(c='#ffd54a'){const g=new THREE.Group();const m=std(c,{emissive:c,emissiveIntensity:.5});g.add(cyl(.035,.035,.5,m,0,.25,0,10));g.add(mesh(new THREE.ConeGeometry(.09,.2,12),m,0,.6,0));g.traverse(o=>o.userData.noOcc=true);return g;}
+// ---------- YOU + helium tank
+const ME=human({top:'#e53935',bottom:'#1d3557',hair:'#3b2a1c',style:'short',shoes:'#ffffff'});ME.userData.name='you';scene.add(ME);
+const TANK=new THREE.Group();{const tm=std('#9aa7b1',{metalness:.7,roughness:.3});TANK.add(cyl(.2,.2,1.3,tm,0,.65,0,24));TANK.add(sph(.2,tm,0,1.3,0,20));TANK.add(cyl(.05,.05,.15,std('#333'),0,1.52,0,10));
+ const nz=cyl(.025,.025,.3,std('#c0c6cc',{metalness:.9,roughness:.2}),.12,1.55,0,10);nz.rotation.z=-Math.PI/2.4;TANK.add(nz);TANK.add(box(.26,.12,.01,std('#ffffff'),0,.9,.2));}
+TANK.position.set(4.1,.2,2.9);scene.add(TANK);
+const B1=balloon('#e53935',.17);scene.add(B1);const S1=lines([[0,0]]);scene.add(S1);
+const PAPER=new THREE.Group();for(let k=0;k<2;k++){const p=box(.21,.003,.297,std('#fbfbf6',{roughness:.9}),0,-k*.02,0);p.rotation.x=Math.PI/2;PAPER.add(p);}scene.add(PAPER);
+const ARR=[...Array(7)].map(()=>{const a=arrow();scene.add(a);return a;});
+const BUNCH=cluster(520,1.5,1.3,.13,.2,3);BUNCH.userData.Ry=1.3;scene.add(BUNCH);const BS=lines([...Array(40)].map(()=>[0,0]));scene.add(BS);
+// ---------- Larry's lawn chair
+const CHAIR=new THREE.Group();{const al=std('#d7dbde',{metalness:.85,roughness:.25}),web=std('#2e7d32',{roughness:.7}),web2=std('#ffffff',{roughness:.7});
+ for(const x of [-.32,.32]){CHAIR.add(tube([v3(x,0,.35),v3(x,.42,.3),v3(x,.45,-.3),v3(x,1.1,-.42)],.02,al,20,6));CHAIR.add(tube([v3(x,0,-.3),v3(x,.42,.3)],.02,al,8,6));CHAIR.add(tube([v3(x,.65,.25),v3(x,.68,-.3)],.02,al,8,6));}
+ for(let k=0;k<6;k++)CHAIR.add(box(.64,.012,.08,k%2?web:web2,0,.44,.25-k*.1));for(let k=0;k<7;k++){const b=box(.64,.08,.012,k%2?web:web2,0,.5+k*.09,-.32-k*.015);b.rotation.x=-.15;CHAIR.add(b);}
+ CHAIR.add(cyl(.18,.18,.28,std('#1565c0'),.45,.2,0,16));// a jug of water ballast
+}
+const LARRY=human({top:'#c62828',bottom:'#5d4037',hair:'#6d4c41',style:'short',sleeves:'long',pants:true,glasses:true,shoes:'#3e2723'});LARRY.userData.name='larry';
+{const U=LARRY.userData;U.legs.forEach(l=>{l.up.rotation.x=-1.45;l.lo.rotation.x=1.35;});LARRY.position.set(0,-.38,.05);CHAIR.add(LARRY);}
+const WEATHER=new THREE.Group();const WB=[];{for(let i=0;i<45;i++){const a=i*2.4,r=.3+(i%5)*.42,y=3.4+Math.floor(i/9)*1.25+(i%3)*.3;const m=mesh(new THREE.SphereGeometry(1,20,16),phys(['#e8eef2','#fdfdfd','#e3f2fd'][i%3],{roughness:.2,clearcoat:.6,transparent:true,opacity:.92}),Math.cos(a)*r*1.6,y,Math.sin(a)*r*1.6);m.scale.set(.7,.78,.7);WEATHER.add(m);WB.push(m);}}
+CHAIR.add(WEATHER);const WL=lines(WB.map(()=>[0,0]));CHAIR.add(WL);setLines(WL,WB.map(b=>[v3(0,1.15,-.42),b.position.clone().add(v3(0,-1,0))]));
+scene.add(CHAIR);
+// high altitude props: cloud deck + airliner
+const DECK=new THREE.Group();{const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,emissive:'#ffffff',emissiveIntensity:.2});for(let i=0;i<70;i++){const s=mesh(new THREE.SphereGeometry(6+(i%5)*3,14,10),m,(rnd()-.5)*300,-70-rnd()*6,(rnd()-.5)*300);s.scale.y=.35;s.castShadow=false;s.userData.noOcc=true;DECK.add(s);}}scene.add(DECK);DECK.visible=false;
+const JET=new THREE.Group();{const w=std('#f4f6f8',{metalness:.3,roughness:.35}),b=std('#1e5aa8');const f=cyl(1.6,1.6,30,w,0,0,0,24);f.rotation.z=Math.PI/2;JET.add(f);const n=sph(1.6,w,15,0,0,20);n.scale.x=1.8;JET.add(n);const tl=mesh(new THREE.ConeGeometry(1.6,6,24),w,-18,0,0);tl.rotation.z=Math.PI/2;JET.add(tl);
+ JET.add(box(9,.3,34,w,0,-.6,0));JET.add(box(4,.25,12,w,-18,.4,0));const fin=box(4,6,.3,b,-18,3.4,0);fin.rotation.z=.35;JET.add(fin);for(const z of [-7,7]){const e=cyl(.9,.9,4,std('#9aa',{metalness:.6}),1.5,-1.6,z,16);e.rotation.z=Math.PI/2;JET.add(e);}
+ for(let k=0;k<14;k++)JET.add(box(.5,.4,.05,std('#123'),10-k*1.6,.5,1.58));JET.add(box(30,.4,.05,b,0,-.4,1.6));}
+JET.traverse(o=>o.userData.noOcc=true);scene.add(JET);JET.visible=false;
+// ---------- the house balloon cloud (8 million, drawn as 14,000)
+const CLOUDB=cluster(14000,18,26,.55,.85,7);CLOUDB.userData.Ry=26;HOUSE.add(CLOUDB);CLOUDB.position.set(0,38,0);
+const HR=lines([...Array(16)].map(()=>[0,0]),'#eeeeee');HOUSE.add(HR);
+setLines(HR,[...Array(16)].map((_,i)=>{const cx=(i%4-1.5)*3.6,cz=(Math.floor(i/4)-1.5)*2.4;return [v3(cx,8.3,cz),v3(cx*2.6,13.5,cz*2.6)];}));
+const TOWER=new THREE.Group();{const gm=new THREE.MeshStandardMaterial({color:'#9fd3ff',transparent:true,opacity:.28,roughness:.2});TOWER.add(mesh(new THREE.BoxGeometry(20,60,20),gm,0,30,0));for(let f=1;f<20;f++)TOWER.add(box(20.2,.15,20.2,std('#ffffff',{transparent:true,opacity:.5}),0,f*3,0));TOWER.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});}
+TOWER.position.set(-34,0,-8);scene.add(TOWER);
+const STAKE=new THREE.Group();STAKE.add(cyl(.05,.05,.6,std('#8d6e63'),0,.3,0,8));STAKE.position.set(6,.2,8.6);scene.add(STAKE);
+const ROPE=lines([[0,0]],'#d7ccc8');scene.add(ROPE);
+const SCIS=new THREE.Group();{const m=std('#e53935',{roughness:.4}),bl=std('#cfd8dc',{metalness:.9,roughness:.2});for(const s of [-1,1]){const b=box(.03,.22,.01,bl,0,.12,0);b.rotation.z=s*.25;SCIS.add(b);const h=mesh(new THREE.TorusGeometry(.04,.012,8,14),m,s*.03,-.03,0);SCIS.add(h);}}
+ME.userData.arms[1].hand.add(SCIS);SCIS.position.set(0,-.12,.03);SCIS.scale.setScalar(.75);
+const POPS=[...Array(30)].map(()=>{const s=mesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.8}),0,0,0);s.userData.noOcc=true;s.castShadow=false;scene.add(s);return s;});
+// ---------- shots: every person stays head-to-toe in frame
+const MEP=v3(3,.2,3.4);
+const houseY=t=>t<2.92?16:t<32.6?0:t<35.2?ease(clamp((t-32.6)/2.6))*22:t<38.74?22+ease(clamp((t-35.2)/3.54))*130:t<42.6?152-ease(clamp((t-38.74)/3.86))*140:12-ease(clamp((t-42.6)/1.6))*2;
+const houseX=t=>t<38.74?0:lerp(0,17,ease(clamp((t-38.74)/5)));
+const chairY=t=>t<16.9?0:t<20.28?ease(clamp((t-16.9)/3.38))*14:300;
+const HP=t=>v3(houseX(t),houseY(t),-8);
+const SH=[
+ {t0:0,t1:2.92,fn:(t,k)=>[v3(lerp(-34,-28,k),lerp(14,18,k),lerp(92,84,k)),v3(0,lerp(34,38,k),-8)],fov:52},
+ {t0:2.92,t1:5.62,p:[v3(5.3,1.45,8.6),v3(5.0,1.4,8.2)],l:[v3(3.5,1.15,3),v3(3.5,1.15,3)]},
+ {t0:5.62,t1:8.96,p:[v3(5.2,1.7,8.8),v3(4.6,1.8,8.6)],l:[v3(3.2,1.5,3.2),v3(3.2,1.55,3.2)]},
+ {t0:8.96,t1:12.6,p:[v3(6,2.2,11.6),v3(6,3.2,12.4)],l:[v3(3.2,1.9,3),v3(3.2,3.3,3)],cap:'top'},
+ {t0:12.6,t1:16.34,p:[v3(6.8,3.2,15),v3(6.2,3.6,15.8)],l:[v3(3,3.4,3.2),v3(3,3.8,3.2)],fov:46,cap:'top'},
+ {t0:16.34,t1:20.28,fn:(t,k)=>{const y=chairY(t);return [v3(-12+lerp(6,5,k),y+lerp(3,4,k),2+lerp(11.5,12.5,k)),v3(-12,y+4.2,2)];},fov:46},
+ {t0:20.28,t1:24.78,fn:(t,k)=>[v3(-12+lerp(6.5,5,k),303.5,2+lerp(11.5,10.5,k)),v3(-12,304,2)],fov:48},
+ {t0:24.78,t1:27.96,p:[v3(2,3.2,20),v3(1,3.6,18)],l:[v3(0,3.6,-6),v3(0,4,-6)],fov:46,cap:'low'},
+ {t0:27.96,t1:32.18,p:[v3(10,10,44),v3(8,26,122)],l:[v3(-10,12,-8),v3(-14,34,-8)],fov:52},
+ {t0:32.18,t1:35.2,fn:(t,k)=>[v3(14,lerp(3,4,k),24),v3(2,lerp(5,10.5,k),-4)],fov:56,cap:'top'},
+ {t0:35.2,t1:38.74,fn:(t,k)=>{const h=HP(t);return [h.clone().add(v3(34,lerp(4,12,k),70)),h.clone().add(v3(0,22,0))];},fov:50},
+ {t0:38.74,t1:41.8,fn:(t,k)=>{const h=HP(t);return [v3(22,6,22),h.clone().add(v3(0,20,0))];},fov:52},
+ {t0:41.8,t1:DUR,fn:(t,k)=>[v3(lerp(25.6,25.2,k),1.9,lerp(4.6,4.2,k)),v3(lerp(19,18.6,k),lerp(5.2,5.8,k),-5)],fov:64},
+];
+const LBL=[
+ [()=>B1.position.clone().add(v3(0,.55,0)),'<b>HELIUM</b> · 7× lighter than air',6.0,8.9],
+ [()=>B1.position.clone().add(v3(0,.55,0)),'1 balloon ≈ <b>10 g</b> = 📄📄',9.6,12.5],
+ [()=>v3(3,6.6,3.2),'<b>7,000</b> 🎈 for 70 kg',13.2,16.3],
+ [()=>v3(-10.6,301.2,2),'≈ <b>4.9 km</b> up ✈️',20.8,24.7],
+ [()=>HP(29).add(v3(0,78,0)),'<b>8,000,000</b> 🎈',29.0,32.1],
+ [()=>v3(-34,63,-8),'<b>20 STORIES</b> 🏢',29.8,32.1],
+ [t=>HP(t).add(v3(0,52,0)),'thin air → balloons <b>swell</b> 💥',35.8,38.7],
+];
+const ST=stage({SH,WORDS:window.WORDS||[],LBL,CARDS:[['c1',16.5,20.2],['c2',25.0,27.9]],BOOMS:[TS[0]+.05,32.6,35.9]});
+const U=ME.userData;
+window.setTime=function(t){window.__t=t;
+ // --- you
+ ME.visible=t<16.34||(t>=24.78&&t<35.2);ME.position.copy(MEP);ME.rotation.set(0,.25,0);
+ U.arms.forEach(a=>{a.up.rotation.set(0,0,0);a.lo.rotation.set(0,0,0);});U.legs.forEach(l=>{l.up.rotation.set(0,0,0);l.lo.rotation.set(0,0,0);});U.head.rotation.set(0,0,0);
+ SCIS.visible=false;
+ if(t<5.62){ME.rotation.y=.9;U.arms[1].up.rotation.x=-1.1;U.arms[1].lo.rotation.x=-.5;U.head.rotation.y=.2;}// at the nozzle
+ else if(t<9.3){U.arms[1].up.rotation.x=-.5;U.arms[1].up.rotation.z=-.3;U.arms[1].lo.rotation.x=-1.0;U.head.rotation.x=-.25;}// holding the string
+ else if(t<12.6){U.head.rotation.x=-.5;U.arms[0].up.rotation.z=.4;U.arms[1].up.rotation.z=-.4;}// watching it rise
+ else if(t<16.34){const lift=clamp((t-14.2)/2)*.35;ME.position.y=.2+lift;U.arms[1].up.rotation.z=-2.7;U.arms[0].up.rotation.z=2.7;U.head.rotation.x=-.35;U.legs[0].up.rotation.x=lift?.25*Math.sin(t*6):0;U.legs[1].up.rotation.x=lift?-.25*Math.sin(t*6):0;}
+ else if(t<32.18){ME.position.set(2.2,.2,4.5);ME.rotation.y=-.2;U.arms[1].up.rotation.z=-.4;}
+ else{ME.position.set(6.8,.2,9.3);ME.rotation.y=-.5;SCIS.visible=t<33.2;U.arms[1].up.rotation.x=t<32.7?-1.2:0;U.arms[1].up.rotation.z=t<32.7?-.3:-2.6;U.arms[0].up.rotation.z=t>32.7?2.6:0;U.head.rotation.x=t>32.7?-.45:0;}
+ face(ME,t,false,1);
+ // --- single balloon
+ B1.visible=t>=2.92&&t<12.6;PAPER.visible=t>=8.96&&t<12.6;S1.visible=B1.visible;
+ const hand=U.arms[1].hand.localToWorld(v3(0,-.1,0));
+ if(t<5.62){const g=clamp((t-3.2)/2.2);B1.children.forEach(c=>c.scale.setScalar(c===B1.children[0]?.03+.14*g:.2+.8*g));B1.position.copy(TANK.localToWorld(v3(.3,1.62+.17*g,0)));B1.rotation.z=-.6*(1-g);}
+ else{B1.children[0].scale.setScalar(.17);B1.children[1].scale.setScalar(1);B1.rotation.z=Math.sin(t*1.5)*.08;
+  if(t<9.3)B1.position.copy(hand).add(v3(.55,1.25,0));else{const r=t-9.3;B1.position.copy(hand).add(v3(.55+r*.05,1.25+r*.32,0));}}
+ const knot=B1.position.clone().add(v3(0,-.24,0));
+ if(t<9.3)setLines(S1,[[knot,t<5.62?knot:hand]]);else{const pp=B1.position.clone().add(v3(0,-.9,0));PAPER.position.copy(pp);PAPER.rotation.y=t;setLines(S1,[[knot,pp]]);}
+ ARR.forEach((a,i)=>{a.visible=t>=5.9&&t<8.96;if(!a.visible)return;const ang=i/7*Math.PI*2;const big=i==0;const c=B1.position;
+  if(big){a.position.copy(c).add(v3(.35,-.85,0));a.rotation.set(0,0,0);a.scale.setScalar(.9);}else{a.position.copy(c).add(v3(Math.cos(ang)*.6,Math.sin(ang)*.6+.05,0));a.rotation.set(0,0,ang+Math.PI/2);a.scale.setScalar(.45);}});
+ // --- the 7000 bunch
+ BUNCH.visible=t>=12.6&&t<16.34;if(BUNCH.visible){const g=clamp((t-12.7)/1.4);layCluster(BUNCH,g);BUNCH.position.copy(ME.position).add(v3(0,5.2,0));
+  const hh=U.arms[1].hand.localToWorld(v3(0,-.05,0));setLines(BS,BUNCH.userData.D.slice(0,40).map(d=>[hh,BUNCH.position.clone().add(d.p).add(v3(0,-.2,0))]));BS.visible=g>.3;}else BS.visible=false;
+ // --- Larry
+ CHAIR.visible=t>=16.34&&t<24.78;CHAIR.position.set(-12,.2+chairY(t),2);CHAIR.rotation.set(Math.sin(t*.9)*.04,.35+Math.sin(t*.4)*.1,Math.sin(t*1.1)*.04);
+ {const L=LARRY.userData;L.arms[0].up.rotation.z=t>18?.9+Math.sin(t*3)*.3:.3;L.arms[1].up.rotation.z=t>18?-.9-Math.sin(t*3)*.3:-.3;L.head.rotation.x=t>=20.28?.15:-.2;face(LARRY,t,false,3);}
+ DECK.visible=JET.visible=t>=20.28&&t<24.78;DECK.position.set(-12,300,2);JET.position.set(-12+lerp(-140,140,clamp((t-20.6)/4)),292,-48);
+ // --- house + cloud
+ const hy=houseY(t);HOUSE.position.set(houseX(t),.2+hy,-8);HOLE.visible=t>=32.6||t<2.92;
+ CLOUDB.visible=HR.visible=t>=27.96||t<2.92;if(CLOUDB.visible){const g=t<2.92?1:clamp((t-28.2)/2.4);const sw=t<35.2?1:1+clamp((t-35.2)/3)*.55;const popT=t<36?-1:clamp((t-36)/5.5)*.82;const alive=layCluster(CLOUDB,g,sw,popT);}
+ TOWER.visible=t>=28.6&&t<32.18;TOWER.scale.y=ease(clamp((t-28.6)/1));
+ POPS.forEach((p,i)=>{const ph=((t*2.3+i*.37)%1);p.visible=t>=36&&t<41.8&&ph<.25;if(!p.visible)return;const d=CLOUDB.userData.D[(i*397+Math.floor(t*2.3+i*.37)*53)%CLOUDB.userData.D.length];p.position.copy(HOUSE.position).add(CLOUDB.position).add(d.p.clone().multiplyScalar(1.4));p.scale.setScalar(.4+ph*6);p.material.opacity=.8*(1-ph*4);});
+ // rope from the stake to the house
+ ROPE.visible=t>=27.96&&t<32.75;setLines(ROPE,[[STAKE.position.clone().add(v3(0,.5,0)),HOUSE.localToWorld(v3(1.6,.6,4.0))]]);
+ const s0=ST.shot(t);
+ // --- neighbor
+ {const N=NP.neigh.userData;const sit=t>=38.74;
+  if(sit){const nw=NP.neigh.getWorldPosition(v3(0,0,0));NP.neigh.rotation.set(0,Math.atan2(camera.position.x-nw.x,camera.position.z-nw.z)-NP.float.rotation.y,0);NP.neigh.position.set(.1,-.72,.15);N.legs.forEach(l=>{l.up.rotation.set(-1.5,0,0);l.lo.rotation.set(.1,0,0);});N.head.rotation.set(-.35,0,0);N.arms.forEach((a,j)=>{a.up.rotation.set(0,0,(j?-1:1)*(.5+Math.sin(t*9)*.1));a.lo.rotation.set(-.6,0,0);});}
+  else{NP.neigh.rotation.set(-Math.PI/2,0,0);NP.neigh.position.set(0,.12,.95);N.legs.forEach(l=>{l.up.rotation.set(0,0,0);l.lo.rotation.set(0,0,0);});N.head.rotation.set(-.1,0,0);N.arms.forEach((a,j)=>{a.up.rotation.set(0,0,j?-.25:.25);a.lo.rotation.set(0,0,0);});}
+  face(NP.neigh,t,false,5);NP.neigh.userData.name='neighbor';}
+ NP.float.position.set(-1+Math.sin(t*.4)*.4,.4+Math.sin(t*1.6)*.03,Math.cos(t*.3)*.3);NP.float.rotation.y=.9;
+ // fog + sky follow the camera so the sky stays clean at altitude
+ const s=ST.shot(t);SKY.position.copy(camera.position);CLOUDS.position.set(camera.position.x,camera.position.y*0+Math.max(0,camera.position.y-60),camera.position.z);
+ composer.render();ST.ui(t);};
+window.DUR=DUR;finish();
+</script>
+</body>
+</html>

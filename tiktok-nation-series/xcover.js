@@ -16,6 +16,7 @@ const server = http.createServer((req, res) => {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await page.goto(`http://localhost:8899/${page_}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
+  if (process.env.PITCH) await page.evaluate(v => { window.__PITCH = v; }, Number(process.env.PITCH));
   await page.evaluate(t => window.setTime(t), Number(t));
   await page.evaluate(([t1, t2, sub, pill]) => {
     document.getElementById('ui').style.display = 'none';
