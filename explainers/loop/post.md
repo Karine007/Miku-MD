@@ -40,3 +40,26 @@ Front row or back row on a loop? 🎢👇
 - Early circular loops (e.g. the Flip Flap Railway, Coney Island, 1895) produced very high forces; often quoted as up to about 12 g.
 - Modern loops use a teardrop (clothoid) shape: tight at the top, wide at the bottom, so forces stay gentler.
 - Riders feel roughly 4–5 g at the bottom of a modern loop and close to weightless near the top.
+
+## YouTube Shorts (made to match your channel analytics advice)
+
+- **Hook (0–2.4 s):** a big question is burned in from the very first frame, so viewers see a reason to stay before they can swipe.
+- **Length:** 46 s, inside the 45–60 s target, so more people watch to the end and replays count.
+- **Ending:** a "NEXT ▶" card for the next video, so viewers have a reason to come back.
+
+**Title (copy-paste):** Why you DON'T fall out upside down on a roller coaster 🎢 (the bucket trick)
+
+**Description:**
+```
+At the top of a loop you're upside down… so why don't you fall? It's the same trick as swinging a bucket of water over your head 🪣🎢
+Next: what happens if lightning hits your pool ⚡
+#shorts #rollercoaster #physics #explained #science
+```
+
+**Pinned comment:**
+```
+Front row or back row? 🎢
+Watch how a whole roller coaster gets built 👉 https://youtube.com/shorts/Y1k3NSUt7P0
+```
+
+**Related video** (set it in YouTube Studio → Shorts → Related video): how to build a roller coaster (Y1k3NSUt7P0)

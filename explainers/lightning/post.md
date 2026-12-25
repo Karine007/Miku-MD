@@ -42,3 +42,26 @@ Did you know: if you can HEAR thunder, you're close enough to be struck ⚡ Shar
 - Flash-to-bang: count the seconds between the flash and the thunder, then divide by 3 for kilometres (or by 5 for miles).
 - NWS rule: 'When thunder roars, go indoors.' If you can hear thunder, you're within striking distance. Wait 30 minutes after the last thunder before going back outside.
 - Lightning strikes Earth about 40–50 times per second (around 1.4 billion flashes per year).
+
+## YouTube Shorts (made to match your channel analytics advice)
+
+- **Hook (0–2.4 s):** a big question is burned in from the very first frame, so viewers see a reason to stay before they can swipe.
+- **Length:** 43 s, inside the 45–60 s target, so more people watch to the end and replays count.
+- **Ending:** a "NEXT ▶" card for the next video, so viewers have a reason to come back.
+
+**Title (copy-paste):** Lightning hits your pool while you swim ⚡ What really happens (300 million volts)
+
+**Description:**
+```
+300 million volts, 30,000 °C… and the one rule that keeps you safe: if you hear thunder, get out ⚡🏊
+Next: 8 million balloons vs. your house 🎈
+#shorts #lightning #safety #explained #science
+```
+
+**Pinned comment:**
+```
+If you can HEAR thunder, you're close enough to be struck ⚡ Share this with the friend who keeps swimming.
+Where would you hide from a storm? Watch how an underground bunker is built 👉 https://youtube.com/shorts/OmPK8AjjY4g
+```
+
+**Related video** (set it in YouTube Studio → Shorts → Related video): how to build an underground bunker (OmPK8AjjY4g)

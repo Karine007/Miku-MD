@@ -41,3 +41,26 @@ How many balloons would YOU need? Drop your weight in kg ÷ 0.01 👇🎈
 - On 2 July 1982, Larry Walters flew a lawn chair tied to 45 helium weather balloons to about 4.9 km (16,000 ft) over Long Beach, California, and was reported by airline pilots.
 - A typical single-family house weighs roughly 80 tonnes (estimates vary widely); 80,000 kg ÷ 10 g = 8 million balloons.
 - Higher up, air pressure drops, so balloons expand and eventually burst, which reduces lift.
+
+## YouTube Shorts (made to match your channel analytics advice)
+
+- **Hook (0–2.4 s):** a big question is burned in from the very first frame, so viewers see a reason to stay before they can swipe.
+- **Length:** 44 s, inside the 45–60 s target, so more people watch to the end and replays count.
+- **Ending:** a "NEXT ▶" card for the next video, so viewers have a reason to come back.
+
+**Title (copy-paste):** 8 MILLION balloons to lift ONE house? 🎈🏠 A man really flew a lawn chair 5 km up
+
+**Description:**
+```
+One party balloon lifts about 10 grams. So how many would it take to lift your whole house? 🏠🎈
+Next: why you DON'T fall out of a roller coaster loop 🎢
+#shorts #physics #explained #balloons #science
+```
+
+**Pinned comment:**
+```
+How many balloons would YOU need? (your weight in kg × 100) 🎈
+This one's 20 stories tall… here's how a skyscraper is built 👉 https://youtube.com/shorts/K8ehomm8Ts8
+```
+
+**Related video** (set it in YouTube Studio → Shorts → Related video): how to build a sky scraper (K8ehomm8Ts8)
