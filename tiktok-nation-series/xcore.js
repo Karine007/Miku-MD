@@ -174,6 +174,21 @@ function neighborPool(x,z){const NP=new THREE.Group();NP.position.set(x,0,z);sce
  {const st=std('#d7dbde',{metalness:.95,roughness:.18});for(const zz of [-.3,.3])NP.add(tube([v3(4,.3,zz),v3(4.3,.8,zz),v3(4.5,.8,zz),v3(4.5,.25,zz)],.025,st,16,6));}
  lounger(-3.5,-3.9,0,NP,.32);lounger(-2.3,-3.9,0,NP,.32);const F=floatie();F.position.set(-1,.4,0);NP.add(F);
  const neigh=human({skin:'#f0c8a8',hair:'#c9a86a',bare:true,bottom:'#ff9f1c',sun:true});neigh.rotation.x=-Math.PI/2;neigh.position.set(0,.12,.95);F.add(neigh);return {g:NP,float:F,neigh};}
+// ---------- a pool/pond sunk into the ground (lawn slabs around a real hole), returns {water,WTOP,deck}
+function pit(PW,PD,PH,{x=0,z=0,ground=null,deck='#e9e3d6',wall=null,bottom=null,rim=.25,trim='#1f6fa8',water='#2fb8e2',opacity=.62,R=80}={}){
+ const G=new THREE.Group();G.position.set(x,0,z);scene.add(G);const gM=ground||tset(TX.grass,12,12,{roughness:1});const E=1.4;
+ for(const [w,d,xx,zz] of [[2*R,R,0,-PD/2-E-R/2],[2*R,R,0,PD/2+E+R/2],[R-PW/2-E,PD+2*E,-(R+PW/2+E)/2,0],[R-PW/2-E,PD+2*E,(R+PW/2+E)/2,0]])G.add(box(w,.2,d,gM,xx,.1,zz));
+ const pv=deck&&deck.isMaterial?deck:tset(TX.paver,5,3,{color:deck});for(const [w,d,xx,zz] of [[PW+2*E,E,0,-PD/2-E/2],[PW+2*E,E,0,PD/2+E/2],[E,PD,-PW/2-E/2,0],[E,PD,PW/2+E/2,0]])G.add(box(w,.1,d,pv,xx,rim,zz));
+ const wl=wall||std('#6fc3ea',{map:TX.tile.map,normalMap:TX.tile.normal});const bt=bottom||wl;G.add(box(PW,.1,PD,bt,0,-PH,0));
+ G.add(box(PW,PH+.3,.05,wl,0,-PH/2+.1,-PD/2));G.add(box(PW,PH+.3,.05,wl,0,-PH/2+.1,PD/2));G.add(box(.05,PH+.3,PD,wl,-PW/2,-PH/2+.1,0));G.add(box(.05,PH+.3,PD,wl,PW/2,-PH/2+.1,0));
+ if(trim){G.add(box(PW,.1,.08,std(trim),0,.22,-PD/2+.04));G.add(box(PW,.1,.08,std(trim),0,.22,PD/2-.04));}
+ const W=box(PW-.02,PH,PD-.02,std(water,{transparent:true,opacity,roughness:.04,metalness:.1,normalMap:ripple.normal,normalScale:new THREE.Vector2(.5,.5)}),0,-PH/2+.12,0);W.userData.noOcc=true;W.castShadow=false;G.add(W);
+ return {g:G,water:W,WTOP:.12};}
+// ---------- simple pose helpers
+function reset(h){const W=h.userData;W.arms.forEach(a=>{a.up.rotation.set(0,0,0);a.lo.rotation.set(0,0,0);});W.legs.forEach(l=>{l.up.rotation.set(0,0,0);l.lo.rotation.set(0,0,0);});W.head.rotation.set(0,0,0);h.rotation.set(0,0,0);h.rotation.order='XYZ';}
+function walk(h,ph,amp=.5){const W=h.userData;W.legs[0].up.rotation.x=Math.sin(ph)*amp;W.legs[1].up.rotation.x=-Math.sin(ph)*amp;W.legs[0].lo.rotation.x=Math.max(0,-Math.sin(ph))*.6;W.legs[1].lo.rotation.x=Math.max(0,Math.sin(ph))*.6;W.arms[0].up.rotation.x=-Math.sin(ph)*amp*.8;W.arms[1].up.rotation.x=Math.sin(ph)*amp*.8;}
+function run(h,ph){const W=h.userData;const s=Math.sin(ph);W.legs[0].up.rotation.x=-s*.95;W.legs[1].up.rotation.x=s*.95;W.legs[0].lo.rotation.x=.25+Math.max(0,s)*1.3;W.legs[1].lo.rotation.x=.25+Math.max(0,-s)*1.3;
+ W.arms[0].up.rotation.set(s*.9,0,.12);W.arms[1].up.rotation.set(-s*.9,0,-.12);W.arms.forEach(a=>a.lo.rotation.set(-1.35,0,0));W.head.rotation.x=.12;return Math.abs(Math.cos(ph))*.09;}
 // ---------- QA: is every character fully on screen, unhidden, facing us, not under captions?
 const _cr=composer.render.bind(composer);composer.render=(...a)=>{if(window.__PITCH)camera.rotateX(window.__PITCH);if(!window.__NORENDER)_cr(...a);};
 const _rc=new THREE.Raycaster();
@@ -214,4 +229,4 @@ function stage({SH,WORDS,LBL=[],CARDS=[],BOOMS=[]}){const CAPS=makeCaps(WORDS);
    let fl=0;for(const ct of window.CUTS){if(ct>0&&t>=ct&&t<ct+.1)fl=.3*(1-(t-ct)/.1);}$('flash').style.opacity=fl;}};}
 function finish(){window.__T2={camera,renderer,scene};document.fonts.ready.then(()=>{window.setTime(0);window.READY=true;});}
 export {SKY,CLOUDS,THREE,$,clamp,ease,easeOut,lerp,v3,PR,renderer,scene,camera,sun,composer,bloom,gtao,std,phys,mesh,box,rbox,cyl,sph,tube,rnd,texSet,speckle,TX,tset,ripple,
- limbSeg,human,face,HUMANS,diver,swim,house,tree,shrub,lounger,grassField,fenceRun,floatie,neighborPool,proj,popAt,makeCaps,stage,finish,RoundedBoxGeometry};
+ limbSeg,human,face,HUMANS,diver,swim,house,tree,shrub,lounger,grassField,fenceRun,floatie,neighborPool,pit,reset,walk,run,proj,popAt,makeCaps,stage,finish,RoundedBoxGeometry};
