@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+  <div class="card" id="c1" style="top:260px"><div class="a">ABOUT 250 BC</div><div class="b">ARCHIMEDES' PRINCIPLE</div><div class="c">push from the water = weight of the water you moved</div></div>
+  <div class="card" id="c2" style="top:240px"><div class="a">A GIANT CRUISE SHIP</div><div class="b">~100,000 TONS</div><div class="c">as heavy as 60,000+ cars · longer than 3 football fields</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,v3,scene,camera,composer,std,box,human,face,tset,TX,stage,finish} from './xcore.js';
+scene.add(box(40,.2,40,tset(TX.grass,9,9,{roughness:1}),0,-.1,0));
+const A=human({top:'#e53935',bottom:'#1d3557',style:'short'});A.position.set(-1.1,0,0);A.rotation.y=.3;scene.add(A);
+const B=human({skin:'#8d5a3b',top:'#ffd54a',bottom:'#2a9d8f',hair:'#111',style:'curly',eyes:'#2b1a10',shoes:'#e63946'});B.position.set(0,0,.3);scene.add(B);
+const C=human({skin:'#f0c8a8',top:'#7b2cbf',bottom:'#264653',hair:'#c9a86a',style:'long',pants:true,sleeves:'long',glasses:true});C.position.set(1.1,0,0);C.rotation.y=-.3;scene.add(C);
+B.userData.arms[1].up.rotation.z=2.5;B.userData.arms[1].lo.rotation.z=.4;A.userData.arms[0].up.rotation.x=-.6;A.userData.arms[0].lo.rotation.x=-1.2;
+window.DUR=2;window.CAPTION_TIMES=[];window.CUTS=[0];window.BOOMS=[];
+window.setTime=t=>{const close=t>=1;camera.position.set(close?.4:0,close?1.6:1.1,close?2.6:5.6);camera.lookAt(close?0:0,close?1.2:.95,0);camera.fov=42;camera.updateProjectionMatrix();face(B,t,true);face(A,t);face(C,t);composer.render();};
+finish();
+</script></body></html>

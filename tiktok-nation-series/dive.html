@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+    <div class="card" id="c1" style="top:250px"><div class="a">WORLD RECORD · 2015</div><div class="b">58.8 METERS</div><div class="c">Laso Schaller · hit the water at ≈ 123 km/h</div></div>
+  <div class="card" id="c2" style="top:250px"><div class="a">⚠️ SAFETY</div><div class="b">NEVER DIVE INTO SHALLOW WATER</div><div class="c">check the depth · go in feet first</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script src="dive_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {SKY,CLOUDS,THREE,$,clamp,ease,easeOut,lerp,v3,scene,camera,sun,composer,std,phys,mesh,box,rbox,cyl,sph,tube,rnd,TX,tset,ripple,
+ human,face,house,tree,shrub,lounger,grassField,fenceRun,floatie,neighborPool,pit,reset,walk,run,stage,finish} from './xcore.js';
+const TS=[0.0, 2.4, 4.6, 8.62, 12.44, 16.62, 20.82, 24.64, 26.9, 30.28, 33.74, 36.74, 41.04];const DUR=45.0;
+const F=(i,k)=>TS[i]+((TS[i+1]??DUR)-TS[i])*k;const G=9.8;
+// ---------- deep backyard pool (5.5 m) + diving tower
+const PW=10,PD=7,PH=5.5;const P=pit(PW,PD,PH,{water:'#1488c4',opacity:.72});const WTOP=P.WTOP;
+grassField(26000,-34,34,-26,22,(x,z)=>(Math.abs(x)<PW/2+1.6&&Math.abs(z)<PD/2+1.6)||(z<-11&&Math.abs(x)<9)||(x>17&&x<31&&z>-8&&z<4)||(x<-7&&x>-12&&Math.abs(z)<3));
+house(14,9,6.4,2,-17);tree(-20,-10,1.3);tree(-24,8,1.1);tree(13,13,1);shrub(-4,-12.2,1);shrub(7,-12.2,1);fenceRun(-36,-26,36,-26);fenceRun(16,-26,16,18);
+// depth ruler on the back wall
+{const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,128,1024);x.fillStyle='#d32f2f';for(let m=0;m<=5;m++){const y=Math.round(m/5.5*1024);x.fillRect(0,y,128,10);x.font='900 64px Nunito,sans-serif';x.fillText(m+'m',20,y+76);}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const r=box(.55,PH,.02,std('#ffffff',{map:t}),-1.4,WTOP-PH/2,-PD/2+.05);scene.add(r);}
+const TX0=-PW/2-2.6,TIP=-PW/2+.9;// tower x, platform tip x
+const TOWER=new THREE.Group();scene.add(TOWER);const stM=std('#eceff1',{metalness:.6,roughness:.35}),blM=std('#1e5aa8',{metalness:.4,roughness:.4});
+function towerTo(h){TOWER.clear();for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])TOWER.add(cyl(.09,.09,h,stM,TX0+x,h/2,z,8));
+ for(let y=2.5;y<h;y+=2.5){TOWER.add(box(2.1,.07,.07,stM,TX0,y,-1));TOWER.add(box(2.1,.07,.07,stM,TX0,y,1));TOWER.add(box(.07,.07,2.1,stM,TX0-1,y,0));TOWER.add(box(.07,.07,2.1,stM,TX0+1,y,0));
+  const d=box(2.8,.05,.05,stM,TX0,y-1.25,-1);d.rotation.z=.9;TOWER.add(d);const d2=box(2.8,.05,.05,stM,TX0,y-1.25,1);d2.rotation.z=-.9;TOWER.add(d2);}
+ for(const y of [10,27,h>40?58.8:-1]){if(y<0)continue;const L=TIP-TX0+1.1;TOWER.add(box(L,.2,1.6,blM,TX0+L/2-1.1,y,0));TOWER.add(box(L,.05,.05,stM,TX0+L/2-1.1,y+1,-.78));TOWER.add(box(L,.05,.05,stM,TX0+L/2-1.1,y+1,.78));
+  const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='#1e5aa8';x.fillRect(0,0,256,96);x.fillStyle='#fff';x.font='900 70px Nunito,sans-serif';x.textAlign='center';x.fillText((y===58.8?'58.8':y)+' m',128,74);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  TOWER.add(box(1.4,.5,.03,std('#fff',{map:t}),TX0,y-.45,.82));}
+ TOWER.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noOcc=true;}});}
+let TH=27.5;towerTo(TH);
+const GHOST=new THREE.Group();{const gm=new THREE.MeshStandardMaterial({color:'#9fd3ff',transparent:true,opacity:.25,roughness:.2});GHOST.add(mesh(new THREE.BoxGeometry(8,27,8),gm,0,13.5,0));for(let f=1;f<9;f++)GHOST.add(box(8.1,.12,8.1,std('#ffffff',{transparent:true,opacity:.6}),0,f*3,0));GHOST.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});}
+GHOST.position.set(-17,0,-4);scene.add(GHOST);
+// neighbor's yard: shallow pool, roof diving board
+const NP=neighborPool(24,-2);const NB=NP.neigh;NB.userData.name='neighbor';
+const NH=house(13,8,6,24,-14,'#f4efe2');const BOARD=new THREE.Group();BOARD.add(box(.6,.1,3.2,std('#1e88e5'),0,0,0));BOARD.add(box(.5,.5,.5,std('#cfd8dc'),0,-.3,-1.3));BOARD.position.set(24,6.9,-9.2);scene.add(BOARD);
+const SIGNT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=192;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,192);x.fillStyle='#d32f2f';x.fillRect(0,0,256,60);x.fillStyle='#fff';x.font='900 44px Nunito,sans-serif';x.textAlign='center';x.fillText('NO DIVING',128,46);x.fillStyle='#16181c';x.font='900 80px Nunito,sans-serif';x.fillText('1.2 m',128,150);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const NSIGN=new THREE.Group();NSIGN.add(cyl(.04,.04,1.4,std('#9e9e9e'),0,.7,0,8));NSIGN.add(box(.8,.6,.03,std('#fff',{map:SIGNT}),0,1.55,0));NSIGN.position.set(20.6,.32,1.9);NSIGN.rotation.y=.35;scene.add(NSIGN);
+// ---------- people
+const ME=human({skin:'#d9a27c',bare:true,bottom:'#e53935',hair:'#2b1d14',style:'short',shoes:'#c98f6a'});ME.userData.name='you';scene.add(ME);const U=ME.userData;
+// splash + displaced water balls + force arrows
+const SPL=[...Array(48)].map((_,i)=>{const m=sph(.09,std('#bfe9ff',{transparent:true,opacity:.9,roughness:.05}),0,0,0,8);m.userData.noOcc=true;m.castShadow=false;scene.add(m);return {m,a:i*2.39996,v:3+(i%6)*.9,r:.4+(i%7)*.3};});
+function splash(c,t,t0,big=1){const k=t-t0;SPL.forEach(s=>{s.m.visible=k>0&&k<1.4;if(!s.m.visible)return;s.m.position.set(c.x+Math.cos(s.a)*s.r*k*1.4*big,c.y+s.v*big*k-4.9*k*k,c.z+Math.sin(s.a)*s.r*k*1.4*big);s.m.scale.setScalar(big);if(s.m.position.y<WTOP-.05)s.m.visible=false;});}
+const MOL=[...Array(24)].map((_,i)=>{const m=sph(.16,std('#4fc3f7',{roughness:.2,emissive:'#0288d1',emissiveIntensity:.3}),0,0,0,12);m.userData.noOcc=true;scene.add(m);return m;});
+function arrow(c){const g=new THREE.Group();const m=std(c,{emissive:c,emissiveIntensity:.55});g.add(cyl(.05,.05,1,m,0,.5,0,10));g.add(mesh(new THREE.ConeGeometry(.13,.3,12),m,0,1.12,0));g.traverse(o=>{o.userData.noOcc=true;o.castShadow=false;});scene.add(g);return g;}
+const A1=arrow('#ffd54a'),A2=arrow('#ff7043');
+const SPD=document.createElement('div');SPD.className='lbl';SPD.style.cssText='position:absolute;left:540px;top:330px;transform:translate(-50%,-50%);font-size:60px;padding:10px 30px;opacity:0';$('ui').appendChild(SPD);
+// ---------- dive helpers
+const ENTRY=v3(TIP-.5,WTOP,0);
+function pose(mode,t){reset(ME);if(mode==='feet'){U.arms[0].up.rotation.set(0,0,.06);U.arms[1].up.rotation.set(0,0,-.06);}
+ else if(mode==='head'){U.arms[0].up.rotation.set(0,0,3.0);U.arms[1].up.rotation.set(0,0,-3.0);}
+ else if(mode==='edge'){U.arms[0].up.rotation.set(0,0,.35);U.arms[1].up.rotation.set(0,0,-.35);U.head.rotation.x=.45;}}
+// returns height above water for a fall from h starting at t0 (real physics), and speed km/h
+const fallY=(h,t0,t)=>{const k=Math.max(0,t-t0);return {y:Math.max(-3,h-.5*G*k*k),v:Math.min(Math.sqrt(2*G*h),G*k)*3.6,k};};
+// ---------- shots
+const MEc=()=>ME.position.clone().add(v3(0,1,0));
+const SH=[
+ {t0:TS[0],t1:TS[1],fn:(t,k)=>{const y=ME.position.y;return [v3(TIP+7,y+1.0,10),v3(TIP-1,y-.6,0)];},fov:58},
+ {t0:TS[1],t1:TS[2],p:[v3(8.8,2.4,7.6),v3(8.6,2.2,7.2)],l:[v3(4.0,.9,1.2),v3(4.0,.7,1.2)],fov:48},
+ {t0:TS[2],t1:TS[3],fn:(t,k)=>{const y=Math.max(1.2,ME.position.y);return [v3(TIP+5.4,y+1.4,9.6),v3(TIP-.6,y+.2,0)];},fov:50},
+ {t0:TS[3],t1:TS[4],p:[v3(12,12,44),v3(14,14,48)],l:[v3(-8,14,-2),v3(-8,14.5,-2)],fov:52,cap:'low'},
+ {t0:TS[4],t1:TS[5],fn:(t,k)=>{const c=MEc();return [c.clone().add(v3(4.2,.8,6.4)),c];},fov:50},
+ {t0:TS[5],t1:TS[6],p:[v3(TIP+3.8,1.6,6.6),v3(TIP+3.5,1.5,6.2)],l:[v3(TIP-.5,1.4,0),v3(TIP-.5,1.2,0)],fov:46},
+ {t0:TS[6],t1:TS[7],p:[v3(TIP+3.2,3.4,5.2),v3(TIP+3.0,3.2,5.0)],l:[v3(TIP-.5,.3,0),v3(TIP-.5,.3,0)],fov:46},
+ {t0:TS[7],t1:TS[8],p:[v3(TIP+3.2,3.4,5.2),v3(TIP+3.0,3.4,5.0)],l:[v3(TIP-.5,.6,0),v3(TIP-.5,.6,0)],fov:46,cap:'low'},
+ {t0:TS[8],t1:TS[9],p:[v3(TIP+3.4,3.6,5.4),v3(TIP+3.2,3.2,5.0)],l:[v3(TIP-.8,-2.2,-1.5),v3(TIP-.8,-2.6,-1.5)],fov:50},
+ {t0:TS[9],t1:TS[10],p:[v3(18,24,74),v3(20,30,86)],l:[v3(-8,24,-2),v3(-8,30,-2)],fov:52,cap:'low'},
+ {t0:TS[10],t1:TS[11],fn:(t,k)=>{const c=MEc();return [c.clone().add(v3(4.6,.6,7)),c];},fov:50},
+ {t0:TS[11],t1:TS[12],p:[v3(19.0,2.4,9.4),v3(18.8,2.3,9.0)],l:[v3(21.6,2.3,1.8),v3(21.6,2.2,1.8)],fov:50,cap:'low'},
+ {t0:TS[12],t1:DUR,p:[v3(27.8,2.8,5.2),v3(27.6,2.8,4.9)],l:[v3(23.4,3.6,-5),v3(23.4,3.6,-5)],fov:60,cap:'top'},
+];
+const LBL=[
+ [()=>ME.position.clone().add(v3(0,2.6,0)),'from the edge: easy 👌',F(1,.2),F(1,.98)],
+ [()=>v3(TIP-1.6,11.2,0),'<b>10 m</b> · Olympic',F(2,.05),F(2,.98)],
+ [()=>v3(-10,29.5,-2),'<b>27 m</b> = 9 stories 🏢',F(3,.2),F(3,.98)],
+ [()=>v3(TIP+.9,1.2,0),'<b>feet first</b>',F(5,.15),F(5,.98)],
+ [()=>v3(TIP-.5,2.2,0),'water can\'t move out fast enough 🌊',F(6,.15),F(6,.98)],
+ [()=>v3(TIP-.5,3.0,0),'2× the speed = <b>4×</b> the push',F(7,.1),F(7,.98)],
+ [()=>v3(-1.4,1.0,-PD/2+.2),'at least <b>5 m</b> deep',F(8,.2),F(8,.98)],
+];
+const ST=stage({SH,WORDS:window.WORDS||[],LBL,CARDS:[['c1',F(9,.25),F(9,.98)],['c2',F(11,.05),F(11,.98)]],BOOMS:[F(1,.35),TS[4]+2.9,F(10,.85)]});
+const DRIVE=[[2,5.6,10,'head'],[4,TS[4]+.5,27,'feet'],[10,TS[10]+.3,58.8,'feet']];// line, start, height, mode
+window.setTime=function(t){window.__t=t;
+ // tower grows for the record
+ const want=t>=F(9,.05)&&t<TS[11]?lerp(27.5,59.3,ease(clamp((t-F(9,.05))/1.6))):27.5;if(Math.abs(want-TH)>.3||(want===27.5&&TH!==27.5)){TH=want;towerTo(TH);}
+ GHOST.visible=t>=TS[3]&&t<TS[4];GHOST.scale.y=ease(clamp((t-TS[3]-.3)/.8));
+ SPL.forEach(s=>s.m.visible=false);MOL.forEach(m=>m.visible=false);A1.visible=A2.visible=false;SPD.style.opacity=0;
+ ME.visible=true;let spd=null;P.water.material.opacity=t>=TS[8]&&t<TS[9]?.42:.72;
+ if(t<TS[1]){// on the 27 m platform, then jumps
+  pose('edge',t);ME.position.set(TIP-.25,27.1,0);ME.rotation.y=Math.PI/2-.6;if(t>1.3){const f=fallY(27,1.3,t);ME.position.y=f.y+.1;ME.position.x=TIP-.5;pose('feet',t);}}
+ else if(t<TS[2]){// from the edge
+  const k=clamp((t-F(1,.3))/.5);pose(k>0?'feet':'edge',t);ME.position.set(lerp(PW/2+.6,PW/2-.8,k),k<1?.3+Math.sin(k*Math.PI)*.6:lerp(.3,-1.8,clamp((t-F(1,.3)-.5)/.6)),1.2);ME.rotation.y=-Math.PI/2+.7;
+  splash(v3(PW/2-.8,WTOP,1.2),t,F(1,.3)+.55,.55);if(ME.position.y<-.5)ME.visible=false;}
+ else if(t<TS[3]||(t>=TS[4]&&t<TS[5])||(t>=TS[10]&&t<TS[11])){
+  const [li,t0,h,mode]=t<TS[3]?DRIVE[0]:t<TS[5]?DRIVE[1]:DRIVE[2];
+  if(t<t0){pose('edge',t);if(mode==='head'){U.arms[0].up.rotation.set(0,0,2.9);U.arms[1].up.rotation.set(0,0,-2.9);U.head.rotation.x=0;}ME.position.set(TIP-.25,h+.1,0);ME.rotation.y=Math.PI/2-.6;}
+  else{const f=fallY(h,t0,t);pose(mode,t);ME.position.set(TIP-.5,f.y+(mode==='head'?1.85:0),0);ME.rotation.y=Math.PI/2-.6;if(mode==='head'){ME.rotation.z=Math.PI;}
+   spd={v:f.v,s:Math.min(f.k,Math.sqrt(2*h/G))};const tImp=t0+Math.sqrt(2*h/G);splash(ENTRY,t,tImp,h>20?1.4:1);if(t>tImp+.08)ME.visible=false;}}
+ else if(t<TS[4]){ME.position.set(TIP-.25,27.1,0);pose('edge',t);ME.rotation.y=Math.PI/2-.6;}
+ else if(t<TS[8]){// slow-motion entry replay, then diagram
+  const k=clamp((t-TS[5])/((TS[6]-TS[5])*.8));pose('feet',t);ME.rotation.y=Math.PI/2-.6;ME.position.set(TIP-.5,t<TS[6]?lerp(1.6,-1.2,k):-1.2,0);ME.visible=t<TS[6]&&ME.position.y>-.25;
+  if(t<TS[6])splash(ENTRY,TS[5]+(t-TS[5])*.35,TS[5]+.3,1.1);
+  if(t>=TS[6]){MOL.forEach((m,i)=>{const a=i/24*Math.PI*2;const k2=((t-TS[6])*.5+(i%3)*.1)%1;const r=.35+k2*(t<TS[7]?1.4:2.0);m.visible=true;m.position.set(ENTRY.x+Math.cos(a)*r,WTOP+.05+Math.sin(k2*Math.PI)*.25,Math.sin(a)*r);});
+   ME.visible=false;}
+  if(t>=TS[7]){A1.visible=A2.visible=true;A1.position.set(TIP-1.6,WTOP+.1,0);A1.scale.set(1,.8,1);A2.position.set(TIP+.6,WTOP+.1,0);A2.scale.set(1.6,1.9,1.6);}}
+ else if(t<TS[9]){// underwater: slows down well before the 5 m bottom
+  const k=clamp((t-TS[8])/2.4);pose('feet',t);ME.rotation.y=Math.PI/2-.6;ME.position.set(TIP-.5,lerp(-.2,-3.1,easeOut(k)),0);if(k>.9){U.arms[0].up.rotation.z=1.2;U.arms[1].up.rotation.z=-1.2;}}
+ else if(t<TS[10]){ME.position.set(TIP-.25,59.0,0);pose('edge',t);ME.rotation.y=Math.PI/2-.6;}
+ else if(t<TS[12]){// safety: points at the sign, then steps in feet first
+  pose('edge',t);ME.rotation.y=.4;ME.position.set(21.6,.22,2.8);U.head.rotation.x=0;U.arms[1].up.rotation.set(0,0,-1.4);U.arms[1].lo.rotation.set(0,0,-.2);
+  const k=clamp((t-F(11,.62))/.5);if(k>0){pose('feet',t);ME.rotation.y=.4;ME.position.set(lerp(21.6,22.4,k),.22+Math.sin(k*Math.PI)*.5-(k>=1?clamp((t-F(11,.62)-.5)/.3)*.6:0),lerp(2.8,1.4,k));}
+  if(k>=1){splash(v3(22.4,.31,1.4),t,F(11,.62)+.5,.45);if(t>F(11,.62)+.62)ME.visible=false;}}
+ else ME.visible=false;
+ face(ME,t,false,1);
+ if(spd){SPD.style.opacity=1;SPD.innerHTML=`⏱️ ${spd.s.toFixed(1)} s &nbsp; 💨 <b>${Math.round(spd.v)}</b> km/h`;}
+ // neighbor: sits on his floatie, thumbs up, at the end
+ reset(NB);{const W=NB.userData;if(t>=TS[12]){NB.rotation.set(0,-.2,0);NB.position.set(.1,-.72,.15);W.legs.forEach(l=>{l.up.rotation.set(-1.5,0,0);l.lo.rotation.set(.1,0,0);});W.arms[1].up.rotation.set(-1.2,0,-.3);W.arms[1].lo.rotation.set(-1.2,0,0);W.arms[0].up.rotation.set(0,0,.25);}
+  else{NB.rotation.set(-Math.PI/2,0,0);NB.position.set(0,.12,.95);}}face(NB,t,false,4);
+ NP.float.position.set(-1+Math.sin(t*.4)*.3,.4+Math.sin(t*1.6)*.03,.2);NP.float.rotation.y=t>=TS[12]?.4:.9;
+ const s=ST.shot(t);SKY.position.copy(camera.position);CLOUDS.position.set(camera.position.x,Math.max(0,camera.position.y-40),camera.position.z);
+ composer.render();ST.ui(t);};
+window.DUR=DUR;finish();
+</script>
+</body>
+</html>
