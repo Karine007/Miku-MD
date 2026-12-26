@@ -197,7 +197,7 @@ function mine(o,h){for(let q=o;q;q=q.parent)if(q===h)return true;return false;}
 function qaCheck(){scene.updateMatrixWorld(true);camera.updateMatrixWorld();const out=[];
  const occ=[];scene.traverse(o=>{if(!o.isMesh||o===SKY)return;if(o.isInstancedMesh&&o.count>400)return;if(o.userData.noOcc)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&m.transparent&&m.opacity<.85)return;if(!shown(o))return;occ.push(o);});
  const ui=[...document.querySelectorAll('#cap,.card,.lbl,.panel')].filter(e=>+getComputedStyle(e).opacity>.5).map(e=>e.getBoundingClientRect());
- HUMANS.forEach((h,hi)=>{if(!shown(h))return;const U=h.userData;const P={head:U.head.localToWorld(v3(0,.17,0)),face:U.head.localToWorld(v3(0,-.01,.13)),
+ HUMANS.forEach((h,hi)=>{if(!shown(h))return;const U=h.userData;const P=U.qa?Object.fromEntries(Object.entries(U.qa).map(([k,[o,v]])=>[k,o.localToWorld(v.clone())])):{head:U.head.localToWorld(v3(0,.17,0)),face:U.head.localToWorld(v3(0,-.01,.13)),
    handL:U.arms[0].hand.localToWorld(v3(0,-.09,0)),handR:U.arms[1].hand.localToWorld(v3(0,-.09,0)),footL:U.legs[0].lo.localToWorld(v3(0,-.47,.1)),footR:U.legs[1].lo.localToWorld(v3(0,-.47,.1))};
   const S={};for(const k in P){const q=P[k].clone().project(camera);S[k]=[(q.x+1)/2*1080,(1-q.y)/2*1920,q.z];}
   const ys=Object.values(S).map(s=>s[1]),xs=Object.values(S).map(s=>s[0]);const hpx=Math.max(...ys)-Math.min(...ys);
@@ -205,7 +205,7 @@ function qaCheck(){scene.updateMatrixWorld(true);camera.updateMatrixWorld();cons
   const iss=[];const nm=U.name||('human'+hi);
   for(const k in P){const s=S[k];if(s[2]>1||s[0]<4||s[0]>1076||s[1]<4||s[1]>1916){iss.push(k+' off-screen');continue;}
    const d=P[k].distanceTo(camera.position);_rc.set(camera.position,P[k].clone().sub(camera.position).normalize());_rc.far=d-.03;_rc.near=camera.near;
-   const hit=_rc.intersectObjects(occ,false).find(x=>!mine(x.object,h));if(hit)iss.push(k+' hidden by '+(hit.object.name||hit.object.geometry.type));
+   const hit=_rc.intersectObjects(occ,false).find(x=>!mine(x.object,h));if(hit){const wp=hit.object.getWorldPosition(v3(0,0,0));iss.push(k+' hidden by '+(hit.object.name||hit.object.geometry.type)+(window.QADBG?'@'+wp.toArray().map(v=>v.toFixed(1)).join(','):''));}
    if((k==='face'||k==='head')&&ui.some(r=>s[0]>r.left&&s[0]<r.right&&s[1]>r.top&&s[1]<r.bottom))iss.push(k+' under text');}
   const hp=U.head.getWorldPosition(v3(0,0,0)),fw=U.head.localToWorld(v3(0,0,1)).sub(hp).normalize(),tc=camera.position.clone().sub(hp).normalize();if(fw.dot(tc)<-.15)iss.push('facing away');
   if(iss.length)out.push(nm+' ('+Math.round(hpx)+'px): '+iss.join(', '));});return out;}

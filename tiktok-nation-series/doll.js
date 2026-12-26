@@ -108,8 +108,9 @@ export function doll(o){const root=new THREE.Group(),fig=new THREE.Group();root.
  // neck + head
  mk(new THREE.CylinderGeometry(.043,.047,.14,16),skin,0,1.52,-.02,fig);
  const head=new THREE.Group();head.position.set(0,1.67,-.02);fig.add(head);const hs=new THREE.Group();hs.scale.set(1,1.22,.98);head.add(hs);const r=.11;
- const ft=tex(faceCanvas(o.face?Object.assign({skin:o.skin,hair:o.hair},o.face):{skin:o.skin,hair:o.hair}));
- mk(new THREE.SphereGeometry(r,64,40),lam('#ffffff',{map:ft}),0,0,0,hs);
+ const FO=Object.assign({skin:o.skin,hair:o.hair},o.face||{});const FT={};const ft=FT['{}']=tex(faceCanvas(FO));
+ const headMat=lam('#ffffff',{map:ft});mk(new THREE.SphereGeometry(r,64,40),headMat,0,0,0,hs);
+ const expr=(over={})=>{const k=JSON.stringify(over);if(!FT[k])FT[k]=tex(faceCanvas(Object.assign({},FO,over)));if(headMat.map!==FT[k]){headMat.map=FT[k];headMat.needsUpdate=true;}};
  for(const s of [-1,1]){const e=mk(new THREE.SphereGeometry(.026,12,10),skin,s*.106,-.004,-.004,hs);e.scale.set(.45,1,.75);}
  const hairM=lam(o.hair||'#333333');const hsty=o.face?.hairStyle||'short';
  if(o.hat==='police'){mk(new THREE.CylinderGeometry(.123,.112,.08,32),lam('#1d2a44'),0,.1,-.004,hs);const top=mk(new THREE.CylinderGeometry(.135,.123,.025,32),lam('#1d2a44'),0,.15,-.01,hs);
@@ -119,10 +120,12 @@ export function doll(o){const root=new THREE.Group(),fig=new THREE.Group();root.
  else if(o.hair&&hsty!=='bald'&&hsty!=='none'){const c=mk(new THREE.SphereGeometry(r*1.05,40,20,0,Math.PI*2,0,Math.PI*(o.face?.capT||.31)),hairM,0,.002,-.004,hs);c.rotation.x=-.32;}
  if(o.longHair){const bk=mk(new THREE.CapsuleGeometry(.11,.2,8,24),hairM,0,-.1,-.06,head);bk.scale.set(1.08,1,.55);
   for(const s of [-1,1]){const st=mk(new RoundedBoxGeometry(.045,.28,.1,3,.02),hairM,s*.11,-.07,-.015,head);st.rotation.z=s*.06;}}
- root.userData={legs,arms,head,fig};pose(root,'stand');return root;}
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);const qa={head:[head,V(0,.15,0)],face:[head,V(0,-.01,.115)],handL:[arms[0].hand,V(0,-.085,0)],handR:[arms[1].hand,V(0,-.085,0)]};
+ if(legs.length){qa.footL=[legs[0].an,V(0,-.03,.12)];qa.footR=[legs[1].an,V(0,-.03,.12)];}else{qa.footL=[fig,V(-.08,.04,.22)];qa.footR=[fig,V(.08,.04,.22)];}
+ root.userData={legs,arms,head,fig,qa,name:o.name,expr};pose(root,'stand');return root;}
 // ---------- poses (stiff, upright). Arms hanging at the sides always lean slightly OUTWARD.
 export function setArm(f,i,{x=0,z=.05,ex=-.06,ez=0}={}){const a=f.userData.arms[i],s=a.s;const out=Math.abs(x)<.9?Math.max(z,.04):z;a.up.rotation.set(x,0,s*out);a.lo.rotation.set(Math.min(0,ex),0,s*ez);a.hand.rotation.set(0,s*.3,0);}
-export function pose(f,name){const U=f.userData;U.legs.forEach(l=>{l.up.rotation.set(0,0,0);l.lo.rotation.set(0,0,0);l.an.rotation.set(0,0,0);});U.head.rotation.set(0,0,0);U.fig.position.y=0;
+export function pose(f,name){const U=f.userData;U.legs.forEach(l=>{l.up.rotation.set(0,0,0);l.lo.rotation.set(0,0,0);l.an.rotation.set(0,0,0);});U.head.rotation.set(0,0,0);U.fig.position.y=0;if(!U.legs.length&&(name==='sit'||name==='walk'))name='stand';
  setArm(f,0);setArm(f,1);
  if(name==='sit'){U.legs.forEach(l=>{l.up.rotation.x=-Math.PI/2;l.lo.rotation.x=Math.PI/2;});U.fig.position.y=-.42;for(const i of [0,1])setArm(f,i,{x:-.3,z:.1,ex:-.95});}
  if(name==='hold'){setArm(f,1,{x:-.55,z:.12,ex:-1.15});}
@@ -134,3 +137,8 @@ export function pose(f,name){const U=f.userData;U.legs.forEach(l=>{l.up.rotation
 export function inHand(f,i,obj,{x=0,y=-.08,z=.03}={}){const h=f.userData.arms[i].hand;h.updateWorldMatrix(true,false);const g=new THREE.Group();g.position.set(x,y,z);h.add(g);
  // cancel the arm's rotation so the prop faces forward
  const q=new THREE.Quaternion();h.getWorldQuaternion(q);const fq=new THREE.Quaternion();f.getWorldQuaternion(fq);g.quaternion.copy(q.invert().multiply(fq));g.add(obj);return g;}
+
+// stiff walk: legs swing, arms swing forward/back only (never inward)
+export function walkCycle(f,ph,amp=.32){const U=f.userData;if(!U.legs.length)return;const s=Math.sin(ph);
+ U.legs[0].up.rotation.x=-s*amp;U.legs[1].up.rotation.x=s*amp;U.legs[0].lo.rotation.x=Math.max(0,s)*amp*1.1;U.legs[1].lo.rotation.x=Math.max(0,-s)*amp*1.1;
+ setArm(f,0,{x:s*amp*.8,ex:-.1});setArm(f,1,{x:-s*amp*.8,ex:-.1});U.fig.position.y=Math.abs(Math.cos(ph))*.012;}

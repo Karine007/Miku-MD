@@ -15,7 +15,7 @@ const server = http.createServer((req, res) => {
   page.on('pageerror', e => console.error('PAGEERR', e.stack));
   await page.goto(`http://localhost:${port}/${process.env.PAGE}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
-  await page.evaluate('window.__NORENDER=true');
+  await page.evaluate('window.__NORENDER=true');if(process.env.QADBG)await page.evaluate('window.QADBG=1');
   const step = Number(process.argv[2] || .25), dur = await page.evaluate('window.DUR');
   const t0 = Number(process.argv[3] || 0), t1 = Number(process.argv[4] || dur);
   const runs = {};
