@@ -139,7 +139,7 @@ window.setTime=function(t){window.__t=t;
  // boss
  BOSS.visible=t>=TS[12];pose(BOSS,'stand');BOSS.position.set(.55,0,.2);BOSS.rotation.y=-.55;setArm(BOSS,0,{x:-1.35,z:.15,ex:-.05});BOSS.userData.expr({frown:1,mouth:t>F(12,.6)?'open':'neutral'});
  // chart panel + paper
- const showC=(t<TS[1])||(t>=TS[3]&&t<TS[7])||(t>=TS[8]&&t<TS[10])||(t>=TS[12]&&t<F(12,.55));$('chart').style.opacity=showC?1:0;
+ const showC=(t>=2.7&&t<TS[1])||(t>=TS[3]&&t<TS[7])||(t>=TS[8]&&t<TS[10])||(t>=TS[12]&&t<F(12,.55));$('chart').style.opacity=showC?1:0;
  if(showC)drawChart(CV,872,330,t);drawChart(paperC,512,256,t,false);paperT.needsUpdate=true;
  const fs=t>=F(8,.8)&&t<TS[9],ps=t>=F(9,.8)&&t<TS[10];$('fail').style.opacity=fs?1:0;$('pass').style.opacity=ps?1:0;
  ST.shot(t);composer.render();ST.ui(t);};

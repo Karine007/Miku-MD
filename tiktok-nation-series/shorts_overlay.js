@@ -18,7 +18,7 @@ const css = `@font-face{font-family:N;font-weight:900;src:url(${font}) format('w
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await p.setContent(`<style>${css}</style><div class="hook"><div class="t h1">${h1}</div><div class="t h2">${h2}</div></div>`);
-  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({ path: hookOut, omitBackground: true });
+  await p.evaluate(() => document.fonts.ready); await p.evaluate(() => { const e = document.querySelector('.h1'); let f = 112; while (e.scrollWidth > e.clientWidth && f > 60) { f -= 4; e.style.fontSize = f + 'px'; } }); await p.waitForTimeout(300); await p.screenshot({ path: hookOut, omitBackground: true });
   await p.setContent(`<style>${css}</style><div class="end"><div class="nx">NEXT ▶</div><div class="t nt">${next}</div><div class="fw">follow so you don't miss it</div></div>`);
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({ path: endOut, omitBackground: true });
   await b.close();
