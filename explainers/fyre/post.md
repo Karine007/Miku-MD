@@ -1,43 +1,48 @@
-# "Fyre Festival: the true story": long-form post kit
+# "Fyre Festival: the true story": long-form post kit (v2)
 
-**Video:** `explainers/fyre/output/fyre_festival_true_story.mp4` (1920×1080, 16:9, 3:36)
-**Thumbnail:** `explainers/fyre/thumbnail.png` (1280×720)
-**3D scene source:** `tiktok-nation-series/fyre.html` (engine `xcore.js`, now landscape-capable; characters `doll.js` + `dollkit.js`; captions `fyre_words.js`)
-**Character style:** the doll style you approved (stiff, flat-shaded, painted faces, arms kept outside the body).
-**Character check:** `qa.js` checked every quarter-second of all 3:36. Every main character's head, face, hands and feet are on screen, not hidden, not under text, and facing the camera. (Background crowd extras are excluded.)
+**Video:** `explainers/fyre/output/fyre_festival_true_story.mp4` (1920×1080, 16:9, 4:25)
+**Thumbnail:** `explainers/fyre/thumbnail.png` (1280×720): "PROMISED" vs "GOT" with the cheese sandwich
+**3D scene source:** `tiktok-nation-series/fyre2.html` (realistic sets: `realkit.js`; engine `xcore.js`; characters `doll.js` + `dollkit.js`; captions `fyre_words.js`; textures `tiktok-nation-series/assets/`)
+**Character check:** `qa.js` checked every half-second of all 4:25. Every main character's head, face, hands and feet are on screen, not hidden, not under text, and facing the camera.
+
+## What changed from v1
+
+- **Voice speed fixed:** v1's mixer squeezed the 207 s take into about 180 s (×1.15 faster), so the voice ran ahead of the pictures. That cap is removed and the voice now plays at its natural speed. It is also a new, slower take (about 2.8 words/s instead of about 3.5).
+- **Pictures cut on the spoken word:** every shot change is timed to the exact word that names it ("Supermodels…", "Luxury villas…", "Gourmet food…", "Yachts…", "Jet skis…", "swimming pigs…"). Cards appear on their number ("$250,000", "6 YEARS", "$26,000,000").
+- **New hook (no text overlay):** it opens on a drone flight over a turquoise private island ("This was supposed to be the most exclusive party on Earth"), shows the promise shot by shot, then smash-cuts to the rainy tent camp at night ("This is what the guests actually got").
+- **Realistic 3D sets:** physical sky, a reflective sea over turquoise shallows, an island terrain, real photo-scanned textures (CC0 sand, gravel, asphalt, plaster, wood, bark, corrugated steel), leafy palms, ACES tone mapping, soft shadows and ambient occlusion. Night scenes have rain, lightning, street lamps and phone flashlights. The doll characters are kept.
 
 ## How it follows the playbook (adapted for long-form)
 
-- **Hook in the first 3 s:** it opens cold on the sad cheese sandwich in the rain, with "THEY PAID THOUSANDS… / …and got THIS for dinner 🥪" burned in. The narration then promises the twist ("within two years, the man behind it was in federal prison").
-- **No intro, no filler:** about 3 words per second. Every line adds a new fact, a twist or a laugh.
-- **Something new every 5–10 s:** every line has a new shot, plus pop-up cards, side panels (map, orange-square grid, tickets, checklist, viral post) and labels.
-- **Chapters on screen and in the description:** 8 orange chapter banners, so viewers can see the story moving and skip to a part instead of leaving.
+- **Hook in the first 3 s:** paradise from the air, then the smash cut to reality at 0:10. The promised payoff ("…sitting in federal prison") lands by 0:24.
+- **Something new every 2–6 s:** 82 shots in 4:25, plus pop-up cards, side panels (app, map, orange-square grid, tickets, checklist, viral post, VIP scam) and labels.
+- **Chapters on screen and in the description:** 8 orange chapter banners.
 - **Open loops:** "There was just one problem…", "And the strangest part?…"
-- **Reason to come back:** the comment question at the end, a subscribe ask, and a 9-second end screen with space for 2 videos and a Subscribe button.
+- **Reason to come back:** the comment question at the end, a subscribe ask, and an 8-second end screen with space for 2 videos and a Subscribe button.
 
 ## YouTube (long-form)
 
 **Title (pick one):**
-1. They Paid $1000s for a Luxury Festival… and Got THIS 🥪 | Fyre Festival True Story
-2. The Luxury Festival That Ended With a Cheese Sandwich (and Prison) 🔥
-3. Fyre Festival: How One Orange Square Fooled the Internet 🟧
+1. They Paid $1000s for a Luxury Island Festival… and Got THIS 🥪 | Fyre Festival True Story
+2. Fyre Festival: Promised Paradise, Got a Cheese Sandwich (Full Story in 3D)
+3. How One Orange Square Fooled the Internet: The Fyre Festival Disaster 🟧
 
 **Description:**
 ```
-Supermodels. A private island. Luxury villas. That's what Fyre Festival promised in 2017.
-Guests got disaster tents in the rain and a cheese sandwich in a foam box 🥪 Here's the true story of how it happened, in 3D.
+A private island. Supermodels. Luxury villas. Gourmet food. That's what Fyre Festival promised in 2017.
+Guests got soaking-wet disaster tents, luggage dumped in the dark, and a cheese sandwich in a foam box 🥪 Here's the full true story, in 3D.
 
-0:00 The promise
-0:26 The hustler
-0:46 The orange square
-1:17 Losing the island
-1:35 Race against time
-1:57 Arrival day
-2:19 The cheese sandwich
-2:27 Collapse
-2:38 Who paid the price
-2:50 Justice
-3:14 The sequel?!
+0:00 The promise vs. the reality
+0:34 The hustler
+1:15 The orange square
+1:39 Losing the island
+2:04 Race against time
+2:31 Arrival day
+2:57 The cheese sandwich
+3:09 Collapse
+3:21 Who paid the price
+3:35 Justice
+4:03 The sequel?!
 
 Would you buy a ticket to Fyre Festival II? 👇
 #fyrefestival #truestory #documentary #scam #3danimation
@@ -45,73 +50,76 @@ Would you buy a ticket to Fyre Festival II? 👇
 
 **Tags:** fyre festival, fyre festival true story, fyre festival explained, billy mcfarland, fyre festival documentary, cheese sandwich, biggest scams, true story animated, 3d animation, festival disaster
 
-**Pinned comment:**
+**Pinned comment (links an existing Short, as the playbook asks):**
 ```
 Be honest: if Fyre Festival II sold tickets tomorrow, would you go? 🔥🥪 Yes / No 👇
+And if you like crazy true stories, watch this one next 👉 https://youtube.com/shorts/OmPK8AjjY4g
 ```
 
-**End screen (YouTube Studio → Editor → End screen, from 3:27 to 3:36):** the video has empty boxes for this.
+**End screen (YouTube Studio → Editor → End screen, from 4:17 to 4:25):** the video has empty boxes for this.
 - Left box ("WATCH NEXT ▶"): Video → *Best for viewer*, or one of your Shorts such as the bunker survival 3D (OmPK8AjjY4g)
 - Right box ("MORE TRUE STORIES"): Playlist, e.g. a "True stories in 3D" playlist
 - Center circle: Subscribe element
 
 **Cards (YouTube Studio → Editor → Cards):**
-- At 2:19 (the cheese sandwich): link a related video, e.g. "Locked in a bank vault overnight" once it's uploaded.
-- At 2:50 (justice): link any other video or a poll.
+- At 2:57 (the cheese sandwich): link a related video, e.g. "Locked in a bank vault overnight".
+- At 3:35 (justice): link any other video or a poll.
 
 **Upload settings:** category *Film & Animation* or *Education*; turn on "Allow automatic chapters"; add the video to a "True stories in 3D" playlist.
 
-## TikTok (the long version also works on TikTok, which allows up to 10 minutes)
+## TikTok (TikTok allows up to 10 minutes, so the long version works there too)
 
-**Caption:** They paid thousands for a luxury island festival… and got a cheese sandwich 🥪 The full true story of Fyre Festival in 3D 🔥 Would you go to Fyre Festival II? 👇
+**Caption:** They were promised a private island, supermodels and luxury villas… and got THIS 🥪 The full true story of Fyre Festival in 3D 🔥 Would you go to Fyre Festival II? 👇
 
 **Hashtags:** #fyrefestival #truestory #scam #storytime #documentary #3danimation #fyp #foryou #viral
 
 **Pinned comment:** Fyre Festival II… would you buy a ticket? 😅🔥
 
-## Voiceover script (one continuous take, Charon voice, 3:27)
+## Voiceover script (one continuous take, Charon voice, 4:16, natural speed)
 
-1. In April 2017, rich young guests flew to a private paradise in the Bahamas, for the most exclusive music festival on Earth.
-2. Some paid tens of thousands of dollars. They were promised luxury villas, gourmet food, and supermodels on the beach.
-3. Instead, they got disaster tents in the rain. And this: a cheese sandwich in a foam box.
-4. Within two years, the man behind it was in federal prison. This is the true story of Fyre Festival.
-5. Meet Billy McFarland. Twenty-five years old, from New Jersey, and a very confident salesman.
-6. In 2016 he was running a startup called Fyre, an app for booking celebrities to perform at your party.
-7. To make the app famous, he had a bigger idea: throw the coolest festival in the world.
-8. He teamed up with a famous rapper, and they picked the perfect spot: a private island in the Bahamas.
-9. In December 2016, they flew some of the world's top supermodels to the island to film a promo.
-10. Turquoise water, yachts, jet skis, even swimming pigs. It looked like a dream.
-11. Then, on the same day, about four hundred influencers posted the exact same thing: a plain orange square.
-12. One top model was reportedly paid two hundred and fifty thousand dollars for a single post.
-13. It worked. Tickets ran from about five hundred dollars to packages worth tens of thousands, and they sold fast.
-14. There was just one problem. Almost nothing had been built.
-15. The island's owners had one rule: never mention its old link to the drug lord Pablo Escobar.
-16. The promo mentioned him anyway. And Fyre lost the island.
-17. So the festival moved to a bare, rocky lot on the island of Great Exuma, right next to a resort.
-18. No stages, no villas, no water system. And only a few months to go.
-19. Workers raced day and night. Staff warned Billy it couldn't be done. Some begged him to call it off.
-20. He didn't. Instead, the team kept selling, and kept raising money from investors.
-21. The luxury villas never came. In their place: white tents, the kind used after hurricanes.
-22. The night before opening, a storm rolled in and soaked the mattresses. And the headline band pulled out.
-23. April twenty-seventh. The first planes landed, full of excited guests.
-24. Staff kept them busy at a beach bar with free drinks, while crews tried to fix the site.
-25. When the buses finally arrived, guests found piles of wet mattresses, tents with no numbers, and almost no lights.
-26. Luggage was dumped out of a shipping container in the dark, and people dug through it with their phone flashlights.
-27. It was every guest for themselves.
-28. Then a guest posted a photo of dinner. Two slices of bread, some cheese, and a sad little salad.
-29. Overnight, the cheese sandwich went viral around the world.
-30. Early the next morning, the festival was officially called off.
-31. Guests rushed to the tiny airport, and some were stuck there for hours, waiting for a flight home.
-32. The party of the year had lasted less than a day.
-33. But the people hurt most were not the guests. Hundreds of local workers built the site, and many were never paid.
-34. One local restaurant owner said she spent about fifty thousand dollars of her own savings to feed the crew and pay her staff.
-35. Lawsuits poured in. And in June 2017, Billy was arrested for fraud.
-36. Then, while out on bail, he ran another scam, selling fake tickets to VIP events like the Met Gala.
-37. In 2018, he pleaded guilty to wire fraud. The judge sentenced him to six years in federal prison.
-38. He was also ordered to give up twenty-six million dollars.
-39. Two rival documentaries came out the same week, and the whole world finally saw what was behind the orange square.
-40. And the strangest part? After prison, he announced a sequel. Fyre Festival two.
-41. So, would you buy a ticket? Tell me in the comments. And subscribe, because next time we're telling another true story that sounds too crazy to be real.
+1. This was supposed to be the most exclusive party on Earth.
+2. A private island in the Bahamas. Supermodels on the beach. Luxury villas. Gourmet food.
+3. This is what the guests actually got.
+4. Soaking wet disaster tents. Luggage dumped in the dark. And for dinner, a cheese sandwich in a foam box.
+5. Within two years, the man who sold this dream was sitting in federal prison.
+6. So how does a luxury festival turn into one of the biggest disasters of the internet age? This is the true story of Fyre Festival.
+7. It starts with this man. Billy McFarland. Twenty-five years old, from New Jersey, and a very confident salesman.
+8. In 2016, he was running a startup called Fyre. It was an app for booking celebrities to perform at your party.
+9. To make the app famous, he had a bigger idea. Throw the coolest music festival in the world.
+10. He teamed up with a famous rapper, and they found the perfect spot: a private island in the Bahamas.
+11. In December 2016, they flew some of the world's top supermodels to the island, to film a promo video.
+12. Turquoise water. Yachts. Jet skis. Even the famous swimming pigs. It looked like a dream.
+13. Then, on the very same day, about four hundred influencers posted the exact same thing: a plain orange square.
+14. Nobody knew what it meant, but everybody wanted in. One top model was reportedly paid two hundred and fifty thousand dollars, for a single post.
+15. It worked. Tickets went from about five hundred dollars, to VIP packages worth tens of thousands. And they sold fast.
+16. There was just one problem. Almost nothing had actually been built.
+17. The island's owners had one rule: never mention its old link to the drug lord Pablo Escobar.
+18. The promo mentioned him anyway. And just like that, Fyre lost the island.
+19. So the festival moved to a bare, rocky lot on Great Exuma, right next to a beach resort.
+20. No stages. No villas. No water system. And only a few months to go.
+21. Hundreds of local workers raced day and night. Staff warned Billy it couldn't be done. Some begged him to postpone.
+22. He didn't. Instead, the team kept selling tickets, and kept raising money from investors.
+23. The luxury villas never came. In their place: rows of white tents, the kind used after hurricanes.
+24. Then, the night before opening, a storm rolled in. The rain soaked the mattresses. And the headline band pulled out.
+25. April twenty-seventh, 2017. The first planes landed on Great Exuma, full of excited guests.
+26. Staff kept them busy at a beach bar with free drinks, while crews rushed to fix the site.
+27. When the buses finally pulled in, the guests found wet mattresses, tents with no numbers, and almost no lights.
+28. Their luggage was dumped out of a shipping container in the dark. People dug through it, using their phone flashlights.
+29. It was every guest for themselves.
+30. Then one guest posted a photo of dinner. Two slices of bread. Two slices of cheese. And a sad little salad.
+31. Overnight, that cheese sandwich went viral around the world.
+32. Early the next morning, the festival was officially called off.
+33. Guests rushed to the tiny airport. Some were stuck there for hours, waiting for a flight home.
+34. The party of the year had lasted less than a day.
+35. But the people hurt the most were not the guests. Hundreds of local workers built that site, and many of them were never paid.
+36. One local restaurant owner said she spent about fifty thousand dollars of her own savings, to feed the crew and pay her staff.
+37. Lawsuits poured in. And in June 2017, Billy McFarland was arrested for fraud.
+38. Then, while he was out on bail, he ran another scam, selling fake tickets to VIP events like the Met Gala.
+39. In 2018, he pleaded guilty to wire fraud. The judge sentenced him to six years in federal prison.
+40. He was also ordered to give up twenty-six million dollars.
+41. Two rival documentaries came out the same week. And the whole world finally saw what was hiding behind that orange square.
+42. And the strangest part? After prison, he announced a sequel. Fyre Festival two.
+43. So, would you buy a ticket? Tell me in the comments. And subscribe, because next time, we're telling another true story that sounds too crazy to be real.
 
 ## Facts used (all widely reported, including in court records and the 2019 Netflix and Hulu documentaries)
 

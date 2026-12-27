@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const shade=(hex,f)=>{const c=new THREE.Color(hex);c.lerp(new THREE.Color(f<0?'#000000':'#ffffff'),Math.abs(f));return '#'+c.getHexString();};
-const lam=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+// set window.DOLL_PBR=true before building dolls to light them physically (realistic sets)
+const lam=(c,o={})=>window.DOLL_PBR?new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.72,metalness:0,envMapIntensity:.6},o)):new THREE.MeshLambertMaterial(Object.assign({color:c},o));
 const tex=cv=>{const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
 function mk(geo,mat,x=0,y=0,z=0,p){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;if(p)p.add(m);return m;}
 // ---------- painted face on an equirect sphere texture (front of the head = u 0.25)

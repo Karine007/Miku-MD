@@ -38,7 +38,7 @@ def read_wav(p):
     return a, sr
 
 tmp = tempfile.mkdtemp()
-clips = []; prev_end = 0.0
+clips = []; prev_end = -0.12  # first clip starts exactly at its cue
 for i, (t0, t1, text) in enumerate(LINES):
     raw = os.path.join(tmp, f'l{i}.wav'); fit = os.path.join(tmp, f'f{i}.wav')
     if os.path.isdir(VOICE):

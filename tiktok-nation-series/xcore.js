@@ -11,7 +11,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const $=id=>document.getElementById(id);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,easeOut=x=>1-Math.pow(1-x,3),lerp=(a,b,k)=>a+(b-a)*k;
 const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
-const VW=window.VW||1080,VH=window.VH||1920;const PR=1.35; // supersampling: rendered at 1458x2592, shown at 1080x1920
+const VW=window.VW||1080,VH=window.VH||1920;const PR=window.PR||1.35; // supersampling: rendered at 1458x2592, shown at 1080x1920
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(PR);renderer.setSize(VW,VH,true);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
