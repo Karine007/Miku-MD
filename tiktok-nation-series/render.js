@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
   await new Promise(r => server.listen(Number(process.env.PORT || 8765), r));
   const [mode, lang, arg, fpsArg] = process.argv.slice(2);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: Number(process.env.VW || 1080), height: Number(process.env.VH || 1920) }, deviceScaleFactor: 1 });
   page.on('console', m => { if (m.type() === 'error') console.error('PAGE', m.text()); });
   page.on('pageerror', e => console.error('PAGEERR', e.message));
   await page.goto(`http://localhost:${process.env.PORT || 8765}/${process.env.PAGE || 'index.html'}?lang=${lang}`);
