@@ -11,3 +11,9 @@ All images come from Wikimedia Commons. Before uploading, open each file page an
 | `antwerp/thumbnail_real.png` | The Hoveniersstraat diamond district in Antwerp, with the police booth and bollards | File:Antwerpen_Hoveniersstraat.JPG (by Thorsten1997) |
 
 If a file's license is CC BY or CC BY-SA, credit it in the video description, for example: "Thumbnail photo: <author>, Wikimedia Commons, CC BY-SA".
+| `alcatraz/thumbnail_real.png` | Alcatraz Island seen from the bay | File:Alcatraz_Island_photo_Don_Ramey_Logan.jpg (by Don Ramey Logan; check the CC license on the file page and credit him) |
+| `alcatraz/thumbnail_real.png` | The dummy head found in Frank Morris's cell, 1962 (FBI photo, public domain) | File:Dummy_head_made_by_Frank_Morris_to_facilitate_his_escape_from_Alcatraz_in_1962.jpg |
+| `monalisa/thumbnail_real.png` | The empty wall in the Salon Carré after the theft, 1911 (public domain) | File:Mona_Lisa_stolen-1911.jpg |
+| `monalisa/thumbnail_real.png` | Leonardo da Vinci, Mona Lisa (public domain) | File:Leonardo_da_Vinci_-_Mona_Lisa.jpg |
+| `monalisa/thumbnail_real.png` | Vincenzo Peruggia's police record photo (public domain) | File:Vincenzo_peruggia.jpg |
+| `gardner/thumbnail_real.png` | Rembrandt, The Storm on the Sea of Galilee, 1633 (public domain; stolen in 1990) | File:Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg |
