@@ -1,0 +1,405 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#222}
+#c{position:absolute;inset:0;width:1920px;height:1080px;filter:contrast(1.1) saturate(1.15)}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:160px;right:160px;top:905px;text-align:center;font-weight:800;font-size:54px;line-height:64px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 16px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:36px;color:#fff;background:rgba(15,25,35,.78);border:3px solid rgba(255,255,255,.85);border-radius:14px;padding:5px 14px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffb02e}
+.card{position:absolute;left:50%;top:46px;transform:translateX(-50%);opacity:0;background:rgba(14,16,22,.86);border:4px solid #ff8a1f;border-radius:26px;color:#fff;text-align:center;padding:16px 46px;font-weight:900;min-width:640px;box-sizing:border-box}
+.card .a{font-size:28px;letter-spacing:4px;color:#ffb02e}.card .b{font-size:64px;line-height:74px}.card .c{font-size:32px;margin-top:4px;color:#d9dde3}
+.pn{position:absolute;top:120px;width:560px;opacity:0;background:rgba(14,16,22,.9);border:4px solid rgba(255,255,255,.9);border-radius:30px;padding:22px 26px;box-sizing:border-box;font-weight:900}
+.pn.r{right:70px}.pn.l{left:70px}
+.pn h3{margin:0 0 12px;font-size:34px;color:#ffb02e;letter-spacing:2px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:36px;padding:8px 0;border-bottom:2px solid rgba(255,255,255,.12)}
+.stamp{position:absolute;right:20px;bottom:30px;transform:rotate(-14deg);border:7px solid #ff3b30;color:#ff3b30;font-size:62px;padding:2px 18px;border-radius:14px;letter-spacing:3px}
+#chap{position:absolute;left:60px;top:46px;opacity:0;font-weight:900;font-size:30px;letter-spacing:3px;background:#ff8a1f;color:#16181c;padding:8px 22px;border-radius:14px}
+#title{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0;font-weight:900}
+#title .t1{font-size:150px;line-height:150px;color:#ff8a1f;-webkit-text-stroke:10px #16181c;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.4)}
+#title .t2{font-size:64px;letter-spacing:12px;margin-top:16px;-webkit-text-stroke:8px #16181c;paint-order:stroke fill}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,20,50,.25),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#endsc{position:absolute;inset:0;opacity:0;background:rgba(10,12,18,.72)}
+#endsc .box{position:absolute;top:250px;width:620px;height:349px;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(0,0,0,.35)}
+#endsc .lab{position:absolute;top:170px;width:620px;text-align:center;font-size:40px;font-weight:900;letter-spacing:3px}
+#endsc .sub{position:absolute;left:50%;transform:translateX(-50%);top:700px;width:250px;height:250px;border-radius:50%;border:5px solid #fff;background:#ff8a1f;color:#16181c;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="vig"></div>
+  <div id="lbls"></div>
+  <div class="card" id="cTwice"><div class="a">ACCORDING TO THE LEGEND</div><div class="b">He sold it TWICE 🤯</div></div>
+  <div class="card" id="cDate"><div class="a">PARIS</div><div class="b">1925</div></div>
+  <div class="card" id="c1889"><div class="a">BUILT FOR THE WORLD'S FAIR</div><div class="b">1889</div><div class="c">never meant to stand forever</div></div>
+  <div class="card" id="cTear"><div class="a">SOME PARISIANS SAID</div><div class="b">"Tear it down!"</div></div>
+  <div class="card" id="c7000"><div class="a">"SOLD FOR SCRAP"</div><div class="b">7,000 tons of iron</div></div>
+  <div class="card" id="cSecret"><div class="a">THE DEAL</div><div class="b">🤫 TOP SECRET</div></div>
+  <div class="card" id="cBribe"><div class="a">THE "CONFESSION"</div><div class="b">💰 He asked for a bribe</div></div>
+  <div class="card" id="cSecond"><div class="a">THE STORY GOES…</div><div class="b">The second sale</div></div>
+  <div class="card" id="c50k"><div class="a">FROM AL CAPONE</div><div class="b">$50,000</div><div class="c">"I'll double it in 60 days"</div></div>
+  <div class="card" id="c5k"><div class="a">CAPONE'S "REWARD" FOR HONESTY</div><div class="b">$5,000</div></div>
+  <div class="card" id="c1935"><div class="a">SECRET SERVICE</div><div class="b">Arrested · 1935</div></div>
+  <div class="card" id="cMonth"><div class="a">ON THE RUN FOR</div><div class="b">less than a month</div></div>
+  <div class="card" id="c20"><div class="a">SENTENCED TO</div><div class="b">20 YEARS</div><div class="c">Alcatraz</div></div>
+  <div class="card" id="c1947"><div class="a">DIED IN PRISON</div><div class="b">1947</div></div>
+  <div class="pn r" id="pNews" style="width:600px"><h3>📰 THE NEWSPAPER, 1925</h3><canvas id="newsC" width="548" height="330" style="display:block;width:548px;height:330px;border-radius:12px"></canvas></div>
+  <div class="pn r" id="pLetter" style="width:600px"><h3>✉️ FAKE GOVERNMENT LETTER</h3><canvas id="letC" width="548" height="360" style="display:block;width:548px;height:360px;border-radius:12px"></canvas></div>
+  <div class="pn r" id="pSix"><h3>🏭 SCRAP METAL DEALERS INVITED</h3><div style="font-size:66px;letter-spacing:8px;text-align:center" id="sixE">✉️✉️✉️<br>✉️✉️✉️</div><div class="row" style="border:0"><span>Meeting</span><span>a grand hotel</span></div></div>
+  <div class="pn l" id="pMap" style="width:560px;padding:16px"><h3 id="mapT">ESCAPE ROUTE</h3><canvas id="mapC" width="528" height="400" style="display:block;width:528px;height:400px;border-radius:18px"></canvas></div>
+  <div class="pn r" id="pBox"><h3>📦 THE "MONEY BOX"</h3><div class="row"><span>Claim</span><span>prints $100 bills</span></div><div class="row"><span>Speed</span><span>"one every 6 hours"</span></div><div style="height:90px"></div><div class="stamp">FAKE</div></div>
+  <div id="chap"></div>
+  <div id="title"><div class="t1">VICTOR LUSTIG</div><div class="t2">THE MAN WHO SOLD THE EIFFEL TOWER</div></div>
+  <div id="endsc"><div class="lab" style="left:200px">WATCH NEXT ▶</div><div class="box" style="left:200px"></div><div class="lab" style="left:1100px">MORE TRUE STORIES</div><div class="box" style="left:1100px"></div><div class="sub">SUBSCRIBE<br>🔔</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script>window.VW=1920;window.VH=1080;window.FLASH=.1;window.PR=1.0;window.DOLL_PBR=true;</script>
+<script src="lustig_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,$,clamp,lerp,v3,scene,camera,sun,gtao} from './xcore.js';
+import {std,phys,pbr,cvs,mesh,box,rbox,cyl,grp,rnd,rock,shrub,glow,lampPost,cityTower,ocean,terrain,realLook,ENV,bake} from './realkit.js';
+import {story,room,EMI,darkMet,phoneProp,paperProp,op,sst,pose,setArm,walkCycle} from './storykit.js';
+const TS=[0.3, 3.24, 9.1, 14.84, 21.3, 27.24, 34.18, 41.4, 47.39, 50.96, 53.34, 60.68, 68.7, 78.12, 84.06, 86.88, 92.48, 97.38, 101.84, 108.96, 117.12, 121.18, 126.68, 129.52, 135.9, 139.18, 144.04, 146.6, 151.18, 158.94, 164.54, 171.7, 177.32, 186.32, 188.62, 195.0, 198.28, 204.54, 207.38, 213.6, 216.32, 221.88];
+const VEND=230.76,DUR=239.8;
+realLook();gtao.setSize(960,540);
+const X={pa:0,ht:1000,ph:1100,pr:1200,tr:1400,sea:-2600,cg:2300,jl:2500,al:3000,cl:3300};
+const nz=(x,z)=>Math.sin(x*.21+1.3)*Math.cos(z*.17)*.5+Math.sin(x*.07-z*.05)*.5;
+const K=story({TS,VEND,DUR,X,GROUND:{jl:(x,z)=>(z>-1.5&&z<3.5)?.12:0}});
+const {W,C,P,extra,holdProp,put,walkTo,talk,sh}=K;
+// =================================================================== the Eiffel Tower (wrought-iron lattice)
+const LAT=cvs(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=14;x.strokeRect(7,7,w-14,h-14);x.lineWidth=7;x.beginPath();x.moveTo(0,0);x.lineTo(w,h);x.moveTo(w,0);x.lineTo(0,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();});
+LAT.wrapS=LAT.wrapT=THREE.RepeatWrapping;
+const IRON='#6e5a44';
+const latM=(ru,rv)=>{const t=LAT.clone();t.needsUpdate=true;t.repeat.set(ru,rv);const m=new THREE.MeshStandardMaterial({color:IRON,map:null,alphaMap:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.75,metalness:.35});m.userData.t=t;return m;};
+const solidIron=std(IRON,{roughness:.7,metalness:.35});
+const TOWER=new THREE.Group();scene.add(TOWER);
+function latticeBox(p0,p1,w0,w1,ru=4){const a=new THREE.Vector3(...p0),b=new THREE.Vector3(...p1);const len=a.distanceTo(b);
+ const g=new THREE.CylinderGeometry(w1*.707,w0*.707,len,4,1,true);const m=mesh(g,latM(ru,Math.max(1,Math.round(len/((w0+w1)/2)))),[0,0,0],TOWER,true);
+ m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());m.rotateY(Math.PI/4);
+ m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaMap:m.material.userData.t,alphaTest:.5});
+ // solid corner girders
+ for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const c0=a.clone().add(new THREE.Vector3(sx*w0/2,0,sz*w0/2)),c1=b.clone().add(new THREE.Vector3(sx*w1/2,0,sz*w1/2));const L=c0.distanceTo(c1);const e=mesh(new THREE.BoxGeometry(.7,L,.7),solidIron,[0,0,0],TOWER,true);e.position.copy(c0).lerp(c1,.5);e.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),c1.clone().sub(c0).normalize());}
+ return m;}
+{const S=.8;const s=(v)=>v*S;
+ for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+  const P0=[sx*s(52),0,sz*s(52)],P1=[sx*s(41),s(30),sz*s(41)],P2=[sx*s(30),s(57),sz*s(30)];
+  latticeBox(P0,P1,s(24),s(19));latticeBox(P1,P2,s(19),s(14));
+  const P3=[sx*s(20),s(60),sz*s(20)],P4=[sx*s(10),s(115),sz*s(10)];latticeBox(P3,P4,s(11),s(6),3);
+  const ft=cyl(s(14),s(15),s(3),pbr('brushed_concrete',{rep:[2,1],color:'#c9c0ae'}),[sx*s(52),s(1.5),sz*s(52)],TOWER,4);ft.rotation.y=Math.PI/4;}
+ // first floor (with lattice skirts) and the great arches
+ const f1=latticeBox([0,s(57),0],[0,s(64),0],s(70),s(68),12);box(s(70),s(1),s(70),solidIron,[0,s(57.5),0],TOWER);box(s(69),s(.8),s(69),solidIron,[0,s(64),0],TOWER);
+ for(let i=0;i<4;i++){const ar=mesh(new THREE.TorusGeometry(s(37),s(.9),6,40,Math.PI),solidIron,[0,0,0],TOWER,true);const a=i*Math.PI/2;ar.position.set(Math.sin(a)*s(46),s(14),Math.cos(a)*s(46));ar.rotation.y=a;ar.scale.y=.8;}
+ latticeBox([0,s(115),0],[0,s(119),0],s(28),s(27),10);box(s(28),s(.8),s(28),solidIron,[0,s(115),0],TOWER);
+ latticeBox([0,s(119),0],[0,s(200),0],s(17),s(8),3);latticeBox([0,s(200),0],[0,s(272),0],s(8),s(3.4),2);
+ box(s(5),s(6),s(5),solidIron,[0,s(275),0],TOWER);cyl(s(.5),s(.8),s(24),solidIron,[0,s(290),0],TOWER,8);
+ TOWER.position.set(X.pa,0,0);}
+// =================================================================== PARIS: Champ de Mars, avenue, buildings
+const GRASS=pbr('aerial_beach_01',{rep:[1,1]});// placeholder so MGR waits
+{const gtex=new THREE.TextureLoader().load('assets/grasslight-big.jpg');gtex.wrapS=gtex.wrapT=THREE.RepeatWrapping;gtex.repeat.set(40,60);gtex.colorSpace=THREE.SRGBColorSpace;
+ const g=mesh(new THREE.PlaneGeometry(110,420),std('#ffffff',{map:gtex,roughness:.95,color:'#93a372'}),[X.pa,.02,250],undefined,false);g.rotation.x=-Math.PI/2;
+ const grav=pbr('bicolour_gravel',{rep:[90,90],color:'#f3e9d2',rough:.95});const gg=mesh(new THREE.PlaneGeometry(900,900),grav,[X.pa,0,150],undefined,false);gg.rotation.x=-Math.PI/2;
+ for(const x of [-18,18]){const p=mesh(new THREE.PlaneGeometry(8,420),pbr('bicolour_gravel',{rep:[3,60],color:'#e2d4b4',rough:.95}),[X.pa+x,.03,250],undefined,false);p.rotation.x=-Math.PI/2;}}
+// rows of trees along the park
+const TREES=new THREE.Group();scene.add(TREES);
+{const fol=[std('#4f7a3a',{roughness:.9}),std('#5d8a42',{roughness:.9}),std('#476f35',{roughness:.9})];const tr=std('#5a4632',{roughness:.9});
+ for(const x of [-62,-50,50,62])for(let z=70;z<460;z+=11){const g=grp([X.pa+x+(rnd()-.5),0,z],TREES);cyl(.25,.35,4,tr,[0,2,0],g,8);for(let k=0;k<4;k++){const r=2.2+rnd();mesh(new THREE.IcosahedronGeometry(r,1),fol[k%3],[(rnd()-.5)*2.4,5+rnd()*2.2,(rnd()-.5)*2.4],g);}}}
+// Haussmann buildings (cream stone, iron balconies, grey mansard roofs)
+const FAC=cvs(512,512,(x,w,h)=>{x.fillStyle='#e9dcc3';x.fillRect(0,0,w,h);for(let j=0;j<6;j++)for(let i=0;i<6;i++){const px=18+i*82,py=40+j*78;x.fillStyle='#3b4350';x.fillRect(px,py,40,56);x.fillStyle='rgba(255,230,180,.0)';x.fillRect(px+4,py+4,32,48);x.strokeStyle='#cbbd9f';x.lineWidth=4;x.strokeRect(px-4,py-4,48,64);if(j===1||j===4){x.strokeStyle='#1d1d1f';x.lineWidth=3;x.beginPath();x.moveTo(px-8,py+56);x.lineTo(px+48,py+56);x.stroke();for(let k=0;k<6;k++){x.beginPath();x.moveTo(px-6+k*10,py+44);x.lineTo(px-6+k*10,py+56);x.stroke();}}}x.fillStyle='#d9cbb0';for(let j=0;j<6;j++)x.fillRect(0,32+j*78,w,4);x.fillStyle='#c9b998';x.fillRect(0,470,w,42);},[1,1]);
+const FACL=cvs(512,512,(x,w,h)=>{x.fillStyle='#e9dcc3';x.fillRect(0,0,w,h);for(let j=0;j<6;j++)for(let i=0;i<6;i++){const px=18+i*82,py=40+j*78;const lit=Math.random()<.55;x.fillStyle=lit?'#ffd38a':'#3b4350';x.fillRect(px,py,40,56);}},[1,1]);
+function haussmann(x,z,w,d,ry=0,night=false){const g=grp([x,0,z]);g.rotation.y=ry;const t=FAC.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(w/14)),1);
+ const m=new THREE.MeshStandardMaterial({map:t,roughness:.85});const mh=new THREE.MeshStandardMaterial({color:'#e3d6bc',roughness:.9});
+ const b=mesh(new THREE.BoxGeometry(w,18,d),[mh,mh,mh,mh,m,m],[0,9,0],g);
+ const roof=new THREE.Shape();roof.moveTo(-d/2,0);roof.lineTo(d/2,0);roof.lineTo(d/2-2.2,4.2);roof.lineTo(-d/2+2.2,4.2);roof.closePath();
+ const r=mesh(new THREE.ExtrudeGeometry(roof,{depth:w,bevelEnabled:false}),std('#5d6670',{roughness:.6,metalness:.3}),[-w/2,18,0],g);r.rotation.y=Math.PI/2;
+ for(let i=0;i<Math.floor(w/6);i++){box(.9,1.6,1.2,std('#e9dcc3'),[-w/2+3+i*6,19.6,d/2-1.4],g);box(.9,1.6,1.2,std('#e9dcc3'),[-w/2+3+i*6,19.6,-d/2+1.4],g);}
+ for(let i=0;i<Math.floor(w/9);i++)box(1.2,2.2,1.2,std('#b9a98c'),[-w/2+4+i*9,23,0],g);
+ return g;}
+const BLD=[];
+for(let i=0;i<9;i++){BLD.push(haussmann(X.pa-34,480-i*44,40,22,Math.PI/2));BLD.push(haussmann(X.pa+34,480-i*44,40,22,-Math.PI/2));}
+for(let i=0;i<8;i++){BLD.push(haussmann(X.pa-120-i*44,-60,40,22,0));BLD.push(haussmann(X.pa+120+i*44,-60,40,22,0));BLD.push(haussmann(X.pa-120-i*44,60,40,22,Math.PI));BLD.push(haussmann(X.pa+120+i*44,60,40,22,Math.PI));}
+for(let i=0;i<14;i++)BLD.push(haussmann(X.pa+(rnd()-.5)*700,-160-rnd()*300,40,22,rnd()*3));
+{const sg=cvs(1024,160,(x,w,h)=>{x.fillStyle='#1d2a24';x.fillRect(0,0,w,h);x.strokeStyle='#d4af37';x.lineWidth=8;x.strokeRect(8,8,w-16,h-16);x.fillStyle='#e9c46a';x.font='900 96px serif';x.textAlign='center';x.fillText('GRAND HÔTEL',w/2,118);});const m=mesh(new THREE.PlaneGeometry(12,1.9),std('#fff',{map:sg,emissive:'#ffffff',emissiveMap:sg,emissiveIntensity:.3}),[X.pa-22.9,6.2,304],undefined,false);m.rotation.y=Math.PI/2;
+ for(const z of [300,308])cyl(.25,.25,5,std('#efe7d6'),[X.pa-22.4,2.5,z],undefined,16);box(2.6,.25,8.6,std('#1d2a24',{roughness:.4}),[X.pa-21.8,4.6,304]);const rd=mesh(new THREE.PlaneGeometry(1.6,8),std('#8e1b2b',{roughness:1}),[X.pa-21.4,.04,304],undefined,false);rd.rotation.x=-Math.PI/2;}
+const PLAMPS=[];for(let z=120;z<470;z+=24)for(const x of [-25,25]){const l=grp([X.pa+x,0,z]);cyl(.08,.12,4.2,darkMet,[0,2.1,0],l,10);const lt=mesh(new THREE.SphereGeometry(.28,12,10),std('#fff3d6',{emissive:'#ffd79a',emissiveIntensity:0}),[0,4.4,0],l,false);PLAMPS.push(lt);}
+// 1920s touring car
+function car(col='#1d1f24'){const g=new THREE.Group();scene.add(g);const b=phys(col,{roughness:.3,clearcoat:1});const ch=std('#c9ced4',{metalness:.9,roughness:.2});
+ rbox(4.2,.6,1.6,.15,b,[0,.95,0],g);rbox(1.5,.55,1.5,.12,b,[1.25,1.45,0],g);box(1.8,.08,1.5,std('#3a2a1c',{roughness:.6}),[-.6,1.28,0],g);
+ rbox(1.6,.12,1.56,.05,std('#2b2016'),[-.5,2.2,0],g);for(const [x,z] of [[-1.3,.74],[-1.3,-.74],[.3,.74],[.3,-.74]])cyl(.03,.03,.9,ch,[x,1.75,z],g,6);
+ box(.2,.6,1.0,ch,[2.08,1.3,0],g);for(const z of [-.5,.5]){const h=cyl(.14,.14,.12,ch,[2.12,1.45,z],g,16);h.rotation.z=Math.PI/2;}
+ const wm=std('#111',{roughness:.6});for(const [x,z] of [[1.4,.82],[1.4,-.82],[-1.3,.82],[-1.3,-.82]]){const w=cyl(.42,.42,.16,wm,[x,.42,z],g,24);w.rotation.x=Math.PI/2;const hb=cyl(.2,.2,.17,std('#e8e2d0'),[x,.42,z],g,16);hb.rotation.x=Math.PI/2;}
+ for(const z of [-.82,.82]){const f=mesh(new THREE.CylinderGeometry(.5,.5,.24,16,1,true,0,Math.PI),b,[1.4,.42,z],g);f.rotation.x=Math.PI/2;f.rotation.z=Math.PI/2;const f2=f.clone();f2.position.x=-1.3;g.add(f2);box(2.0,.06,.3,b,[.05,.62,z],g);}
+ return g;}
+const CAR=car();
+// =================================================================== HOTEL SALON (grand hotel, Paris)
+const CHAIRS=[];let SALON;
+{const x0=X.ht;const wall=pbr('painted_plaster_wall',{rep:[4,1],color:'#efe3cc'});room(x0,14,10,5,{wall,floor:pbr('oak_wood_planks',{rep:[6,4],color:'#8a5a32',rough:.35})});
+ const gold=std('#c9a227',{metalness:.85,roughness:.3});for(const x of [-6.8,6.8])for(const z of [-3,1]){const c=cyl(.25,.3,5,std('#f2ead8',{roughness:.5}),[x0+x,2.5,z],undefined,20);}
+ const view=cvs(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9cc4e4');g.addColorStop(.7,'#e9f0f2');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#d9cdb4';for(let i=0;i<12;i++)x.fillRect(i*90,300+(i%3)*20,80,212);x.fillStyle='#6e5a44';x.beginPath();x.moveTo(700,320);x.lineTo(735,60);x.lineTo(740,60);x.lineTo(775,320);x.fill();x.fillRect(690,300,95,10);x.fillRect(712,200,52,7);});
+ for(const x of [-4,0,4]){mesh(new THREE.PlaneGeometry(2.2,3.4),EMI(view,1.0),[x0+x,2.4,-4.97],undefined,false);box(2.5,.14,.12,gold,[x0+x,4.18,-4.93]);for(const s of [-1,1])box(.12,3.7,.12,std('#f2ead8'),[x0+x+s*1.17,2.4,-4.93]);
+  const cur=mesh(new THREE.PlaneGeometry(.8,3.9),std('#8e1b2b',{roughness:.9,side:THREE.DoubleSide}),[x0+x-1.5,2.4,-4.9],undefined,false);const cur2=cur.clone();cur2.position.x=x0+x+1.5;scene.add(cur2);}
+ box(14,.3,.1,gold,[x0,4.6,-4.94]);const rug=mesh(new THREE.PlaneGeometry(7,5),std('#7a2433',{roughness:1}),[x0,.01,.2],undefined,false);rug.rotation.x=-Math.PI/2;
+ // chandelier
+ const ch=grp([x0,4.2,0]);cyl(.02,.02,.8,gold,[0,.4,0],ch,6);const ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.04,8,32),gold);ring.rotation.x=Math.PI/2;ch.add(ring);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const b=glow(.35,'#ffe2a8');b.position.set(Math.cos(a)*.7,.12,Math.sin(a)*.7);ch.add(b);mesh(new THREE.SphereGeometry(.05,8,6),std('#fff3d0',{emissive:'#ffd38a',emissiveIntensity:4}),[Math.cos(a)*.7,.1,Math.sin(a)*.7],ch,false);}
+ const CL=new THREE.PointLight('#ffe2b0',30,16,1.5);CL.position.set(x0,3.8,0);scene.add(CL);
+ // round meeting table + chairs
+ SALON=grp([x0,0,-1]);cyl(1.3,1.3,.06,std('#5a3a22',{roughness:.35}),[0,.78,0],SALON,40);cyl(.12,.25,.75,std('#3f2914'),[0,.38,0],SALON,16);
+ const vel=std('#2f4d3a',{roughness:.9}),wd=std('#5a3a22',{roughness:.4});for(let i=0;i<6;i++){const a=Math.PI-1.3+i*.52;const c=grp([Math.sin(a)*1.75,0,Math.cos(a)*1.75],SALON);c.rotation.y=a+Math.PI;rbox(.5,.1,.5,.03,vel,[0,.46,0],c);rbox(.5,.62,.08,.03,wd,[0,.82,-.24],c);for(const [x,z] of [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]])cyl(.025,.025,.44,wd,[x,.22,z],c,6);CHAIRS.push(c);}
+ // armchair + side table (newspaper scene)
+ const A=grp([x0+4.4,0,1.6]);A.rotation.y=-.6;rbox(1,.45,.9,.1,std('#8e1b2b',{roughness:.85}),[0,.3,0],A);rbox(1,.7,.2,.08,std('#8e1b2b',{roughness:.85}),[0,.75,-.38],A);for(const s of [-1,1])rbox(.18,.55,.9,.06,std('#8e1b2b',{roughness:.85}),[s*.48,.45,0],A);
+ const st=grp([x0+5.4,0,.6]);cyl(.3,.3,.04,wd,[0,.62,0],st,20);cyl(.04,.04,.6,gold,[0,.3,0],st,8);cyl(.06,.05,.12,std('#f4f1e8'),[0,.7,0],st,12);
+ // writing desk (letterheads)
+ const D=grp([x0-4.6,0,1.4]);D.rotation.y=.5;box(1.6,.06,.8,wd,[0,.76,0],D);for(const [x,z] of [[-.75,-.35],[.75,-.35],[-.75,.35],[.75,.35]])box(.06,.76,.06,wd,[x,.38,z],D);for(let i=0;i<6;i++){const p=box(.22,.004,.3,std('#fbf8ee'),[-.4+(i%3)*.06,.79+i*.004,0],D);p.rotation.y=i*.1;}
+ const seal=cyl(.06,.06,.03,std('#8e1b1b'),[.4,.8,.1],D,16);const lamp=grp([.6,.79,-.25],D);cyl(.02,.02,.4,gold,[0,.2,0],lamp,8);cyl(.12,.16,.15,std('#2e6b3a',{emissive:'#ffd38a',emissiveIntensity:.3}),[0,.42,0],lamp,16);}
+// =================================================================== POISSON'S HOME
+{const x0=X.ph;room(x0,10,8,3.4,{wall:pbr('painted_plaster_wall',{rep:[3,1],color:'#d9c9a8'}),floor:pbr('oak_wood_planks',{rep:[4,3],color:'#7a5a3c',rough:.5})});
+ const S=grp([x0-1.8,0,-1.6]);S.rotation.y=.3;const f=std('#4a5d7a',{roughness:.9});rbox(2.2,.45,.9,.1,f,[0,.3,0],S);rbox(2.2,.65,.22,.1,f,[0,.78,-.38],S);for(const s of [-1,1])rbox(.22,.6,.9,.1,f,[s*1.1,.45,0],S);
+ const fp=grp([x0+2.6,0,-3.7]);box(2,1.3,.5,std('#e9e4da',{roughness:.5}),[0,.65,0],fp);box(1,.8,.3,std('#1a1a1a'),[0,.45,.12],fp);box(2.3,.12,.65,std('#e9e4da'),[0,1.36,0],fp);const fire=glow(.9,'#ff9a3c');fire.position.set(x0+2.6,.45,-3.4);scene.add(fire);
+ const FL=new THREE.PointLight('#ffb070',14,8,1.6);FL.position.set(x0+2.6,.7,-3.1);scene.add(FL);
+ const pic=cvs(256,192,(x,w,h)=>{x.fillStyle='#c9a66b';x.fillRect(0,0,w,h);x.fillStyle='#8aa6c8';x.fillRect(14,14,w-28,h-28);x.fillStyle='#5a7a4a';x.fillRect(14,110,w-28,68);});mesh(new THREE.PlaneGeometry(1.2,.9),std('#fff',{map:pic}),[x0-1.6,2.1,-3.97],undefined,false);}
+// =================================================================== TRAIN STATION (Gare de l'Est)
+const TRAIN=new THREE.Group();scene.add(TRAIN);
+{const x0=X.tr;const plat=mesh(new THREE.PlaneGeometry(80,8),pbr('brushed_concrete',{rep:[16,2],color:'#bdb6a8',rough:.6}),[x0,.9,4],undefined,false);plat.rotation.x=-Math.PI/2;box(80,.9,8,pbr('brushed_concrete',{rep:[16,1],color:'#a9a294'}),[x0,.45,4]);
+ const tr=mesh(new THREE.PlaneGeometry(80,10),pbr('bicolour_gravel',{rep:[20,3],color:'#8a8274'}),[x0,.02,-5],undefined,false);tr.rotation.x=-Math.PI/2;for(const z of [-4.3,-3.0])box(80,.12,.12,std('#6d7177',{metalness:.8,roughness:.4}),[x0,.12,z]);
+ for(let i=-6;i<=6;i++){cyl(.18,.22,9,darkMet,[x0+i*6.5,4.5,8.5],undefined,10);cyl(.18,.22,9,darkMet,[x0+i*6.5,4.5,-11],undefined,10);}
+ const rf=mesh(new THREE.CylinderGeometry(12,12,82,24,1,true,-Math.PI/2.4,Math.PI/1.2),new THREE.MeshStandardMaterial({color:'#9fb0bf',roughness:.3,metalness:.4,transparent:true,opacity:.5,side:THREE.DoubleSide}),[x0,1,-1.2],undefined,false);rf.rotation.z=Math.PI/2;rf.castShadow=false;
+ const grn=std('#1f4a36',{roughness:.45}),blk=std('#1b1b1d',{roughness:.5});const wt=cvs(512,64,(x,w,h)=>{x.fillStyle='#1f4a36';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle='#ffe2a8';x.fillRect(10+i*63,12,46,40);}},[1,1]);
+ for(let c=0;c<3;c++){const g=grp([x0-14+c*17,0,-3.65],TRAIN);box(16,3.2,3.0,grn,[0,2.4,0],g);mesh(new THREE.PlaneGeometry(15,.9),EMI(wt,.4),[0,2.8,1.51],g,false);const rf2=mesh(new THREE.CylinderGeometry(1.6,1.6,16,16,1,false,0,Math.PI),blk,[0,4.0,0],g);rf2.rotation.z=Math.PI/2;rf2.scale.y=.4;
+  for(const x of [-6,-4.6,4.6,6])for(const z of [-1.3,1.3]){const w=cyl(.45,.45,.12,blk,[x,.5,z],g,18);w.rotation.x=Math.PI/2;}
+  const sg=cvs(256,64,(x,w,h)=>{x.fillStyle='#1f4a36';x.fillRect(0,0,w,h);x.fillStyle='#d4af37';x.font='800 30px Nunito';x.textAlign='center';x.fillText('PARIS — VIENNE',w/2,42);});mesh(new THREE.PlaneGeometry(3,.7),std('#fff',{map:sg}),[0,1.5,1.51],g,false);}
+ const loc=grp([x0+13,0,-3.65],TRAIN);cyl(1.3,1.3,7,blk,[0,2.4,0],loc,20).rotation.z=Math.PI/2;box(3,3.6,3,blk,[-3.6,2.6,0],loc);cyl(.4,.5,1.4,blk,[2.4,3.9,0],loc,14);for(const x of [-2.6,-.6,1.4])for(const z of [-1.2,1.2]){const w=cyl(.8,.8,.14,std('#8e1b1b'),[x,.85,z],loc,22);w.rotation.x=Math.PI/2;}
+ const steam=[];for(let i=0;i<6;i++){const s=glow(3+i,'#e6e6e6');s.position.set(x0+15.4-i*.8,5+i*1.1,-3.65);scene.add(s);steam.push(s);}window.__STEAM=steam;
+ const clk=cvs(256,256,(x,w,h)=>{x.fillStyle='#f4f1e8';x.beginPath();x.arc(128,128,120,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=8;x.stroke();x.lineWidth=10;x.beginPath();x.moveTo(128,128);x.lineTo(128,48);x.moveTo(128,128);x.lineTo(190,150);x.stroke();});mesh(new THREE.CircleGeometry(1.1,32),std('#fff',{map:clk}),[x0,6,8.3],undefined,false).rotation.y=Math.PI;}
+// =================================================================== OCEAN LINER (1920s)
+const SEA=ocean([X.sea,-.2,0],1600,'#0a5f7a');
+const LINER=grp([X.sea,0,-40]);{const hull=std('#141519',{roughness:.5}),wht=std('#f2efe8',{roughness:.5}),red=std('#b3261e',{roughness:.5});
+ const sh=new THREE.Shape();sh.moveTo(-60,0);sh.lineTo(52,0);sh.quadraticCurveTo(64,0,66,8);sh.lineTo(-58,8);sh.quadraticCurveTo(-64,6,-60,0);
+ const H=mesh(new THREE.ExtrudeGeometry(sh,{depth:22,bevelEnabled:false}),hull,[0,-3,-11],LINER);box(118,1,22.2,red,[1,-2.6,0],LINER);
+ box(96,4,18,wht,[-4,7,0],LINER);box(70,3,15,wht,[-8,10.5,0],LINER);const wt=cvs(512,64,(x,w,h)=>{x.fillStyle='#f2efe8';x.fillRect(0,0,w,h);for(let i=0;i<30;i++){x.fillStyle='#2b3a4a';x.beginPath();x.arc(10+i*17,32,6,0,7);x.fill();}},[6,1]);
+ for(const s of [-1,1]){const p=mesh(new THREE.PlaneGeometry(110,2),std('#fff',{map:wt}),[0,3,s*11.02],LINER,false);if(s<0)p.rotation.y=Math.PI;}
+ for(let i=0;i<4;i++){cyl(2.4,2.6,12,red,[-30+i*15,18,0],LINER,24);cyl(2.42,2.42,2.4,std('#141519'),[-30+i*15,23,0],LINER,24);}
+ for(const x of [-52,46])cyl(.3,.3,26,std('#3a2a1c'),[x,18,0],LINER,8);LINER.rotation.y=.35;}
+const DECK=grp([X.sea+6,0,22]);{const dk=pbr('oak_wood_planks',{rep:[6,3],color:'#c9a273',rough:.5});box(20,.3,10,dk,[0,-.15,0],DECK);for(let i=0;i<=20;i++)cyl(.04,.04,1.1,std('#f2efe8'),[-10+i,.55,4.9],DECK,6);box(20,.08,.08,std('#f2efe8'),[0,1.1,4.9],DECK);
+ box(20,3.2,.3,std('#f2efe8',{roughness:.5}),[0,1.6,-5],DECK);for(let i=0;i<8;i++)mesh(new THREE.CircleGeometry(.3,20),std('#2b3a4a',{roughness:.1,metalness:.5}),[-8.5+i*2.4,2,-4.84],DECK,false);
+ if(0){const T=grp([0,0,1],DECK);cyl(.7,.7,.05,std('#2e6b3a',{roughness:.8}),[0,.76,0],T,28);cyl(.06,.1,.76,std('#3f2914'),[0,.38,0],T,10);for(let i=0;i<5;i++){const c=box(.06,.004,.09,std('#fbf8ee'),[(i-2)*.12,.79,(i%2)*.1],T);c.rotation.y=i*.4;}
+ }if(0)for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4;const c=grp([Math.sin(a)*1.1,0,1+Math.cos(a)*1.1],DECK);c.rotation.y=a+Math.PI;rbox(.45,.08,.45,.02,std('#3f2914'),[0,.46,0],c);rbox(.45,.5,.06,.02,std('#3f2914'),[0,.74,-.21],c);}}
+// =================================================================== CHICAGO OFFICE (Capone)
+{const x0=X.cg;const pan=pbr('oak_wood_planks',{rep:[3,1],color:'#6b4a2e',rough:.45});room(x0,11,8,3.6,{wall:pan,floor:pbr('oak_wood_planks',{rep:[4,3],color:'#4a3220',rough:.4})});
+ const D=grp([x0,0,-1.8]);box(2.6,.85,1.1,std('#3f2914',{roughness:.35}),[0,.43,0],D);box(2.8,.06,1.25,std('#2b1c10',{roughness:.3}),[0,.88,0],D);
+ const bl=cvs(256,256,(x,w,h)=>{x.fillStyle='#e8d9b0';x.fillRect(0,0,w,h);for(let i=0;i<20;i++){x.fillStyle='rgba(60,40,20,.35)';x.fillRect(0,i*13,w,4);}});for(const x of [-3,3])mesh(new THREE.PlaneGeometry(1.8,2),EMI(bl,.8),[x0+x,2,-3.97],undefined,false);
+ const C=grp([x0,0,-2.8]);rbox(.9,.5,.8,.08,std('#5a1e1e',{roughness:.8}),[0,.3,0],C);rbox(.9,1.1,.2,.08,std('#5a1e1e',{roughness:.8}),[0,1.0,-.32],C);
+ const sf=grp([x0+4.2,0,-3.2]);box(1,1.4,.8,std('#2b2d31',{metalness:.7,roughness:.35}),[0,.7,0],sf);cyl(.18,.18,.05,std('#c9a227',{metalness:.9}),[0,.8,.42],sf,20).rotation.x=Math.PI/2;
+ const lamp=grp([x0+.8,.9,-1.9]);cyl(.02,.02,.35,std('#c9a227',{metalness:.8}),[0,.18,0],lamp,6);cyl(.1,.15,.14,std('#2e6b3a',{emissive:'#ffd38a',emissiveIntensity:.4}),[0,.36,0],lamp,16);
+ window.__CASH=grp([x0-.6,.91,-1.8]);for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(.22,.08,.1,std('#7fae7a',{roughness:.85}),[(i-1.5)*.24,.04+j*.08,0],window.__CASH);}
+// =================================================================== MONEY BOX + PRINTING PRESS (America, 1930s) in the salon/back room
+const MBOX=grp([0,0,0]);{const wd=std('#8a5a32',{roughness:.5}),br=std('#c9a227',{metalness:.8,roughness:.3});rbox(.5,.3,.36,.02,wd,[0,.15,0],MBOX);for(const s of [-1,1]){const k=cyl(.05,.05,.05,br,[s*.27,.18,0],MBOX,12);k.rotation.z=Math.PI/2;}box(.3,.01,.2,std('#7fae7a'),[0,.31,0],MBOX);}
+const PRESS=grp([0,0,0]);{const ir=std('#2b2d31',{metalness:.7,roughness:.4});box(1.6,1.0,1.0,ir,[0,.5,0],PRESS);const r=cyl(.25,.25,1.1,ir,[0,1.2,0],PRESS,20);r.rotation.x=Math.PI/2;const w=cyl(.6,.6,.08,ir,[.9,1.0,0],PRESS,24);w.rotation.z=Math.PI/2;for(let i=0;i<5;i++)box(.6,.01,.3,std('#9cc29a'),[-.3,1.02+i*.01,.1*i-.2],PRESS);}
+// =================================================================== NEW YORK JAIL (escape) + street
+{const x0=X.jl;const wl=pbr('brushed_concrete',{rep:[6,6],color:'#a89a86'});box(30,26,12,wl,[x0,13,-8]);const wt=cvs(256,256,(x,w,h)=>{x.fillStyle='#a89a86';x.fillRect(0,0,w,h);for(let j=0;j<4;j++)for(let i=0;i<4;i++){x.fillStyle='#2b2f36';x.fillRect(20+i*60,20+j*60,34,40);x.strokeStyle='#555';x.lineWidth=3;for(let k=1;k<3;k++){x.beginPath();x.moveTo(20+i*60+k*11,20+j*60);x.lineTo(20+i*60+k*11,60+j*60);x.stroke();}}},[6,6]);
+ mesh(new THREE.PlaneGeometry(30,26),std('#fff',{map:wt,roughness:.9}),[x0,13,-1.98],undefined,false);
+ const st=mesh(new THREE.PlaneGeometry(200,60),pbr('asphalt_02',{rep:[20,6],color:'#6d6f73'}),[x0,0,20],undefined,false);st.rotation.x=-Math.PI/2;const sw=mesh(new THREE.PlaneGeometry(200,5),pbr('brushed_concrete',{rep:[40,1],color:'#c9c2b4'}),[x0,.12,1],undefined,false);sw.rotation.x=-Math.PI/2;box(200,.12,5,std('#c9c2b4'),[x0,.06,1]);
+ for(let i=0;i<40;i++){const a=(rnd()-.5)*240,d=-40-rnd()*160;cityTower(scene,[x0+a,0,d],8+rnd()*14,20+rnd()*90,8+rnd()*14,.15+rnd()*.2,'#b4aa9a');}
+ // bedsheet rope from a window
+ const sm=std('#f4f1e8',{roughness:.9});window.__ROPE=[];for(let i=0;i<9;i++){const r=cyl(.09,.09,1.3,sm,[x0+2.1,11-i*1.25,-1.7],undefined,8);window.__ROPE.push(r);mesh(new THREE.SphereGeometry(.13,8,6),sm,[x0+2.1,11.6-i*1.25,-1.7]);}
+ for(let i=0;i<5;i++){const c=car(['#1d1f24','#3a2a1c','#1f3a5a','#2b2b2b','#4a1e1e'][i]);c.position.set(x0-30+i*14,0,17+(i%2)*4);c.rotation.y=i%2?Math.PI:0;}}
+// =================================================================== ALCATRAZ island + cell
+const ALH=(x,z)=>{const lx=x-X.al,r=Math.hypot(lx/70,z/38);return -3+sst(1.1,.55,r)*14+sst(.6,.2,r)*3+.8*nz(lx*.3,z*.3);};
+const ROCKM=pbr('brown_mud_dry',{rep:[30,20],color:'#a9a796',rough:.95});terrain(220,140,[110,70],ROCKM,ALH,[X.al,0,0],(x,z)=>ALH(x,z)<1?[.62,.6,.55]:[.55,.66,.45]);
+{const wl=pbr('brushed_concrete',{rep:[10,2],color:'#d8d2c4'});const g=grp([X.al,ALH(X.al,0),0]);box(70,10,18,wl,[0,5,0],g);const wt=cvs(512,128,(x,w,h)=>{x.fillStyle='#d8d2c4';x.fillRect(0,0,w,h);for(let i=0;i<24;i++){x.fillStyle='#2b3038';x.fillRect(8+i*21,30,12,60);}},[3,1]);for(const s of [-1,1]){const p=mesh(new THREE.PlaneGeometry(70,10),std('#fff',{map:wt}),[0,5,s*9.02],g,false);if(s<0)p.rotation.y=Math.PI;}
+ const lh=grp([X.al-30,ALH(X.al-30,10),10]);cyl(1.4,1.8,22,std('#f2efe8'),[0,11,0],lh,16);cyl(1.8,1.8,2.5,phys('#ffe9a8',{emissive:'#ffe2a0',emissiveIntensity:.6,roughness:.1}),[0,23,0],lh,16);
+ const wtw=grp([X.al+34,ALH(X.al+34,-12),-12]);for(const [x,z] of [[-3,-3],[3,-3],[-3,3],[3,3]])cyl(.25,.25,14,darkMet,[x,7,z],wtw,6);cyl(5,5,6,std('#c9c2b4'),[0,17,0],wtw,20);
+ for(let i=0;i<30;i++){const a=rnd()*Math.PI*2;rock(scene,[X.al+Math.cos(a)*68,-1,Math.sin(a)*36],1.5+rnd()*2.5,std('#6b6458',{roughness:.95}));}}
+const BAY=ocean([X.al,-.4,0],1400,'#3d6f80');
+{const x0=X.cl;const cw=pbr('brushed_concrete',{rep:[3,1],color:'#c8c6c0'});room(x0,6,5,3.2,{wall:cw,floor:pbr('brushed_concrete',{rep:[3,3],color:'#9c9a95'})});
+ const bed=grp([x0-1.4,0,-1.7]);box(2,.08,.85,std('#6d7177',{metalness:.7,roughness:.4}),[0,.5,0],bed);box(1.9,.12,.8,std('#d9d8d2',{roughness:.95}),[0,.6,0],bed);for(const x of [-.95,.95])box(.05,.5,.8,darkMet,[x,.25,0],bed);
+ box(.8,.4,.05,std('#cfe6ff',{emissive:'#dbe9ff',emissiveIntensity:2}),[x0+1.3,2.5,-2.47]);for(let i=0;i<4;i++)box(.04,.42,.06,darkMet,[x0+1.0+i*.2,2.5,-2.44]);
+ for(let i=0;i<13;i++){const b=cyl(.03,.03,3.2,std('#4a4d52',{metalness:.85,roughness:.35}),[x0-3+i*.5,1.6,1.9],undefined,8);b.userData.noOcc=true;}}
+// =================================================================== PEOPLE
+const FEDORA=(d,col='#2b2b2b',band='#111')=>{const h=d.userData.head;const c=new THREE.Mesh(new THREE.CylinderGeometry(.115,.135,.13,24),std(col,{roughness:.6}));c.position.y=.2;h.add(c);const b=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.012,28),std(col,{roughness:.6}));b.position.y=.145;h.add(b);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.137,.137,.03,24),std(band));bd.position.y=.165;h.add(bd);return d;};
+const LUS=FEDORA(P({name:'lustig',skin:'#f0d0b4',hair:'#2a1c12',top:{kind:'suit',color:'#2f3440',tie:'#8e1b1b',shirt:'#ffffff'},pants:'#2f3440',face:{mouth:'smile'}}));
+const LUSO=P({name:'lustig-old',skin:'#e9c9ac',hair:'#8a8a8a',top:{kind:'work',color:'#7a8a96',shirt:'#7a8a96'},pants:'#7a8a96',face:{mouth:'neutral',age:1}});
+const DEAL=[['#5b6068','#8e1b1b','#bdbdbd',1],['#3f2a1c','#2a7fa8','#5a4632',0],['#2b2f38','#d4af37','#111',1],['#4a4f5a','#2e6b3a','#8a6a4a',0],['#6b5a44','#1c1f26','#c8c8c8',1]].map(([c,t,h,m],i)=>P({name:'dealer'+(i+1),skin:['#f0d0b4','#e2b48f','#f3d5bd','#c99673','#efc9a8'][i],hair:h,top:{kind:'suit',color:c,tie:t},pants:c,face:{mustache:m,age:i%2,frown:i==3}}));
+const POI=P({name:'poisson',skin:'#f0cba8',hair:'#5a3b26',top:{kind:'suit',color:'#7a5a3c',tie:'#2a4d8f',shirt:'#f4f1e8'},pants:'#7a5a3c',face:{mustache:1,mouth:'smile',browUp:1}});
+const WIFE=P({name:'madame-poisson',skin:'#f3d5bd',hair:'#3b2a1c',longHair:true,top:{kind:'dress',color:'#6a3d7a'},face:{lips:1,frown:1}});
+const DRV=P({name:'chauffeur',skin:'#e2b48f',hair:'#111',top:{kind:'uniform',color:'#2b2f38',shirt:'#2b2f38'},pants:'#2b2f38',hat:'flat',hatColor:'#1d1f24'});
+const GEN=P({name:'gendarme',skin:'#f0d0b4',hair:'#3a2a1c',top:{kind:'uniform',color:'#1f2e5a',shirt:'#1f2e5a'},pants:'#1f2e5a',hat:'police',hatColor:'#1f2e5a',face:{mustache:1,frown:1}});
+const CAP=FEDORA(P({name:'capone',skin:'#e2b48f',hair:'#1a1a1a',top:{kind:'suit',color:'#d9d4c8',tie:'#5a1e1e',shirt:'#f4f1e8'},pants:'#d9d4c8',face:{frown:1}}),'#e9e4d8','#2b2b2b');CAP.scale.set(1.06,1,1.12);
+const HEN=[0,1].map(i=>FEDORA(P({name:'henchman'+(i+1),skin:i?'#c99673':'#f0d0b4',hair:'#111',top:{kind:'suit',color:'#1d1f24',tie:'#1d1f24'},pants:'#1d1f24',face:{frown:1}})));
+const AGT=[0,1].map(i=>FEDORA(P({name:'agent'+(i+1),skin:i?'#8d5a3c':'#f0d0b4',hair:'#1a1a1a',top:{kind:'coat',color:'#4a4f5a',shirt:'#1d1f24'},pants:'#2b2f38',face:{frown:1}}),'#3a3f48'));
+const BUY=P({name:'buyer',skin:'#f3d5bd',hair:'#c79a5a',top:{kind:'suit',color:'#5a7a4a',tie:'#c9a227'},pants:'#3a3f48',face:{mouth:'open',browUp:1}});
+const RICH=[['#e9e2d0','dress'],['#1d1f24','suit'],['#8e1b2b','dress']].map(([c,k],i)=>P({name:'passenger'+(i+1),skin:['#f3d5bd','#f0d0b4','#e2b48f'][i],hair:['#e0c07a','#5a3b26','#111'][i],longHair:k==='dress',top:{kind:k,color:c,tie:'#8e1b1b',shirt:'#fff'},pants:'#1d1f24',face:{lips:k==='dress',mouth:'smile'}}));
+const PAR=[['#5b8fd1','#6b4a2f'],['#c0392b','#222'],['#7cb36b','#c79a5a'],['#e8b04a','#3b2a1c']].map(([c,h],i)=>extra({name:'parisian'+i,skin:['#f0cba8','#e2b48f','#f3d5bd','#c98a63'][i],hair:h,longHair:i%2==1,top:{kind:i%2?'dress':'coat',color:c,shirt:'#f4f1e8'},pants:'#3a3f48'}));
+// props
+const NEWS=holdProp(LUS,(()=>{const g=new THREE.Group();box(.5,.34,.006,std('#efe9da',{roughness:.9}),[0,0,0],g);return g;})(),1,{y:-.02});
+const NEWSL=holdProp(LUSO,(()=>{const g=new THREE.Group();box(.5,.34,.006,std('#efe9da',{roughness:.9}),[0,0,0],g);return g;})(),1,{y:-.02});
+const MINI=holdProp(LUS,(()=>{const g=new THREE.Group();const c=mesh(new THREE.ConeGeometry(.06,.3,4),solidIron,[0,.1,0],g);return g;})());
+const SUIT=holdProp(LUS,(()=>{const g=new THREE.Group();rbox(.55,.38,.16,.03,std('#5a3a22',{roughness:.6}),[0,-.15,0],g);box(.12,.03,.03,std('#c9a227',{metalness:.9}),[0,.05,0],g);return g;})(),0);
+const ENV1=holdProp(POI,(()=>{const g=new THREE.Group();box(.26,.06,.14,std('#c9b48a',{roughness:.9}),[0,0,0],g);return g;})());
+const ENV2=holdProp(LUS,(()=>{const g=new THREE.Group();box(.26,.06,.14,std('#c9b48a',{roughness:.9}),[0,0,0],g);return g;})());
+const CASHC=holdProp(CAP,(()=>{const g=new THREE.Group();box(.22,.09,.1,std('#7fae7a',{roughness:.8}),[0,0,0],g);return g;})());
+const CASHL=holdProp(LUS,(()=>{const g=new THREE.Group();box(.22,.09,.1,std('#7fae7a',{roughness:.8}),[0,0,0],g);return g;})());
+const RAG=holdProp(LUS,(()=>{const g=new THREE.Group();box(.18,.12,.04,std('#d9d4c8',{roughness:.95}),[0,0,0],g);return g;})(),0);
+const CARDS3=holdProp(LUS,(()=>{const g=new THREE.Group();for(let i=0;i<3;i++){const c=box(.06,.09,.003,std('#fbf8ee'),[i*.02-.02,0,i*.002],g);c.rotation.z=(i-1)*.25;}return g;})());
+const DR=[DEAL[0],DEAL[1],DEAL[2]];
+// helpers
+const FULLQA=new Map();[...DEAL,POI].forEach(d=>FULLQA.set(d,d.userData.qa));
+const seat=(d,i,ex)=>{const a=Math.PI-1.3+i*.52;put(d,'ht',Math.sin(a)*1.75,-1+Math.cos(a)*1.75,a+Math.PI,'sit',ex||{});d.position.y=.06;for(const q of [0,1])setArm(d,q,{x:-1.1,z:.05,ex:-.4});const f=FULLQA.get(d);d.userData.qa={head:f.head,face:f.face};};
+const carAt=(x,z,ry=0)=>{CAR.visible=true;CAR.position.set(x,0,z);CAR.rotation.y=ry;};
+// =================================================================== SHOTS
+const GOLD={mood:'gold'};
+// ---- 0 cold open
+sh(TS[0],C(0,'sold'),'pa',[-140,70,260],[-120,58,230],[0,120,0],[0,110,0],40,{mood:'gold'});
+sh(C(0,'sold'),TS[1],'pa',[1.5,1.6,128],[1.4,1.58,126.5],[0,1.5,118],[0,1.6,118],40,{mood:'gold',act:(t,k)=>{put(LUS,'pa',0,120,0,'stand',{mouth:'smile'});}});
+// ---- 1 not a souvenir, not a picture, the real tower
+sh(TS[1],C(1,'not',2),'pa',[1.2,1.5,124.4],[1.1,1.48,124.1],[0,1.05,120],[0,1.05,120],42,{mood:'gold',act:(t,k)=>{put(LUS,'pa',0,120,0,'hold',{mouth:'smile'});MINI.visible=true;}});
+sh(C(1,'not',2),C(1,'The'),'pa',[-1,1.6,124],[-.9,1.58,123.6],[0,1.15,120],[0,1.15,120],40,{mood:'gold',act:(t,k)=>{put(LUS,'pa',0,120,0,'stand',{mouth:'smile'});setArm(LUS,1,{x:-1.35,z:.2,ex:-.1});}});
+sh(C(1,'The'),C(1,'middle'),'pa',[8,2,72],[6,2,60],[0,110,0],[0,170,0],50,{mood:'gold'});
+sh(C(1,'middle'),TS[2],'pa',[220,160,380],[180,150,400],[0,60,0],[0,60,40],40,{mood:'gold'});
+// ---- 2 got away with it ... a second time
+sh(TS[2],C(2,'And',2),'pa',[0,1.7,150],[0,1.65,147],[0,1.3,138],[0,1.3,138],40,{mood:'gold',act:(t,k)=>{walkTo(LUS,'pa',0,134,0,142,k,t*4.5,.5);SUIT.visible=true;LUS.userData.expr({mouth:'smile'});}});
+sh(C(2,'And',2),TS[3],'ht',[-.4,2.2,4.7],[-.2,2.15,4.5],[.4,.9,-1],[.4,.9,-1],46,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'stand',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});[DEAL[3],DEAL[4],DEAL[1]].forEach((d,i)=>seat(d,[1,2,4][i],{mouth:'open',browUp:1}));}});
+// ---- 3 title
+sh(TS[3],TS[4],'pa',[6,3,215],[4,10,190],[0,130,0],[0,150,0],44,{mood:'dusk'});
+// ---- 4 Paris 1925, hotel, newspaper
+sh(TS[4],C(4,'Victor'),'pa',[6,1.8,420],[5,1.9,400],[0,40,0],[0,50,0],34,{mood:'day',act:(t,k)=>{carAt(X.pa+5,lerp(380,330,k),Math.PI);PAR.forEach((d,i)=>walkTo(d,'pa',(i%2?-8.5:8.5)+i*.2,395-i*6,(i%2?-8.5:8.5)+i*.2,388-i*6,k,t*4+i,.5));}});
+sh(C(4,'Victor'),TS[5],'ht',[3.4,1.55,4.2],[3.6,1.5,3.8],[4.4,.8,1.6],[4.4,.8,1.6],42,{mood:'room',act:(t,k)=>{put(LUS,'ht',4.4,1.5,-.6,'sit');LUS.position.y=.12;pose(LUS,'sit');setArm(LUS,1,{x:-.9,z:.2,ex:-.9});setArm(LUS,0,{x:-.9,z:.2,ex:-.9});NEWS.visible=true;}});
+// ---- 5 charming, languages, ocean liners
+sh(TS[5],C(5,'years'),'ht',[0,1.6,4.6],[.3,1.55,4.0],[.4,1.0,0],[.4,1.0,0],42,{mood:'room',act:(t,k)=>{put(LUS,'ht',.4,.4,-.2,'stand',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});put(RICH[0],'ht',-.8,.5,.6,'stand',{mouth:'smile',lips:1});}});
+sh(C(5,'years'),C(5,'ocean'),'sea',[4.6,1.6,26.5],[4.8,1.58,26.3],[6.2,.9,23.4],[6.2,.9,23.4],52,{mood:'day',act:(t,k)=>{put(LUS,'sea',5.2,23.6,.5,'hold',{mouth:'smile'});CARDS3.visible=true;talk(LUS,t,{mouth:'smile'});RICH.slice(0,2).forEach((d,i)=>put(d,'sea',[6.3,7.7,7.0][i],[24.4,24.5,22.5][i],[-1.0,-1.3,-.25][i],'stand',{mouth:'smile',lips:i!=1}));}});
+sh(C(5,'ocean'),TS[6],'sea',[60,14,120],[40,12,110],[0,8,-40],[0,8,-40],40,{mood:'day'});
+// ---- 6 the article
+sh(TS[6],C(6,'The'),'ht',[2.3,1.6,4.2],[2.5,1.55,4.0],[4.4,.75,1.6],[4.4,.75,1.6],44,{mood:'room',act:(t,k)=>{put(LUS,'ht',4.4,1.5,-.6,'sit',{browUp:1,mouth:'open'});LUS.position.y=.12;setArm(LUS,1,{x:-.9,z:.2,ex:-.9});setArm(LUS,0,{x:-.9,z:.2,ex:-.9});NEWS.visible=true;}});
+sh(C(6,'The'),TS[7],'pa',[30,70,40],[28,72,36],[0,62,0],[0,66,0],36,{mood:'day'});
+// ---- 7 built for 1889
+sh(TS[7],TS[8],'pa',[160,40,240],[130,46,230],[0,100,0],[0,110,0],40,{mood:'dawn'});
+// ---- 8 tear it down
+sh(TS[8],TS[9],'pa',[1.4,1.7,170],[1.3,1.65,167],[0,1.3,160],[0,1.3,160],40,{mood:'day',act:(t,k)=>{PAR.slice(0,3).forEach((d,i)=>put(d,'pa',-1.6+i*1.6,160-(i%2)*.4,0,i==1?'point':'stand',{frown:1}));setArm(PAR[1],0,{x:-2.6,z:.2,ex:-.05});}});
+// ---- 9 an idea
+sh(TS[9],TS[10],'ht',[-2.0,1.6,-.6],[-2.1,1.58,-.9],[-4,1.0,-4.0],[-4,1.0,-4.0],44,{mood:'room',act:(t,k)=>{put(LUS,'ht',-4,-4.0,.5,'stand',{mouth:'smile',browUp:1});setArm(LUS,1,{x:-1.9,z:.2,ex:-1.5});}});
+// ---- 10 fake letterheads
+sh(TS[10],C(10,'and'),'ht',[-2.6,1.7,4.2],[-2.8,1.65,3.8],[-4.6,.9,1.4],[-4.6,.9,1.4],40,{mood:'room',act:(t,k)=>{put(LUS,'ht',-3.55,1.0,-1.0,'stand',{mouth:'smile'});setArm(LUS,1,{x:-.7,z:.2,ex:-.8});}});
+sh(C(10,'and'),TS[11],'ht',[-2.4,1.6,3.8],[-2.6,1.58,3.5],[-4.3,1.0,1.8],[-4.3,1.0,1.8],40,{mood:'room',act:(t,k)=>{put(LUS,'ht',-3.55,1.0,-1.0,'point',{mouth:'smile'});}});
+// ---- 11 letters to six dealers, grand hotel
+sh(TS[11],C(11,'inviting'),'ht',[2,1.7,4.6],[1.6,1.65,4.2],[-.4,1.0,0],[-.4,1.0,0],42,{mood:'room',act:(t,k)=>{put(LUS,'ht',-.6,.6,.3,'hold',{mouth:'smile'});ENV2.visible=true;}});
+sh(C(11,'inviting'),TS[12],'pa',[-6,1.8,322],[-7,2.2,318],[-23,6,304],[-23,7,304],44,{mood:'day',act:(t,k)=>{carAt(X.pa-19.5,lerp(330,306,sst(0,.8,k)),Math.PI);}});
+// ---- 12 the private room: the tower for scrap
+sh(TS[12],C(12,'The'),'ht',[0,2.5,4.9],[.3,2.4,4.7],[.4,.8,-1],[.4,.8,-1],46,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'stand',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});DEAL.forEach((d,i)=>seat(d,[0,1,2,4,5][i],{mouth:'smile'}));seat(POI,3,{mouth:'smile',browUp:1});}});
+sh(C(12,'The'),C(12,'Seven'),'ht',[.6,1.6,2.6],[.7,1.58,2.4],[2.5,1.15,-.2],[2.5,1.15,-.2],42,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'point',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});}});
+sh(C(12,'Seven'),TS[13],'ht',[-2.4,1.9,4.4],[-2.1,1.85,4.1],[.3,.9,-1.2],[.3,.9,-1.2],44,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'stand',{mouth:'smile'});DEAL.forEach((d,i)=>seat(d,[0,1,2,4,5][i],{mouth:'open',browUp:1}));seat(POI,3,{mouth:'open',browUp:1});}});
+// ---- 13-14 secret
+sh(TS[13],C(13,'Paris'),'ht',[.6,1.6,2.6],[.7,1.58,2.4],[2.5,1.15,-.2],[2.5,1.15,-.2],42,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'stand',{mouth:'neutral',frown:1});setArm(LUS,1,{x:-2.4,z:.2,ex:-1.9});}});
+sh(C(13,'Paris'),TS[15],'ht',[-.6,2.2,4.7],[-.3,2.15,4.5],[.4,.9,-1],[.4,.9,-1],46,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'stand',{frown:1});DEAL.forEach((d,i)=>seat(d,[0,1,2,4,5][i],{mouth:'neutral',browUp:1}));seat(POI,3,{browUp:1});}});
+// ---- 15 the tour in a rented car
+sh(TS[15],C(15,'like'),'pa',[12,1.8,150],[10,1.7,140],[0,2,120],[0,6,100],42,{mood:'day',act:(t,k)=>{carAt(X.pa+3,lerp(170,120,k),Math.PI);put(DRV,'pa',0,0,0);DRV.visible=false;}});
+sh(C(15,'like'),TS[16],'pa',[10,1.7,82],[9,1.65,80],[2,1.3,70],[2,1.3,70],42,{mood:'day',act:(t,k)=>{carAt(X.pa+4.5,70,Math.PI*.9);put(LUS,'pa',1.4,72.4,.5,'stand',{mouth:'smile'});put(DRV,'pa',5.8,73,0,'stand');}});
+// ---- 16 dealers impressed, Lustig watching
+sh(TS[16],C(16,'And'),'pa',[0,1.0,67],[0,1.0,66.4],[0,3.2,52],[0,4.2,52],48,{mood:'day',act:(t,k)=>{DEAL.forEach((d,i)=>put(d,'pa',-3.6+i*1.8,58-(i%2)*.6,0,'stand',{mouth:'open',browUp:1}));}});
+sh(C(16,'And'),TS[17],'pa',[-4.6,1.6,54],[-4.4,1.58,54.5],[0,1.2,60],[0,1.2,60],42,{mood:'day',act:(t,k)=>{put(LUS,'pa',-.4,60.6,Math.PI*.95,'stand',{mouth:'smile'});[DEAL[0],DEAL[2],POI].forEach((d,i)=>put(d,'pa',1+i*1.5,58.6-(i%2)*.4,Math.PI*.9,'stand',{mouth:'open',browUp:1}));}});
+// ---- 17-18 André Poisson
+sh(TS[17],TS[18],'pa',[2.2,1.7,61.8],[2.0,1.65,61.2],[1.6,1.1,57.6],[1.6,1.1,57.6],40,{mood:'day',act:(t,k)=>{put(POI,'pa',1.6,57.6,0,'stand',{mouth:'smile',browUp:1});put(LUS,'pa',-.6,57.2,.7,'stand',{mouth:'smile'});}});
+sh(TS[18],TS[19],'ph',[0,1.65,3.9],[.3,1.6,3.7],[-.4,.9,-.6],[-.4,.9,-.6],46,{mood:'room',act:(t,k)=>{put(POI,'ph',-.4,-.6,.2,'stand',{mouth:'smile',browUp:1});talk(POI,t,{mouth:'smile'});}});
+// ---- 19 the suspicious wife
+sh(TS[19],C(19,'Why'),'ph',[2.2,1.65,3.9],[1.9,1.6,3.7],[-.3,.9,-.8],[-.3,.9,-.8],46,{mood:'room',act:(t,k)=>{put(POI,'ph',-1.0,-.8,.6,'stand',{mouth:'smile'});put(WIFE,'ph',.5,-.9,-.6,'holdBoth',{frown:1});talk(WIFE,t,{frown:1});}});
+sh(C(19,'Why'),TS[20],'ph',[-2.0,1.65,3.9],[-1.8,1.6,3.75],[-.1,.9,-.9],[-.1,.9,-.9],48,{mood:'room',act:(t,k)=>{put(POI,'ph',-1.0,-.8,.6,'stand',{mouth:'sad',browUp:1});put(WIFE,'ph',.5,-.9,-.6,'point',{frown:1});talk(WIFE,t,{frown:1});}});
+// ---- 20-23 the confession / the bribe
+sh(TS[20],C(20,'and'),'ht',[.6,1.65,5.9],[.5,1.62,5.7],[.4,1.0,2.1],[.4,1.0,2.1],46,{mood:'dim',act:(t,k)=>{put(LUS,'ht',-.4,2.0,.9,'stand',{mouth:'smile'});put(POI,'ht',1.2,2.2,-.9,'stand',{mouth:'smile'});}});
+sh(C(20,'and'),TS[21],'ht',[-1.6,1.65,5.7],[-1.5,1.62,5.6],[.4,1.0,2.1],[.4,1.0,2.1],46,{mood:'dim',act:(t,k)=>{put(LUS,'ht',-.4,2.0,.9,'stand',{mouth:'sad',browUp:1});talk(LUS,t,{mouth:'sad',browUp:1});put(POI,'ht',1.2,2.2,-.9,'stand',{browUp:1});}});
+sh(TS[21],TS[22],'ht',[-1.0,1.65,4.9],[-.9,1.6,4.8],[.6,1.25,2.1],[.6,1.25,2.1],50,{mood:'dim',act:(t,k)=>{put(LUS,'ht',-.4,2.0,.9,'stand',{mouth:'sad'});talk(LUS,t,{mouth:'sad',browUp:1});setArm(LUS,0,{x:-.6,z:.3,ex:-.9});put(POI,'ht',1.2,2.2,-.9,'stand',{browUp:1});}});
+sh(TS[22],TS[23],'ht',[.4,1.6,5.9],[.4,1.58,5.8],[.4,1.3,2.1],[.4,1.3,2.1],48,{mood:'dim',act:(t,k)=>{put(LUS,'ht',-.4,2.0,.9,'stand',{mouth:'smile'});setArm(LUS,1,{x:-1.2,z:.15,ex:-.3});put(POI,'ht',1.2,2.2,-.9,'stand',{mouth:'open',browUp:1});}});
+sh(TS[23],TS[24],'ht',[-1.2,1.65,4.95],[-1.1,1.6,4.9],[.7,1.0,2.2],[.7,1.0,2.2],52,{mood:'dim',act:(t,k)=>{put(POI,'ht',1.2,2.2,-.9,'stand',{mouth:'smile'});talk(POI,t,{mouth:'smile'});put(LUS,'ht',-.4,2.0,.9,'stand',{mouth:'smile'});}});
+// ---- 24 paid
+sh(TS[24],TS[25],'ht',[.4,1.6,4.95],[.4,1.55,4.85],[.4,1.0,2.1],[.4,1.0,2.1],46,{mood:'dim',act:(t,k)=>{put(LUS,'ht',-.3,2.0,.9,'hold',{mouth:'smile'});put(POI,'ht',1.1,2.2,-.9,'hold',{mouth:'smile'});ENV1.visible=k<.5;ENV2.visible=k>=.5;}});
+// ---- 25 train to Vienna
+sh(TS[25],C(25,'train'),'tr',[-8,2.4,7.5],[-6,2.3,7.2],[0,1.8,0],[1,1.8,0],44,{mood:'day',act:(t,k)=>{walkTo(LUS,'tr',3,3.0,-3,5.4,k,t*4.5,.5);LUS.position.y=.9;SUIT.visible=true;}});
+sh(C(25,'train'),TS[26],'tr',[30,4,16],[26,4,15],[0,2,-3.6],[-4,2,-3.6],40,{mood:'day',act:(t,k)=>{TRAIN.position.x=-k*k*14;}});
+// ---- 26 waiting, newspapers (Vienna)
+sh(TS[26],TS[27],'ht',[3.4,1.55,4.2],[3.6,1.5,3.8],[4.4,.8,1.6],[4.4,.8,1.6],42,{mood:'dusk',act:(t,k)=>{put(LUS,'ht',4.4,1.5,-.6,'sit',{mouth:'smile'});LUS.position.y=.12;setArm(LUS,1,{x:-.9,z:.2,ex:-.9});setArm(LUS,0,{x:-.9,z:.2,ex:-.9});NEWS.visible=true;}});
+// ---- 27 nothing: Poisson too embarrassed
+sh(TS[27],C(27,'Poisson'),'ht',[2.3,1.6,4.2],[2.5,1.55,4.0],[4.4,.75,1.6],[4.4,.75,1.6],44,{mood:'dusk',act:(t,k)=>{put(LUS,'ht',4.4,1.5,-.6,'sit',{mouth:'smile',browUp:1});LUS.position.y=.12;setArm(LUS,1,{x:-.9,z:.2,ex:-.9});setArm(LUS,0,{x:-.9,z:.2,ex:-.9});NEWS.visible=true;}});
+sh(C(27,'Poisson'),TS[28],'ph',[0,1.6,4.4],[0,1.55,4.0],[-1.8,.7,-1.4],[-1.8,.7,-1.4],40,{mood:'dim',act:(t,k)=>{put(POI,'ph',-1.9,-1.2,.3,'sit',{mouth:'sad',frown:1});POI.position.y=.06;for(const a of [0,1])setArm(POI,a,{x:-.72,z:.06,ex:-.75});}});
+// ---- 28 back to Paris, a second sale
+sh(TS[28],C(28,'and'),'pa',[-3,1.6,128],[-2.6,1.58,126],[0,1.3,118],[0,1.4,118],40,{mood:'gold',act:(t,k)=>{walkTo(LUS,'pa',2,112,0,119,k,t*4.5,.5);SUIT.visible=true;LUS.userData.expr({mouth:'smile'});}});
+sh(C(28,'and'),TS[29],'ht',[0,2.5,4.9],[.3,2.4,4.7],[.4,.8,-1],[.4,.8,-1],46,{mood:'room',act:(t,k)=>{put(LUS,'ht',2.5,-.2,-1.5,'stand',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});[DEAL[3],DEAL[4],DEAL[1],DEAL[2]].forEach((d,i)=>seat(d,[0,2,3,5][i],{mouth:'smile'}));}});
+// ---- 29 a dealer goes to the police; escape to America
+sh(TS[29],C(29,'And'),'pa',[3.2,1.6,402],[3.0,1.58,399],[0,1.15,392],[0,1.15,392],40,{mood:'day',act:(t,k)=>{put(DEAL[3],'pa',-.8,392,.5,'point',{frown:1});talk(DEAL[3],t,{frown:1});put(GEN,'pa',.8,392.2,-.6,'stand',{frown:1});}});
+sh(C(29,'And'),TS[30],'sea',[-90,20,60],[-70,16,70],[0,10,-40],[10,10,-40],40,{mood:'dusk'});
+// ---- 30 the money box
+sh(TS[30],C(30,'He'),'pa',[-30,120,-300],[-20,110,-280],[0,60,0],[0,60,0],40,{mood:'day'});
+sh(C(30,'He'),TS[31],'ht',[1,1.7,4.6],[1,1.65,4.2],[0,.95,-1],[0,.95,-1],42,{mood:'room',salon:1,act:(t,k)=>{MBOX.visible=true;MBOX.position.set(X.ht,.81,-1);put(LUS,'ht',-1.3,.8,.7,'point',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});put(BUY,'ht',1.5,.9,-.8,'stand',{mouth:'open',browUp:1});}});
+// ---- 31-33 Al Capone
+sh(TS[31],C(31,'took'),'cg',[0,1.7,4.6],[.2,1.65,4.2],[0,1.1,-1.6],[0,1.1,-1.6],42,{mood:'dim',act:(t,k)=>{put(CAP,'cg',-1.9,-.9,.8,'stand',{frown:1});put(HEN[0],'cg',-3.7,-2.2,.5,'stand',{frown:1});put(HEN[1],'cg',2.8,-2.4,-.4,'stand',{frown:1});put(LUS,'cg',1.4,-.4,-1.3,'stand',{mouth:'smile'});}});
+sh(C(31,'took'),TS[32],'cg',[.6,1.65,4.0],[.5,1.6,3.8],[0,1.0,.6],[0,1.0,.6],46,{mood:'dim',act:(t,k)=>{put(CAP,'cg',-.9,.6,.7,'hold',{frown:1});CASHC.visible=true;put(LUS,'cg',.9,.7,-.7,'stand',{mouth:'smile'});talk(LUS,t,{mouth:'smile'});}});
+sh(TS[32],C(32,'Capone'),'cg',[-.6,1.65,4.0],[-.5,1.6,3.8],[0,1.0,.6],[0,1.0,.6],46,{mood:'dim',act:(t,k)=>{put(CAP,'cg',-.9,.6,.7,'stand',{browUp:1,mouth:'open'});put(LUS,'cg',.9,.7,-.7,'hold',{mouth:'sad',browUp:1});CASHL.visible=true;}});
+sh(C(32,'Capone'),TS[33],'cg',[0,1.7,4.0],[0,1.65,3.85],[0,1.0,.6],[0,1.0,.6],48,{mood:'dim',act:(t,k)=>{put(CAP,'cg',-.9,.6,.7,'hold',{mouth:'smile'});CASHC.visible=true;put(LUS,'cg',.9,.7,-.7,'stand',{mouth:'smile'});}});
+sh(TS[33],TS[34],'jl',[-10,1.7,14],[-9,1.68,12.6],[-8,1.2,6],[-8,1.2,6],40,{mood:'gold',act:(t,k)=>{walkTo(LUS,'jl',-9,2,-8.2,8.5,k,t*4.5,.5);CASHL.visible=true;LUS.userData.expr({mouth:'smile'});}});
+// ---- 34 counterfeiting
+sh(TS[34],C(34,'He'),'cl',[-.4,1.8,2.3],[-.3,1.75,2.2],[.7,.85,-.8],[.7,.85,-.8],52,{mood:'cell',press:1,act:(t,k)=>{put(LUS,'cl',1.4,-.6,-.7,'holdBoth',{mouth:'smile'});}});
+sh(C(34,'He'),TS[35],'cl',[2.2,1.6,2.3],[2.1,1.55,2.2],[.7,.85,-.8],[.7,.85,-.8],50,{mood:'cell',press:1,act:(t,k)=>{put(LUS,'cl',1.4,-.6,-.7,'holdBoth',{mouth:'smile'});}});
+// ---- 35 Secret Service 1935
+sh(TS[35],TS[36],'jl',[6,1.7,13],[5.5,1.65,12],[0,1.15,6],[0,1.15,6],42,{mood:'day',act:(t,k)=>{put(LUS,'jl',0,6,0,'stand',{mouth:'sad',frown:1});setArm(LUS,0,{x:-.6,z:.15,ex:-.9});setArm(LUS,1,{x:-.6,z:.15,ex:-.9});AGT.forEach((a,i)=>put(a,'jl',i?1.2:-1.2,5.8,i?-.4:.4,'stand',{frown:1}));}});
+// ---- 36 escape: bedsheet rope, window cleaner
+sh(TS[36],C(36,'while'),'jl',[5.5,9.4,8.5],[5,6.4,8],[2.1,8.9,-1.45],[2.1,4.9,-1.45],44,{mood:'day',act:(t,k)=>{put(LUS,'jl',2.1,-1.45,0,'stand',{mouth:'open',browUp:1});LUS.position.y=lerp(8,4,k);setArm(LUS,0,{x:-2.9,z:-.05,ex:-.1});setArm(LUS,1,{x:-2.9,z:-.05,ex:-.1});}});
+sh(C(36,'while'),TS[37],'jl',[5.6,1.7,7.4],[5.2,1.68,7],[2.4,1.2,0],[2.4,1.2,0],40,{mood:'day',act:(t,k)=>{put(LUS,'jl',2.6,.4,.35,'stand',{mouth:'smile'});setArm(LUS,0,{x:-1.6,z:.2,ex:-.3});RAG.visible=true;}});
+// ---- 37 caught again
+sh(TS[37],TS[38],'jl',[-14,1.7,13],[-13.5,1.65,12],[-20,1.15,6],[-20,1.15,6],42,{mood:'gold',act:(t,k)=>{put(LUS,'jl',-20,6,0,'stand',{mouth:'sad',frown:1});setArm(LUS,0,{x:-.6,z:.15,ex:-.9});setArm(LUS,1,{x:-.6,z:.15,ex:-.9});AGT.forEach((a,i)=>put(a,'jl',-20+(i?1.2:-1.2),5.8,i?-.4:.4,'stand',{frown:1}));}});
+// ---- 38 Alcatraz
+sh(TS[38],C(38,'and'),'al',[-160,50,170],[-140,44,160],[0,8,0],[0,8,0],40,{mood:'gold'});
+sh(C(38,'and'),TS[39],'al',[90,24,90],[70,20,84],[0,8,0],[0,8,0],40,{mood:'gold'});
+// ---- 39 died 1947
+sh(TS[39],TS[40],'cl',[.8,1.6,2.4],[.7,1.55,2.3],[-1.3,.7,-1.6],[-1.3,.7,-1.6],48,{mood:'cell',act:(t,k)=>{put(LUSO,'cl',-1.4,-1.5,0,'sit',{mouth:'neutral'});LUSO.position.y=.06;}});
+// ---- 40 the tower still stands
+sh(TS[40],C(40,'And'),'pa',[1.5,1.6,128],[1.2,1.58,126],[0,1.6,118],[0,1.7,118],40,{mood:'dusk',act:(t,k)=>{put(LUS,'pa',0,120,0,'stand',{mouth:'smile'});setArm(LUS,1,{x:-.2,z:2.6,ex:0,ez:-.5});}});
+sh(C(40,'And'),TS[41],'pa',[-60,30,220],[-40,24,200],[0,120,0],[0,130,0],42,{mood:'dusk'});
+// ---- 41 outro
+sh(TS[41],DUR,'pa',[0,4,190],[0,30,330],[0,120,0],[0,110,0],44,{mood:'dusk'});
+// =================================================================== overlays
+const LBL=[
+ [v3(X.pa,2.45,120),'<b>Victor Lustig</b>',W(0,'man')+.05,C(0,'sold')+1.5],
+ [v3(X.ht+4.4,1.8,1.5),'📰 the newspaper',W(4,'reading'),TS[5]-.1],
+ [v3(X.pa,66,0),'🦀 rust · costly repairs',W(6,'rusting'),TS[7]-.1],
+ [v3(X.ht-4.6,1.4,1.4),'fake <b>government</b> letterhead',W(10,'fake'),C(10,'and')],
+ [v3(X.ht,2.6,-3.3),'"official in charge of public buildings"',W(10,'official'),TS[11]-.1],
+ [v3(X.pa+1.6,2.5,57.6),'<b>André Poisson</b>',W(17,'André'),TS[18]-.1],
+ [v3(X.ph-.4,2.4,-.6),'wanted to be a <b>big name</b>',W(18,'big'),TS[19]-.1],
+ [v3(X.ph+.5,2.3,-.9),'Madame Poisson 🤨',W(19,'wife'),C(19,'Why')],
+ [v3(X.tr,4.6,-3.6),'🚂 to <b>Vienna</b>',W(25,'Vienna'),TS[26]-.1],
+ [v3(X.cg,2.6,-2.7),'<b>Al Capone</b>',W(31,'Capone'),C(31,'took')],
+ [v3(X.jl+2.1,10.5,-1.7),'a rope of <b>bedsheets</b>',W(36,'bedsheets'),C(36,'while')],
+ [v3(X.jl+2.6,2.4,.4),'🧽 "just the window cleaner"',W(36,'window'),TS[37]-.1],
+ [v3(X.al,20,0),'<b>Alcatraz</b>',W(38,'Alcatraz'),TS[39]-.1],
+ [v3(X.ht,1.5,-1),'prints $100 bills? 🤔',W(30,'hundred'),TS[31]-.1],
+];
+const CARDS=[['cTwice',W(2,'second'),TS[3]-.1],['cDate',W(4,'Paris'),C(4,'Victor')],['c1889',W(7,'1889')-.4,TS[8]-.1],['cTear',W(8,'tear'),TS[9]-.1],['c7000',W(12,'Seven'),TS[13]-.1],['cSecret',W(14,'secret'),TS[15]-.1],
+ ['cBribe',W(22,'bribe'),TS[23]-.1],['cSecond',W(28,'again'),TS[29]-.1],['c50k',W(31,'fifty'),TS[32]-.1],['c5k',W(32,'five'),TS[33]-.1],['c1935',W(35,'1935')-.3,TS[36]-.1],['cMonth',W(37,'less'),TS[38]-.1],['c20',W(38,'twenty'),TS[39]-.1],['c1947',W(39,'1947')-.3,TS[40]-.1],
+ ['pNews',W(6,'article'),TS[7]-.1],['pLetter',W(10,'letterheads'),TS[11]-.1],['pSix',W(11,'six'),C(11,'inviting')+1.4],['pBox',W(30,'machine'),TS[31]-.1],
+ ['title',W(3,'true'),TS[4]-.1],['endsc',VEND+.4,DUR]];
+const CH=[[TS[4],'1 · THE IDEA'],[TS[11],'2 · THE SECRET MEETING'],[TS[17],'3 · THE TARGET'],[TS[20],'4 · THE BRIBE'],[TS[25],'5 · VANISHED'],[TS[30],'6 · AMERICA & AL CAPONE'],[TS[34],'7 · THE FALL']];
+// canvas panels
+{const x=$('newsC').getContext('2d'),w=548,h=330;x.fillStyle='#f1ece0';x.fillRect(0,0,w,h);x.fillStyle='#16181c';x.font='900 30px serif';x.textAlign='center';x.fillText('LE JOURNAL · 1925',w/2,40);x.fillRect(20,52,508,3);x.font='900 38px serif';x.fillText('THE EIFFEL TOWER',w/2,110);x.fillText('IS RUSTING',w/2,155);x.font='700 24px serif';x.fillText('repairs will be very expensive',w/2,200);x.textAlign='left';for(let i=0;i<5;i++)x.fillRect(30,230+i*16,(i%2?420:480),7);x.strokeStyle='#ff3b30';x.lineWidth=6;x.strokeRect(60,75,430,140);}
+{const x=$('letC').getContext('2d'),w=548,h=360;x.fillStyle='#fbf8ee';x.fillRect(0,0,w,h);x.fillStyle='#1f3a6b';x.font='900 24px serif';x.textAlign='center';x.fillText('RÉPUBLIQUE FRANÇAISE',w/2,44);x.font='800 18px serif';x.fillText('Ministry of Posts and Telegraphs',w/2,72);x.fillRect(60,86,428,2);x.fillStyle='#222';x.textAlign='left';x.font='italic 22px serif';x.fillText('Confidential.',50,130);for(let i=0;i<6;i++)x.fillRect(50,152+i*22,(i%2?380:430),6);x.fillStyle='#8e1b1b';x.beginPath();x.arc(450,300,38,0,7);x.fill();x.fillStyle='#fbf8ee';x.font='900 22px serif';x.textAlign='center';x.fillText('RF',450,308);x.fillStyle='#ff3b30';x.font='900 30px Nunito';x.save();x.translate(170,320);x.rotate(-.12);x.fillText('100% FAKE',0,0);x.restore();}
+const mapC=$('mapC').getContext('2d');
+function drawMap(st){const x=mapC,w=528,h=400;x.fillStyle='#bcd8ef';x.fillRect(0,0,w,h);x.fillStyle='#e9e2cc';x.beginPath();x.moveTo(170,0);x.lineTo(528,0);x.lineTo(528,400);x.lineTo(210,400);x.lineTo(240,300);x.lineTo(150,200);x.closePath();x.fill();
+ const pin=(px,py,l,c='#ff6a00')=>{x.fillStyle=c;x.beginPath();x.arc(px,py,11,0,7);x.fill();x.fillStyle='#16181c';x.font='900 24px Nunito';x.fillText(l,px+15,py+8);};
+ if(st===0){pin(260,170,'Paris');pin(430,210,'Vienna');x.strokeStyle='#ff3b30';x.lineWidth=6;x.setLineDash([14,10]);x.beginPath();x.moveTo(260,170);x.quadraticCurveTo(350,150,430,210);x.stroke();x.setLineDash([]);}
+ else{pin(260,170,'Paris');pin(40,140,'New York','#1f6fd1');x.strokeStyle='#1f6fd1';x.lineWidth=6;x.setLineDash([14,10]);x.beginPath();x.moveTo(250,170);x.quadraticCurveTo(140,90,45,140);x.stroke();x.setLineDash([]);x.font='900 34px Nunito';x.fillText('🚢',120,100);}}
+// lights
+const BOOMS=[C(0,'sold'),W(2,'second'),W(12,'scrap'),W(22,'bribe'),W(25,'gone'),W(31,'Capone'),W(35,'caught'),W(38,'Alcatraz')];
+K.run({LBL,CARDS,BOOMS,CH,
+ before:(t,s,k)=>{FULLQA.forEach((q,d)=>d.userData.qa=q);CAR.visible=false;MBOX.visible=false;PRESS.visible=!!s.press;if(s.press)PRESS.position.set(X.cl+.2,0,-1.2);TRAIN.position.x=0;},
+ light:(s,t)=>{const m=s.mood;SEA.visible=s.set==='sea';BAY.visible=s.set==='al';
+  const nightish=m==='dusk';PLAMPS.forEach(l=>l.material.emissiveIntensity=nightish?4:0);
+  if(s.set==='pa'||s.set==='al'||s.set==='sea'){scene.fog=new THREE.Fog(m==='gold'||m==='dusk'?'#e8b98e':m==='dawn'?'#f0d2b4':'#c9dcea',260,1400);}},
+ after:(t,s,k)=>{drawMap(t<TS[27]?0:1);$('mapT').textContent=t<TS[27]?'PARIS → VIENNA':'ESCAPE TO AMERICA';$('pMap').style.opacity=Math.max(op(t,W(25,'train'),TS[26]-.1),op(t,W(29,'America'),TS[30]-.1));
+  window.__STEAM.forEach((g,i)=>{g.position.y=5+i*1.1+((t*1.5+i*.4)%1.2);});}});
+</script>
+</body>
+</html>
