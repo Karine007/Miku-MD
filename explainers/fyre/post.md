@@ -1,6 +1,6 @@
 # "Fyre Festival: the true story": long-form post kit (v2)
 
-**Video:** `explainers/fyre/output/fyre_festival_true_story.mp4` (1920×1080, 16:9, 4:25)
+**Video:** `explainers/fyre/output/fyre_festival_true_story.mp4` (1920×1080, 16:9, 4:25, voice at natural speed ×1.00)
 **Thumbnail:** `explainers/fyre/thumbnail.png` (1280×720): "PROMISED" vs "GOT" with the cheese sandwich
 **3D scene source:** `tiktok-nation-series/fyre2.html` (realistic sets: `realkit.js`; engine `xcore.js`; characters `doll.js` + `dollkit.js`; captions `fyre_words.js`; textures `tiktok-nation-series/assets/`)
 **Character check:** `qa.js` checked every half-second of all 4:25. Every main character's head, face, hands and feet are on screen, not hidden, not under text, and facing the camera.
