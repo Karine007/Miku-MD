@@ -109,7 +109,9 @@ function ship(hullCol,bandCol){const S=grp([0,0,0]);const U={sails:[]};S.userDat
  const wh=grp([-9.6,0,0],S);box(.18,1.0,.18,std('#5a3a22'),[0,.5,0],wh);const wr=mesh(new THREE.TorusGeometry(.42,.03,6,20),std('#6b4a2a'),[.12,1.05,0],wh);wr.rotation.y=Math.PI/2;U.wheel=wr;
  for(let i=0;i<8;i++){const sp=cyl(.015,.015,1.0,std('#6b4a2a'),[.12,1.05,0],wh,5);sp.rotation.x=i*Math.PI/8;sp.rotation.order='YXZ';sp.rotation.y=Math.PI/2;wr.add(sp);sp.position.set(0,0,0);}
  // hatches
- U.hatch=box(2.0,.35,1.6,std('#6b4a2a'),[0,.17,0],S);U.hatchOpen=box(2.0,.12,1.6,std('#111'),[0,.36,0],S);U.hatchOpen.visible=false;U.hatchOpen.userData.noOcc=true;
+ U.hatch=box(2.0,.35,1.6,std('#6b4a2a'),[0,.17,0],S);U.hatchOpen=grp([0,0,0],S);{const cm=std('#6b4a2a');for(const z of [-.74,.74])box(2.0,.35,.12,cm,[0,.17,z],U.hatchOpen);for(const x of [-.94,.94])box(.12,.35,1.6,cm,[x,.17,0],U.hatchOpen);
+ box(1.76,.02,1.36,std('#070605',{roughness:1}),[0,.33,0],U.hatchOpen);box(1.76,.02,1.36,std('#1a140e',{roughness:1}),[0,.05,0],U.hatchOpen);}
+ U.hatchOpen.visible=false;U.hatchOpen.traverse(o=>o.userData.noOcc=true);
  box(1.2,.35,1.0,std('#6b4a2a'),[7,.17,0],S);
  // pump
  const pm=grp([-3.6,0,1.5],S);cyl(.12,.12,1.0,std('#4a3a2a'),[0,.5,0],pm,10);const hd=box(1.0,.06,.06,std('#4a3a2a'),[0,1.0,0],pm);U.pump=hd;
@@ -143,7 +145,7 @@ const REEF=new THREE.Group();scene.add(REEF);for(let i=0;i<9;i++){const r=mesh(n
 {const x0=X.harb;ocean([x0,WY,-30],300,'#2e4a52');
  const pier=box(60,.4,7,pbr('oak_wood_planks',{rep:[30,3],color:'#8a7254',rough:.85}),[x0,-.2,6.6]);
  for(let i=0;i<30;i++)cyl(.18,.18,3,std('#4a3a2a'),[x0-29+i*2,-1.6,3.2],undefined,8).userData.noOcc=true;
- for(let i=0;i<6;i++){const hgt=8+(i%3)*2;const b=box(9.4,hgt,8,pbr('weathered_plank_siding',{rep:[3,2],color:['#8a3f2a','#7a4a3a','#6b3a2a'][i%3],rough:.9}),[x0-26+i*10,hgt/2,15]);
+ for(let i=0;i<6;i++){const hgt=8+(i%3)*2;const b=box(9.4,hgt,8,pbr('weathered_plank_siding',{rep:[3,2],color:['#e0a080','#d8b090','#c89070'][i%3],rough:.9,o:{emissive:new THREE.Color('#3a2418')}}),[x0-26+i*10,hgt/2,15]);
   for(let f=0;f<3;f++)for(let k=0;k<3;k++)box(1.1,1.4,.06,phys('#2a3440',{roughness:.1}),[x0-29+i*10+k*3,2+f*3,10.97]);}
  for(let i=0;i<14;i++){const b=cyl(.32,.32,.9,std('#7a5a36',{roughness:.8}),[x0+3+(i%5)*.75,.45,8.6+Math.floor(i/5)*.75],undefined,14);for(const y of [.2,.7])cyl(.33,.33,.05,std('#2b2b2b',{metalness:.6}),[0,y-.45,0],b,14);}
  for(let i=0;i<6;i++)box(.8,.7,.8,std('#9a7a52'),[x0-5+(i%3)*.9,.35,8.4+Math.floor(i/3)*.9]);
@@ -172,7 +174,7 @@ let CASE,LOGBK;{const x0=X.cabin;room(x0,5,4,2.3,{wall:pbr('oak_wood_planks',{re
  // bunk, shelves, clothes, sea chest
  box(1.9,.5,.8,std('#5a3a22'),[x0-1.5,.25,1.55]);box(1.8,.15,.7,std('#e9e2cf'),[x0-1.5,.55,1.55]);
  const shelf=grp([x0+1.7,0,-1.94]);box(1.0,1.8,.3,std('#4a2f1a'),[0,.9,0],shelf);for(let j=0;j<3;j++){box(.95,.03,.28,std('#3a2414'),[0,.5+j*.5,.02],shelf);for(let i=0;i<7;i++)box(.07,.36,.22,std(['#7a1f2b','#1f3a5a','#3a5a2a','#6b4a2a'][(i+j)%4]),[-.4+i*.12,.7+j*.5,.03],shelf);}
- CASE=grp([x0-.9,.9,-1.86]);box(.5,.32,.3,std('#5a3a22'),[0,0,0],CASE);box(.44,.26,.02,std('#7a1f2b'),[0,0,.14],CASE);const lid=box(.5,.04,.3,std('#5a3a22'),[0,.2,-.12],CASE);lid.rotation.x=-1.2;
+ CASE=grp([x0-.9,.9,-1.86]);box(.5,.32,.3,std('#5a3a22'),[0,0,0],CASE);box(.44,.26,.02,std('#5a1420',{roughness:1}),[0,0,.14],CASE);{const sh=new THREE.Shape();sh.moveTo(0,-.1);sh.absarc(0,-.1,.18,Math.PI*.3,Math.PI*.7,false);sh.lineTo(0,-.1);const m=mesh(new THREE.ShapeGeometry(sh),std('#24070c',{roughness:1}),[0,0,.152],CASE,false);}const lid=box(.5,.04,.3,std('#5a3a22'),[0,.2,-.12],CASE);lid.rotation.x=-1.2;
  box(.7,.04,.34,std('#3a2414'),[x0-.9,.72,-1.86]);
  for(let i=0;i<3;i++){const c=box(.45,.8,.06,std(['#1d2a40','#5a2a3a','#e9e2cf'][i],{roughness:.95}),[x0+2.46,1.3,.6-i*.55]);c.rotation.y=Math.PI/2;}
  rbox(.9,.5,.5,.04,std('#3a2414'),[x0+1.6,.25,1.5]);
@@ -236,13 +238,13 @@ sh(C(3,'and'),TS[4],'sea',[-30,3,-22],[-26,3,-20],[0,4,0],[0,4,0],46,{mood:'day'
 // ---- 4 title
 sh(TS[4],TS[5],'sea',[30,4,22],[24,4,20],[0,8,0],[0,8,0],50,{mood:'day',mc:[0,0],fog:[20,180]});
 // ---- 5 New York harbour
-sh(TS[5],TS[6],'harb',[-24,6,20],[-18,6,19],[0,3,-2],[0,3,-2],46,{mood:'day',ny:1});
+sh(TS[5],TS[6],'harb',[-22,7,-6],[-17,7,-7],[0,1.5,6],[0,1.5,6],46,{mood:'day',ny:1});
 // ---- 6 cargo ship getting ready
-sh(TS[6],TS[7],'harb',[8,1.7,11.6],[7.2,1.7,11.4],[0,1.4,3],[-1,1.6,2],52,{mood:'day',ny:1,act:(t,k)=>{DOCK.forEach((d,i)=>walkTo(d,'harb',6-i*1.6,8.2+i*.6,2.6-i*1.6,6.4+i*.6,k,t*4+i,.4));}});
+sh(TS[6],TS[7],'harb',[9.4,1.9,10.2],[8.6,1.9,10.0],[0,1.4,3],[-1,1.6,2],52,{mood:'day',ny:1,act:(t,k)=>{DOCK.forEach((d,i)=>walkTo(d,'harb',6-i*1.6,8.2+i*.6,2.6-i*1.6,6.4+i*.6,k,t*4+i,.4));}});
 // ---- 7 Captain Briggs
-sh(TS[7],TS[8],'harb',[0,1.6,10.6],[0,1.6,10.2],[0,1.1,6.4],[0,1.15,6.4],46,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',0,6.4,0,'stand',{mustache:1,stubble:1});}});
+sh(TS[7],TS[8],'harb',[0,1.6,9.9],[0,1.6,9.6],[0,1.1,6.4],[0,1.15,6.4],46,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',0,6.4,0,'stand',{mustache:1,stubble:1});}});
 // ---- 8 Sarah and Sophia
-sh(TS[8],TS[9],'harb',[0,1.5,10.8],[0,1.5,10.4],[0,.95,6.4],[0,.95,6.4],48,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',-1.0,6.4,.3,'stand',{mustache:1,stubble:1,mouth:'smile'});put(SARAH,'harb',.3,6.4,-.2,'stand',{lips:1,mouth:'smile'});put(SOPHIA,'harb',1.1,6.6,-.3,'stand',{mouth:'smile'});}});
+sh(TS[8],TS[9],'harb',[0,1.5,10.0],[0,1.5,9.7],[0,.95,6.4],[0,.95,6.4],48,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',-1.0,6.4,.3,'stand',{mustache:1,stubble:1,mouth:'smile'});put(SARAH,'harb',.3,6.4,-.2,'stand',{lips:1,mouth:'smile'});put(SOPHIA,'harb',1.1,6.6,-.3,'stand',{mouth:'smile'});}});
 // ---- 9 seven crew on deck
 sh(TS[9],TS[10],'sea',[8.4,3.6,0],[8.0,3.5,0],[0,1.0,0],[0,1.0,0],56,{mood:'day',mc:[0,0],act:(t,k)=>{put(CREW[0],'sea',3.4,-1.2,Math.PI/2,'stand',{stubble:1});put(CREW[1],'sea',3.4,1.2,Math.PI/2,'stand',{stubble:1});XCREW.forEach((d,i)=>put(d,'sea',1.6-(i%2)*.4,-1.8+i*.9,Math.PI/2,'stand'));}});
 // ---- 10 the hold: barrels of alcohol
@@ -321,7 +323,6 @@ const LBL=[
  [v3(X.sea-9.6,1.8,0),'the wheel',W(15,'wheel')-.3,TS[16]-.1],
  [v3(X.sea,1.0,0),'lifeboat: gone',W(21,'lifeboat')-.3,C(21,'And')],
  [v3(X.cabin-.9,1.25,-1.86),'instruments: gone',W(21,'instruments')-.3,TS[22]-.1],
- [v3(X.harb,2.0,6.4),'Benjamin Briggs',W(7,'Benjamin')-.2,TS[8]-.1],
 ];
 const CARDS=[['cYear',W(0,'1872'),C(0,'drifting')],['cSails',W(1,'sails'),C(1,'crew')],['cNobody',W(2,'nobody'),TS[3]-.1],['cTen',W(3,'Ten'),C(3,'and')],
  ['cNY',W(5,'November'),TS[6]-.1],['cGenoa',W(6,'Genoa')-.3,TS[7]-.1],['cBriggs',W(7,'captain'),TS[8]-.1],['cFam',W(8,'wife'),TS[9]-.1],['cCrew',W(9,'seven'),TS[10]-.1],
@@ -343,7 +344,7 @@ K.run({LBL,CARDS,BOOMS,CH,
   MC.userData.yawl.visible=!s.noyawl&&!s.mcNoYawl;MC.userData.sails.forEach(m=>m.material=s.torn?canvasT:canvas);
   MC.userData.hatch.visible=!s.hatch;MC.userData.hatchOpen.visible=!!s.hatch;MC.userData.wheel.rotation.x=s.spin?Math.sin(t*.8)*.6:0;MC.userData.pump.rotation.z=s.pumping?Math.sin(t*5)*.4:0;
   window.__WTR.visible=!s.dry;EMPTY.forEach(b=>b.children[0].material=s.empty?EMPTYM:BARM);},
- light:(s,t)=>{NHEMI.intensity=0;if(s.set==='sea'||s.set==='harb'){if(s.ny){scene.fog=new THREE.Fog('#b9c0c4',40,260);sun.intensity=2.0;sun.color.set('#e9eef2');NHEMI.intensity=.6;}
+ light:(s,t)=>{NHEMI.intensity=0;if(s.set==='sea'||s.set==='harb'){if(s.ny){scene.fog=new THREE.Fog('#b9c0c4',40,260);sun.intensity=2.0;sun.color.set('#e9eef2');NHEMI.intensity=1.3;}
    if(s.fog){scene.fog=new THREE.Fog('#b9c4cc',s.fog[0],s.fog[1]);sun.intensity=1.4;NHEMI.intensity=.8;}}},
  after:(t,s,k)=>{if(window.__HIDE)window.__HIDE(ALL,ROPE,BOAT);}});
 const BARM=BAR[0].children[0].material,EMPTYM=std('#a8442f',{roughness:.7,emissive:'#5a1a10',emissiveIntensity:.5});
