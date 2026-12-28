@@ -1,0 +1,388 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#222}
+#c{position:absolute;inset:0;width:1920px;height:1080px;filter:contrast(1.1) saturate(1.15)}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:160px;right:160px;top:905px;text-align:center;font-weight:800;font-size:54px;line-height:64px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 16px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:36px;color:#fff;background:rgba(15,25,35,.78);border:3px solid rgba(255,255,255,.85);border-radius:14px;padding:5px 14px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffb02e}
+.card{position:absolute;left:50%;top:46px;transform:translateX(-50%);opacity:0;background:rgba(14,16,22,.86);border:4px solid #ff8a1f;border-radius:26px;color:#fff;text-align:center;padding:16px 46px;font-weight:900;min-width:640px;box-sizing:border-box}
+.card .a{font-size:28px;letter-spacing:4px;color:#ffb02e}.card .b{font-size:64px;line-height:74px}.card .c{font-size:32px;margin-top:4px;color:#d9dde3}
+.pn{position:absolute;top:120px;width:560px;opacity:0;background:rgba(14,16,22,.9);border:4px solid rgba(255,255,255,.9);border-radius:30px;padding:22px 26px;box-sizing:border-box;font-weight:900}
+.pn.r{right:70px}.pn.l{left:70px}
+.pn h3{margin:0 0 12px;font-size:34px;color:#ffb02e;letter-spacing:2px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:36px;padding:8px 0;border-bottom:2px solid rgba(255,255,255,.12)}
+.stamp{position:absolute;right:20px;bottom:30px;transform:rotate(-14deg);border:7px solid #ff3b30;color:#ff3b30;font-size:62px;padding:2px 18px;border-radius:14px;letter-spacing:3px}
+#chap{position:absolute;left:60px;top:46px;opacity:0;font-weight:900;font-size:30px;letter-spacing:3px;background:#ff8a1f;color:#16181c;padding:8px 22px;border-radius:14px}
+#title{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0;font-weight:900}
+#title .t1{font-size:150px;line-height:150px;color:#ff8a1f;-webkit-text-stroke:10px #16181c;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.4)}
+#title .t2{font-size:64px;letter-spacing:12px;margin-top:16px;-webkit-text-stroke:8px #16181c;paint-order:stroke fill}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,20,50,.25),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#endsc{position:absolute;inset:0;opacity:0;background:rgba(10,12,18,.72)}
+#endsc .box{position:absolute;top:250px;width:620px;height:349px;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(0,0,0,.35)}
+#endsc .lab{position:absolute;top:170px;width:620px;text-align:center;font-size:40px;font-weight:900;letter-spacing:3px}
+#endsc .sub{position:absolute;left:50%;transform:translateX(-50%);top:700px;width:250px;height:250px;border-radius:50%;border:5px solid #fff;background:#ff8a1f;color:#16181c;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="vig"></div>
+  <div id="lbls"></div>
+  <div class="card" id="cEaster"><div class="a">EASTER WEEKEND</div><div class="b">🐣 London · 2015</div></div>
+  <div class="card" id="c50"><div class="a">THEY DRILLED THROUGH</div><div class="b">50 cm of concrete</div></div>
+  <div class="card" id="c70"><div class="a">THEY EMPTIED</div><div class="b">70+ safe deposit boxes</div></div>
+  <div class="card" id="cNo"><div class="a">THE ALARM WENT OFF</div><div class="b">🚨 Police never came</div></div>
+  <div class="card" id="c76"><div class="a">THE OLDEST THIEF</div><div class="b">👴 76 years old</div></div>
+  <div class="card" id="cJQ"><div class="a">HATTON GARDEN</div><div class="b">💎 London's jewellery quarter</div></div>
+  <div class="card" id="cDoor"><div class="a">PROTECTED BY</div><div class="b">Thick walls · steel door · alarm</div></div>
+  <div class="card" id="cDate"><div class="a">THURSDAY NIGHT</div><div class="b">April 2, 2015</div></div>
+  <div class="card" id="cWig"><div class="a">"BASIL"</div><div class="b">🔑 Keys + a wig</div></div>
+  <div class="card" id="cLift"><div class="a">THE WAY IN</div><div class="b">⬇️ Down the lift shaft</div></div>
+  <div class="card" id="c3h"><div class="a">THREE HOLES THROUGH</div><div class="b">50 cm of concrete</div></div>
+  <div class="card" id="cGrade"><div class="a">THE ALARM CALL WAS GRADED</div><div class="b">❌ No response needed</div></div>
+  <div class="card" id="cCab"><div class="a">BEHIND THE WALL</div><div class="b">A cabinet bolted to floor & ceiling</div></div>
+  <div class="card" id="cFail"><div class="a">THE RAM BROKE</div><div class="b">❌ Plan failed</div></div>
+  <div class="card" id="cQuit"><div class="a">2 OF THEM</div><div class="b">Never came back</div></div>
+  <div class="card" id="cSat"><div class="a">SATURDAY NIGHT</div><div class="b">🔁 Round two</div></div>
+  <div class="card" id="c73"><div class="a">THEY SMASHED OPEN</div><div class="b">73 safe deposit boxes</div></div>
+  <div class="card" id="c14"><div class="a">ESTIMATED LOOT</div><div class="b">💰 Up to £14 million</div></div>
+  <div class="card" id="cTue"><div class="a">TUESDAY MORNING</div><div class="b">The vault is empty</div></div>
+  <div class="card" id="cMerc"><div class="a">CAUGHT ON CAMERA</div><div class="b">📷 A white Mercedes</div></div>
+  <div class="card" id="cBug"><div class="a">POLICE BUGGED</div><div class="b">🎙️ Their cars</div></div>
+  <div class="card" id="cMay"><div class="a">THE RAIDS</div><div class="b">May 19, 2015</div></div>
+  <div class="card" id="cGrave"><div class="a">JEWELS HIDDEN</div><div class="b">⚰️ Under a family grave</div></div>
+  <div class="card" id="cJail"><div class="a">THE GANG</div><div class="b">⚖️ Convicted</div></div>
+  <div class="card" id="cSeed"><div class="a">"BASIL" WAS</div><div class="b">Michael Seed · convicted 2019</div></div>
+  <div class="card" id="cMiss"><div class="a">TO THIS DAY</div><div class="b">Most of the loot is missing</div></div>
+  <div class="pn r" id="pGang"><h3>👴 THE CREW</h3><div class="row" id="g1"><span>🧠 Brian Reader · 76</span><span>✔</span></div><div class="row" id="g2"><span>Terry Perkins · 67</span><span>✔</span></div><div class="row" id="g3"><span>Kenny Collins · 75</span><span>✔</span></div><div class="row" id="g4"><span>Danny Jones · 60</span><span>✔</span></div><div class="row" id="g5"><span>Carl Wood · 58</span><span>✔</span></div><div class="row" id="g6" style="border:0"><span>❓ "Basil"</span><span>✔</span></div></div>
+  <div class="pn r" id="pVote"><h3>🤔 WHAT DO YOU THINK?</h3><div class="row"><span>🧠 Criminal masterminds</span><span>A</span></div><div class="row" style="border:0"><span>🍀 Lucky old men</span><span>B</span></div></div>
+  <div id="chap"></div>
+  <div id="title"><div class="t1">THE HATTON GARDEN HEIST</div><div class="t2">EASTER 2015 · 50 CM OF CONCRETE · £14 MILLION</div></div>
+  <div id="endsc"><div class="lab" style="left:200px">WATCH NEXT ▶</div><div class="box" style="left:200px"></div><div class="lab" style="left:1100px">MORE TRUE STORIES</div><div class="box" style="left:1100px"></div><div class="sub">SUBSCRIBE<br>🔔</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script>window.VW=1920;window.VH=1080;window.FLASH=.1;window.PR=1.0;window.DOLL_PBR=true;</script>
+<script src="hatton_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,$,clamp,lerp,v3,scene,camera,sun,gtao} from './xcore.js';
+import {std,phys,pbr,cvs,mesh,box,rbox,cyl,grp,rnd,glow,realLook,MGR,lampPost} from './realkit.js';
+import {story,room,EMI,darkMet,op,sst,pose,setArm,walkCycle} from './storykit.js';
+const TS=[0.0, 8.18, 19.72, 23.28, 28.34, 34.24, 42.14, 48.36, 53.8, 59.46, 71.44, 78.6, 85.0, 89.84, 94.5, 100.38, 108.48, 117.44, 124.72, 130.3, 137.1, 143.12, 148.04, 155.52, 161.74, 165.9, 172.5, 175.88, 180.06, 185.32, 192.94, 201.48, 206.98, 215.92, 221.64, 226.76, 231.66, 236.04];
+const VEND=241.68,DUR=250.7;
+realLook();gtao.setSize(960,540);
+const X={ext:0,shaft:600,base:1000,alarm:1400,line:1600,off:1800,court:2000,grave:2200};
+const K=story({TS,VEND,DUR,X});
+const {W,C,P,extra,holdProp,put,walkTo,talk,sh}=K;
+const steel=std('#8e959c',{metalness:.85,roughness:.35}),steelD=std('#5d636a',{metalness:.8,roughness:.4});
+const wood=std('#5a3a22',{roughness:.5}),woodD=std('#3f2914',{roughness:.55});
+const conc=pbr('brushed_concrete',{rep:[.4,.4],color:'#c9c5bd'});
+// ================================================================== EXTERIOR: Hatton Garden, London
+const SHOP=(i)=>cvs(512,512,(x,w,h)=>{const c=['#2b2b30','#1f3a2c','#3a1f24','#1d2a40','#3a3024'][i%5];x.fillStyle='#d9cfbf';x.fillRect(0,0,w,h);
+ for(let j=0;j<3;j++)for(let k=0;k<3;k++){x.fillStyle='#2a2f38';x.fillRect(40+k*160,30+j*90,90,70);x.strokeStyle='#efe5cf';x.lineWidth=6;x.strokeRect(36+k*160,26+j*90,98,78);}
+ x.fillStyle=c;x.fillRect(0,300,w,212);x.fillStyle='#e9c46a';x.font='bold 38px serif';x.textAlign='center';x.fillText(['DIAMONDS','JEWELLERS','GOLD & SILVER','FINE JEWELLERY','WATCHES'][i%5],w/2,345);
+ x.fillStyle='#f6ead0';x.fillRect(30,370,300,120);x.fillStyle='#4a3a2a';x.fillRect(380,370,100,142);for(let k=0;k<14;k++){x.fillStyle=['#fff','#ffd700','#bfe8ff'][k%3];x.beginPath();x.arc(50+(k%7)*40,400+Math.floor(k/7)*50,7,0,7);x.fill();}},[1,1]);
+const SHOPL=(i)=>cvs(512,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#ffe9b0';x.fillRect(30,370,300,120);if(i%2){x.fillStyle='#ffcf8a';x.fillRect(40+160,30,90,70);}},[1,1]);
+const LITM=[];
+let MAINDOOR,CCTV;
+{const x0=X.ext;
+ const road=mesh(new THREE.PlaneGeometry(400,8),pbr('asphalt_02',{rep:[40,1],color:'#5f5d58',rough:.4}),[x0,.01,1.5],undefined,false);road.rotation.x=-Math.PI/2;
+ for(const z of [-4,7]){const wk=mesh(new THREE.PlaneGeometry(400,3),pbr('brushed_concrete',{rep:[80,1],color:'#9d978d',rough:.6}),[x0,.012,z],undefined,false);wk.rotation.x=-Math.PI/2;wk.userData.noOcc=true;box(400,.04,.2,std('#8a857c'),[x0,.02,z+(z<0?1.5:-1.5)]).userData.noOcc=true;}
+ const g0=mesh(new THREE.PlaneGeometry(400,200),pbr('brushed_concrete',{rep:[40,20],color:'#77726a'}),[x0,0,0],undefined,false);g0.rotation.x=-Math.PI/2;g0.position.y=-.01;
+ // north facades (the vault building at x=0)
+ for(let i=-6;i<=6;i++){const t=SHOP(i+6);const e=SHOPL(i+6);const m=new THREE.MeshStandardMaterial({map:t,roughness:.85,emissiveMap:e,emissive:'#fff',emissiveIntensity:0});LITM.push(m);
+  const hgt=13+((i+6)%3)*2;const mh=std('#cbbfab');mesh(new THREE.BoxGeometry(7.8,hgt,8),[mh,mh,mh,mh,m,mh],[x0+i*8,hgt/2,-9.5]);box(8,.4,8.3,std('#bfb29c'),[x0+i*8,hgt+.2,-9.5]);
+  if(i===0){box(8,.08,.2,std('#e9dcc0'),[x0,4.4,-5.45]);}}
+ // number + door of 88-90
+ const NUM=cvs(256,128,(x,w,h)=>{x.fillStyle='#16181c';x.fillRect(0,0,w,h);x.fillStyle='#e9c46a';x.font='bold 64px serif';x.textAlign='center';x.fillText('88-90',w/2,86);});
+ mesh(new THREE.PlaneGeometry(.9,.45),std('#fff',{map:NUM}),[x0+1.9,3.0,-5.47],undefined,false);
+ box(1.6,2.8,.2,std('#e9dcc0'),[x0+1.9,1.4,-5.55]);MAINDOOR=grp([x0+1.35,0,-5.42]);box(1.1,2.5,.06,std('#1d2a24',{roughness:.4}),[.55,1.25,0],MAINDOOR);
+ const dl=new THREE.PointLight('#ffd9a0',5,7,1.6);dl.position.set(x0+1.9,3.4,-4.6);scene.add(dl);
+ // opposite (south) facades
+ for(let i=-6;i<=6;i++){const t=SHOP(i+9);const e=SHOPL(i+8);const m=new THREE.MeshStandardMaterial({map:t,roughness:.85,emissiveMap:e,emissive:'#fff',emissiveIntensity:0});LITM.push(m);
+  const hgt=12+((i+7)%3)*2;const mh=std('#c4b8a2');const b=mesh(new THREE.BoxGeometry(7.8,hgt,8),[mh,mh,mh,mh,mh,m],[x0+i*8,hgt/2,12.5]);}
+ // CCTV camera on the south building, looking at the door
+ CCTV=grp([x0-2.5,4.2,8.4]);box(.12,.12,.3,std('#e9e9e9'),[0,0,0],CCTV);box(.3,.16,.16,std('#e9e9e9'),[0,-.05,-.2],CCTV);CCTV.rotation.y=Math.PI*.85;
+ for(let i=0;i<8;i++){const g=grp([x0-26+i*8,0,-5.1]);lampPost(g,[0,0,0],true);}}
+// vehicles
+function car80(col='#f2f2f2'){const g=new THREE.Group();scene.add(g);const b=phys(col,{roughness:.25,clearcoat:1});const gl=phys('#1d2a35',{roughness:.05,metalness:.3});
+ rbox(4.5,.7,1.8,.14,b,[0,.62,0],g);const cab=new THREE.Shape();cab.moveTo(-1.6,0);cab.lineTo(1.0,0);cab.lineTo(.4,.6);cab.lineTo(-1.2,.6);cab.lineTo(-1.8,0);cab.closePath();mesh(new THREE.ExtrudeGeometry(cab,{depth:1.56,bevelEnabled:false}),gl,[0,.96,-.78],g);
+ const wm=std('#111',{roughness:.7});for(const [x,z] of [[1.4,.88],[1.4,-.88],[-1.4,.88],[-1.4,-.88]]){const w=cyl(.33,.33,.22,wm,[x,.33,z],g,20);w.rotation.x=Math.PI/2;}
+ for(const z of [-.6,.6]){box(.04,.14,.3,std('#fffbe6',{emissive:'#fffbe6',emissiveIntensity:1.2}),[2.26,.72,z],g);box(.04,.12,.3,std('#ff2a2a',{emissive:'#ff2a2a',emissiveIntensity:.9}),[-2.26,.74,z],g);}return g;}
+const MERC=car80('#f4f4f2');
+const VAN=new THREE.Group();scene.add(VAN);{const b=phys('#eef0f2',{roughness:.3,clearcoat:.8});rbox(5.2,2.2,2.0,.12,b,[0,1.4,0],VAN);rbox(1.2,1.2,1.96,.2,b,[2.9,1.0,0],VAN);box(.05,.7,1.6,phys('#1d2a35',{roughness:.05}),[3.47,1.45,0],VAN);
+ const wm=std('#111',{roughness:.7});for(const [x,z] of [[2.2,.95],[2.2,-.95],[-1.6,.95],[-1.6,-.95]]){const w=cyl(.36,.36,.22,wm,[x,.36,z],VAN,20);w.rotation.x=Math.PI/2;}
+ for(const z of [-.7,.7])box(.04,.14,.3,std('#ff2a2a',{emissive:'#ff2a2a',emissiveIntensity:.9}),[-2.62,.9,z],VAN);}
+const POLCAR=[0,1].map(()=>{const g=car80('#f4f4f2');const s=cvs(256,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#1f4fbf':'#ffd23f';x.fillRect(i*32,0,32,h);}});
+ for(const z of [-.91,.91]){const p=mesh(new THREE.PlaneGeometry(4.2,.22),std('#fff',{map:s}),[0,.66,z],g,false);if(z<0)p.rotation.y=Math.PI;}box(.6,.12,.3,std('#2a6cff',{emissive:'#2a6cff',emissiveIntensity:2.5}),[-.2,1.64,0],g);return g;});
+// wheelie bins
+function bin(par){const g=new THREE.Group();(par||scene).add(g);const m=std('#2c3a2c',{roughness:.6});box(.58,.95,.7,m,[0,.55,0],g);box(.62,.05,.76,m,[0,1.05,0],g);for(const x of [-.22,.22]){const w=cyl(.1,.1,.06,std('#111'),[x,.1,-.32],g,14);w.rotation.z=Math.PI/2;}return g;}
+const BINS=[0,1,2,3].map(()=>bin());
+// ================================================================== LIFT SHAFT
+{const x0=X.shaft;const H=9;const wm=pbr('brushed_concrete',{rep:[1,3],color:'#8d887e'});
+ for(const [x,z,ry] of [[0,-1.1,0],[-1.1,0,Math.PI/2],[1.1,0,-Math.PI/2]]){const p=mesh(new THREE.PlaneGeometry(2.2,H),wm,[x0+x,H/2-1,z],undefined,false);p.rotation.y=ry;}
+ const fl=mesh(new THREE.PlaneGeometry(2.2,2.2),pbr('brushed_concrete',{rep:[1,1],color:'#6f6b64'}),[x0,0,0],undefined,false);fl.rotation.x=-Math.PI/2;
+ box(2.1,.3,2.1,steelD,[x0,6.9,0]);for(const x of [-.3,.3])cyl(.015,.015,7,std('#222',{metalness:.8}),[x0+x,3.4,-.3],undefined,6);
+ for(let i=0;i<16;i++)box(.5,.04,.05,steel,[x0,.4+i*.42,-1.0]).userData.noOcc=true;for(const x of [-.25,.25])box(.04,7,.05,steel,[x0+x,3.5,-1.02]).userData.noOcc=true;
+ const ld=box(1.0,2.1,.06,std('#b9bec4',{metalness:.7,roughness:.35}),[x0,5.3,1.08]);
+ const L=new THREE.PointLight('#ffe2b0',8,9,1.4);L.position.set(x0,3.5,.6);scene.add(L);}
+// ================================================================== BASEMENT + VAULT (same set: wall at z=-3)
+const WALLS=[];let CAB,DRILL,RAM,LOOSE=[],DRAWERS=[];
+{const x0=X.base;
+ const fl=mesh(new THREE.PlaneGeometry(9,14),pbr('brushed_concrete',{rep:[3,5],color:'#7a766e'}),[x0,0,-3.5],undefined,false);fl.rotation.x=-Math.PI/2;
+ for(const s of [-1,1]){const w=mesh(new THREE.PlaneGeometry(14,3),conc,[x0+s*4.5,1.5,-3.5],undefined,false);w.rotation.y=-s*Math.PI/2;}
+ const ce=mesh(new THREE.PlaneGeometry(9,14),std('#6b665e'),[x0,3,-3.5],undefined,false);ce.rotation.x=Math.PI/2;
+ for(let k=0;k<4;k++){const p=cyl(.05+k*.012,.05+k*.012,9,std(['#6b5a4a','#5f646a','#7a6a5a','#4f555b'][k],{metalness:.6,roughness:.5}),[x0,2.6+k*.08,1.2+k*.1],undefined,10);p.rotation.z=Math.PI/2;}
+ // the vault wall: 4 versions (0..3 holes)
+ const HX=[-.22,0,.22],HY=.55,HR=.13;
+ for(let n=0;n<=3;n++){const s=new THREE.Shape();s.moveTo(-4.5,0);s.lineTo(4.5,0);s.lineTo(4.5,3);s.lineTo(-4.5,3);s.closePath();
+  if(n>0){const hp=new THREE.Path();const xs=HX.slice(0,n);hp.absarc(xs[0],HY,HR,Math.PI/2,Math.PI*1.5,false);for(const xx of xs.slice(1)){}hp.lineTo(xs[n-1],HY-HR);hp.absarc(xs[n-1],HY,HR,-Math.PI/2,Math.PI/2,false);hp.lineTo(xs[0],HY+HR);s.holes.push(hp);}
+  const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});const m=mesh(g,conc,[x0,0,-3.5],undefined,true);m.visible=false;WALLS.push(m);}
+ // vault room behind the wall
+ const BOXT=cvs(512,512,(x,w,h)=>{x.fillStyle='#8e959c';x.fillRect(0,0,w,h);for(let j=0;j<12;j++)for(let i=0;i<8;i++){x.fillStyle=(i+j)%3?'#a4abb2':'#9aa1a8';x.fillRect(4+i*64,4+j*42,58,36);x.fillStyle='#4a4f55';x.fillRect(28+i*64,20+j*42,10,4);x.fillStyle='#2b2f36';x.font='10px monospace';x.fillText(String(100+j*8+i),8+i*64,16+j*42);}},[2,1]);
+ for(const [x,z,ry,wd] of [[-3.5,-6,Math.PI/2,5],[3.5,-6,-Math.PI/2,5],[0,-8.4,0,7]]){const p=mesh(new THREE.PlaneGeometry(wd,2.6),std('#fff',{map:BOXT,metalness:.6,roughness:.4}),[x0+x,1.3,z],undefined,false);p.rotation.y=ry;}
+ for(let i=0;i<14;i++){const d=box(.5,.32,.6,steel,[x0+(i%2?3.2:-3.2),.6+(i%5)*.4,-4.4-(i%7)*.55]);d.visible=false;DRAWERS.push(d);}
+ for(let i=0;i<24;i++){let px,pz;do{px=-1.5+rnd()*4.1;pz=-4.2-rnd()*3.6;}while(Math.hypot(px+1.4,pz+6.8)<.8||Math.hypot(px+1.2,pz+5.4)<.9);const d=box(.45,.12,.55,steel,[x0+px,.06,pz]);d.rotation.y=rnd()*3;d.visible=false;LOOSE.push(d);}
+ for(let i=0;i<40;i++){const g=mesh(new THREE.OctahedronGeometry(.035),phys(['#ffffff','#ffd700','#bfe8ff'][i%3],{roughness:.05,metalness:i%3==1?.9:0,transmission:i%3==1?0:.6}),[x0-1.4+rnd()*3.6,.04,-4.4-rnd()*3],undefined,false);g.visible=false;LOOSE.push(g);}
+ // the steel cabinet just behind the holes
+ CAB=grp([x0,0,-3.62]);box(1.4,2.6,.6,steelD,[0,1.3,-.3],CAB);for(let j=0;j<6;j++)box(1.3,.02,.01,std('#3a3f45'),[0,.3+j*.4,.005],CAB);
+ for(const y of [.1,2.5])box(1.5,.08,.1,std('#2b2f36',{metalness:.8}),[0,y,-.05],CAB);
+ const VD=grp([x0+3.38,1.3,-5.2]);VD.rotation.y=-Math.PI/2;{const dm=std('#a9b0b7',{metalness:.85,roughness:.28});const d=cyl(1.1,1.1,.3,dm,[0,0,0],VD,40);d.rotation.x=Math.PI/2;const r=cyl(1.25,1.25,.2,steelD,[0,0,-.08],VD,40);r.rotation.x=Math.PI/2;
+  for(let i=0;i<3;i++){const sp=box(1.3,.07,.07,steel,[0,0,.2],VD);sp.rotation.z=i*Math.PI/3;}cyl(.18,.18,.1,steelD,[0,0,.22],VD,20).rotation.x=Math.PI/2;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;cyl(.05,.05,.08,steel,[Math.cos(a)*.95,Math.sin(a)*.95,.17],VD,10).rotation.x=Math.PI/2;}}
+ const vl=new THREE.PointLight('#e9f2ff',6,10,1.4);vl.position.set(x0,2.4,-6);scene.add(vl);window.__VL=vl;
+ // the big diamond core drill
+ DRILL=grp([x0,0,-2.4]);box(.5,.04,.7,steelD,[0,.02,0],DRILL);cyl(.035,.035,1.6,steel,[0,.8,.25],DRILL,10);
+ const mot=grp([0,HY,-.1],DRILL);cyl(.11,.11,.45,std('#c8102e',{roughness:.4}),[0,0,.2],mot,20).rotation.x=Math.PI/2;cyl(.12,.12,.5,std('#b9bec4',{metalness:.8,roughness:.3}),[0,0,-.25],mot,20).rotation.x=Math.PI/2;
+ box(.18,.22,.25,std('#c8102e'),[0,.15,.25],mot);DRILL.userData.mot=mot;
+ RAM=grp([x0,HY,-3.2]);cyl(.05,.05,.6,std('#1f3f8f',{metalness:.6}),[0,0,0],RAM,12).rotation.x=Math.PI/2;box(.15,.15,.05,steel,[0,0,-.3],RAM);
+ const L=new THREE.PointLight('#f4efe6',9,10,1.4);L.position.set(x0,2.6,-.5);scene.add(L);window.__BL=L;
+ for(let i=0;i<3;i++){const tb=rbox(.7,.3,.32,.06,std(['#1d1f24','#3a2a1c','#2b3a4a'][i],{roughness:.6}),[x0+2.4-i*.8,.16,-1.6+i*.3]);tb.rotation.y=i*.4;}
+ const dust=mesh(new THREE.CircleGeometry(.9,24),std('#cfc8bb',{roughness:1}),[x0,.012,-2.7],undefined,false);dust.rotation.x=-Math.PI/2;}
+// ================================================================== ALARM MONITORING ROOM
+let ASCR;{const x0=X.alarm;room(x0,7,5,2.8,{wall:pbr('painted_plaster_wall',{rep:[3,1],color:'#cdd3d6'}),floor:pbr('brushed_concrete',{rep:[3,3],color:'#7d7a74'})});
+ const D=grp([x0,0,-1.3]);box(3.2,.06,.8,std('#d9d6cf',{roughness:.5}),[0,.76,0],D);for(const x of [-1.5,1.5])box(.06,.76,.7,darkMet,[x,.38,0],D);
+ const scr=(alarm)=>cvs(512,320,(x,w,h)=>{x.fillStyle='#0b1220';x.fillRect(0,0,w,h);x.font='bold 24px monospace';x.fillStyle='#7fd6ff';x.fillText('ALARM MONITOR · 02/04/2015',16,34);
+  for(let i=0;i<6;i++){x.fillStyle=i==3&&alarm?'#ff2a2a':'#1f6f3a';x.fillRect(16,58+i*40,480,32);x.fillStyle='#fff';x.font='18px monospace';x.fillText(i==3?'00:21  88-90 HATTON GARDEN  INTRUDER':['23:58  ROUTINE TEST  OK','00:02  POWER  OK','00:10  LINE CHECK  OK','','00:30  ROUTINE  OK','00:41  ROUTINE  OK'][i],26,80+i*40);}});
+ window.__S0=scr(false);window.__S1=scr(true);
+ for(let i=0;i<3;i++){const m=grp([-1+i,.8,-.15],D);box(.62,.42,.05,std('#1b1d22'),[0,.32,0],m);const s=mesh(new THREE.PlaneGeometry(.58,.36),EMI(window.__S1,1),[0,.32,.03],m,false);if(i==1)ASCR=s;box(.06,.12,.06,darkMet,[0,.06,0],m);}
+ const ch=grp([x0,0,-.45]);box(.5,.06,.5,std('#2b2f38'),[0,.48,0],ch);box(.5,.55,.06,std('#2b2f38'),[0,.8,.25],ch);
+ const L=new THREE.PointLight('#e9f2ff',10,10,1.4);L.position.set(x0,2.5,.5);scene.add(L);window.__AL=L;}
+// ================================================================== LINE-UP ROOM
+{const x0=X.line;const chart=cvs(1024,512,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.strokeStyle='#2b2f36';x.fillStyle='#2b2f36';x.font='bold 22px sans-serif';
+  for(let i=0;i<=12;i++){const y=h-i*40;x.lineWidth=i%2?1:3;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();if(i%2==0)x.fillText((i*0.2+0.0).toFixed(1)+' m',8,y-6);}});
+ room(x0,9,4,3,{wall:std('#fff',{map:chart,roughness:.9}),floor:pbr('brushed_concrete',{rep:[3,2],color:'#77736c'}),left:std('#8f8b84'),right:std('#8f8b84')});
+ const L=new THREE.SpotLight('#fff4e0',50,14,.9,.6,1.1);L.position.set(x0,4,4);L.target.position.set(x0,1,-1.5);scene.add(L);scene.add(L.target);}
+// ================================================================== FLYING SQUAD OFFICE
+let BOARD;{const x0=X.off;room(x0,9,7,3,{wall:pbr('painted_plaster_wall',{rep:[3,1],color:'#cfd6d8'}),floor:pbr('brushed_concrete',{rep:[3,3],color:'#85817a'})});
+ const bd=cvs(1024,512,(x,w,h)=>{x.fillStyle='#f4f1e8';x.fillRect(0,0,w,h);x.fillStyle='#16181c';x.font='bold 40px sans-serif';x.fillText('OPERATION SPYMASTER',30,56);
+  x.fillStyle='#3a3f48';x.fillRect(30,90,440,280);x.fillStyle='#eef0f2';x.fillRect(150,230,220,70);x.fillRect(190,200,130,40);x.fillStyle='#111';x.beginPath();x.arc(190,300,18,0,7);x.arc(330,300,18,0,7);x.fill();x.fillStyle='#9fd0a8';x.font='18px monospace';x.fillText('CCTV 02/04/15 21:23',40,360);
+  for(let i=0;i<4;i++){x.fillStyle='#fff6a8';x.fillRect(520+(i%2)*240,100+Math.floor(i/2)*150,210,120);x.fillStyle='#333';x.font='18px sans-serif';x.fillText(['PHONE: PERKINS','PHONE: COLLINS','CAR: MERCEDES','CAR: SAAB'][i],532+(i%2)*240,130+Math.floor(i/2)*150);for(let k=0;k<3;k++)x.fillRect(532+(i%2)*240,150+k*16+Math.floor(i/2)*150,150-k*30,6);}
+  x.strokeStyle='#d03a2a';x.lineWidth=4;x.beginPath();x.moveTo(470,230);x.lineTo(520,160);x.moveTo(470,230);x.lineTo(760,310);x.stroke();});
+ BOARD=mesh(new THREE.PlaneGeometry(4.2,2.1),std('#fff',{map:bd,roughness:.85}),[x0-1.2,1.65,-3.46],undefined,false);box(4.4,2.3,.06,std('#5a3e26'),[x0-1.2,1.65,-3.5]);
+ const D=grp([x0+2.4,0,-1.8]);box(1.8,.06,.8,std('#e9e7e1',{roughness:.5}),[0,.76,0],D);for(const [x,z] of [[-.85,-.35],[.85,-.35],[-.85,.35],[.85,.35]])box(.05,.76,.05,darkMet,[x,.38,z],D);
+ const rec=grp([-.3,.8,-.1],D);box(.5,.14,.32,std('#2b2b2b'),[0,.07,0],rec);for(let i=0;i<3;i++)box(.06,.02,.02,std('#66ff88',{emissive:'#66ff88',emissiveIntensity:2}),[-.15+i*.1,.15,.17],rec);
+ const L=new THREE.PointLight('#f2f6ff',14,14,1.4);L.position.set(x0,2.7,0);scene.add(L);}
+// ================================================================== COURT
+{const x0=X.court;room(x0,12,9,4.2,{wall:pbr('oak_wood_planks',{rep:[4,2],color:'#6b4a2e',rough:.5}),floor:pbr('oak_wood_planks',{rep:[4,3],color:'#4a3220',rough:.5})});
+ box(5,1.3,1.2,woodD,[x0,.65,-3.6]);box(5.2,.08,1.3,wood,[x0,1.34,-3.6]);box(1.2,1.0,.08,std('#e9e2d0'),[x0,2.6,-4.45]);
+ const crest=cvs(256,256,(x,w,h)=>{x.fillStyle='#e9e2d0';x.fillRect(0,0,w,h);x.fillStyle='#b8902f';x.beginPath();x.arc(128,128,90,0,7);x.fill();x.fillStyle='#16181c';x.font='bold 30px serif';x.textAlign='center';x.fillText('DIEU ET',128,120);x.fillText('MON DROIT',128,160);});
+ mesh(new THREE.PlaneGeometry(1.1,1.1),std('#fff',{map:crest}),[x0,2.6,-4.4],undefined,false);
+ // the dock with glass
+ const dk=grp([x0-3.4,0,0]);box(.1,1.0,3,woodD,[1.2,.5,0],dk);box(2.4,1.0,.1,woodD,[0,.5,1.5],dk);const gl=box(.03,1.2,3,phys('#cfe0ea',{transparent:true,opacity:.18,roughness:.05}),[1.2,1.6,0],dk);gl.userData.noOcc=true;
+ const L=new THREE.PointLight('#fff1dc',16,16,1.3);L.position.set(x0,3.6,0);scene.add(L);}
+// ================================================================== CEMETERY (night)
+let STONEBAG;{const x0=X.grave;const g=mesh(new THREE.PlaneGeometry(60,60),pbr('brushed_concrete',{rep:[10,10],color:'#3f4a34'}),[x0,0,0],undefined,false);g.rotation.x=-Math.PI/2;
+ for(let i=0;i<18;i++){const sx=x0-8+(i%6)*3.2,sz=-6+Math.floor(i/6)*3.4;if(Math.abs(sx-x0)<1.2&&Math.abs(sz+2.6)<1)continue;const s=rbox(.8,1.0+rnd()*.4,.18,.06,std(['#8a8a86','#9a968e','#7c7a76'][i%3],{roughness:.9}),[sx,.5,sz]);s.rotation.y=(rnd()-.5)*.2;}
+ const st=rbox(1.0,1.2,.2,.06,std('#9a968e',{roughness:.85}),[x0,.6,-2.6]);const slab=box(1.1,.15,2.0,std('#8a8780',{roughness:.9}),[x0,.08,-1.5]);
+ STONEBAG=grp([x0+.2,.2,-1.0]);rbox(.4,.25,.3,.05,std('#2b2f36',{roughness:.6}),[0,0,0],STONEBAG);for(let i=0;i<8;i++)mesh(new THREE.OctahedronGeometry(.03),phys('#ffd700',{metalness:.9,roughness:.1}),[(rnd()-.5)*.3,.14,(rnd()-.5)*.2],STONEBAG,false);
+ for(let i=0;i<6;i++){const tr=grp([x0-12+i*5,0,-10]);cyl(.2,.3,5,std('#3a2f26'),[0,2.5,0],tr,8);mesh(new THREE.IcosahedronGeometry(1.8,1),std('#2a3a26',{roughness:.95}),[0,5.4,0],tr);}
+ const L=new THREE.PointLight('#cfe0ff',8,14,1.4);L.position.set(x0+2,3.5,1.5);scene.add(L);window.__GL=L;}
+// ================================================================== PEOPLE
+const HIVIS={kind:'work',color:'#d8e22a',shirt:'#3a3f48'};
+const READ=P({name:'brian-reader',skin:'#efcfb4',hair:'#e6e6e6',hairStyle:'bald',top:{kind:'coat',color:'#2b2f38',shirt:'#e9e7e1'},pants:'#2b2f38',face:{glasses:'#2b2b2b',age:1,mouth:'neutral'}});
+const PERK=P({name:'terry-perkins',skin:'#f0cba8',hair:'#bdbdbd',hairStyle:'bald',top:HIVIS,pants:'#3a3f48',face:{age:1,frown:1}});PERK.scale.set(1.06,1.0,1.06);
+const COLL=P({name:'kenny-collins',skin:'#efc9a8',hair:'#cfcfcf',top:{kind:'coat',color:'#5a4a3a',shirt:'#e9e7e1'},pants:'#2b2f38',hat:'flat',hatColor:'#3a3f48',face:{age:1}});
+const JONES=P({name:'danny-jones',skin:'#e9c19c',hair:'#8a8a8a',top:HIVIS,pants:'#25282e',face:{stubble:1,frown:1}});
+const WOOD=P({name:'carl-wood',skin:'#e2b48f',hair:'#5a4a3a',top:HIVIS,pants:'#25282e',face:{mouth:'neutral'}});
+const BASIL=P({name:'basil',skin:'#f0d0b4',hair:'#b5442a',longHair:true,top:{kind:'hoodie',color:'#1d1f24'},pants:'#1d1f24',hat:'flat',hatColor:'#1d1f24',face:{glasses:'#111',mouth:'neutral'}});
+const OPR=P({name:'police-operator',skin:'#c98a63',hair:'#111',top:{kind:'uniform',color:'#f4f4f2',shirt:'#f4f4f2'},pants:'#1d2a40',face:{mouth:'neutral'}});
+const DET=[0,1].map(i=>P({name:'detective'+(i+1),skin:i?'#8d5a3c':'#f0d0b4',hair:i?'#111':'#6b4a2a',longHair:i==1,top:{kind:'suit',color:i?'#3a3f48':'#2b2f38',tie:'#7a1f2b',shirt:'#f4f1e8'},pants:'#2b2f38',face:{frown:1,lips:i==1}}));
+const STAFF=P({name:'vault-staff',skin:'#f3d5bd',hair:'#3a2a1c',top:{kind:'suit',color:'#4a4f58',tie:'#1d3a6b',shirt:'#f4f1e8'},pants:'#2b2f38',face:{browUp:1,mouth:'open'}});
+const COPS=[0,1].map(i=>extra({name:'cop'+i,skin:['#f0cba8','#c98a63'][i],hair:'#2a1c12',top:{kind:'uniform',color:'#1d2a40',shirt:'#1d2a40'},pants:'#1d2a40',hat:'police'}));
+const JUDGE=extra({name:'judge',skin:'#f3d5bd',hair:'#e9e9e9',top:{kind:'dress',color:'#8a1f2b'},pants:'#1d1f24',face:{age:1}});
+const PEDS=[0,1,2,3].map(i=>extra({name:'ped'+i,skin:['#f0cba8','#8d5a3c','#f3d5bd','#e2b48f'][i],hair:['#c79a5a','#111','#8a5a32','#3a2a1c'][i],longHair:i%2==0,top:{kind:['coat','blazer','hoodie','coat'][i],color:['#2f6fb3','#7a3db3','#3a5a2c','#6b6b6b'][i],shirt:'#f4f1e8'},pants:'#25282e'}));
+const GANG=[READ,PERK,COLL,JONES,WOOD,BASIL];
+// props
+const PROP=(f)=>{const g=new THREE.Group();f(g);return g;};
+const KEYS=holdProp(BASIL,PROP(g=>{mesh(new THREE.TorusGeometry(.03,.006,6,14),std('#c9ced4',{metalness:.9,roughness:.25}),[0,0,0],g);box(.012,.06,.004,std('#d9b44a',{metalness:.9,roughness:.25}),[0,-.05,0],g);}));
+const TBAG=[PERK,JONES].map(d=>holdProp(d,PROP(g=>{rbox(.6,.3,.3,.06,std('#1d1f24',{roughness:.6}),[0,-.15,0],g);})));
+const BAR=[PERK,JONES,COLL].map(d=>holdProp(d,PROP(g=>{const b=cyl(.015,.015,.7,std('#c8102e',{metalness:.5,roughness:.4}),[0,0,0],g,8);b.rotation.x=Math.PI/2.4;})));
+const PHONEH=holdProp(DET[1],PROP(g=>{box(.22,.3,.01,std('#f4f1e8'),[0,0,0],g);}),0);
+const TORCH=holdProp(DET[0],PROP(g=>{cyl(.025,.03,.22,std('#1d1f24',{metalness:.5}),[0,0,0],g,10).rotation.x=Math.PI/2;const gl=glow(.45,'#fff3d0');gl.position.z=.14;g.add(gl);}));
+const JEWH=holdProp(DET[1],PROP(g=>{rbox(.3,.2,.22,.04,std('#2b2f36',{roughness:.6}),[0,-.05,0],g);for(let i=0;i<5;i++)mesh(new THREE.OctahedronGeometry(.025),phys('#ffd700',{metalness:.9,roughness:.1}),[(rnd()-.5)*.2,.06,(rnd()-.5)*.14],g,false);}));
+const HEADSET=new THREE.Group();{const m=std('#1d1f24',{roughness:.5});const b=mesh(new THREE.TorusGeometry(.125,.012,6,20,Math.PI),m,[0,.08,0],HEADSET);for(const x of [-.125,.125]){const c=cyl(.045,.045,.03,m,[x,0,0],HEADSET,14);c.rotation.z=Math.PI/2;}DET[0].userData.head.add(HEADSET);HEADSET.position.set(0,.04,0);HEADSET.visible=false;}
+const NEWS=new THREE.Group();scene.add(NEWS);{const t=cvs(768,1024,(x,w,h)=>{x.fillStyle='#f4f1e8';x.fillRect(0,0,w,h);x.fillStyle='#16181c';x.font='bold 64px serif';x.textAlign='center';x.fillText('THE DAILY NEWS',w/2,80);x.fillRect(30,100,w-60,6);
+  x.font='900 92px sans-serif';x.fillText('HEIST OF',w/2,230);x.fillText('THE CENTURY',w/2,330);x.font='bold 36px serif';x.fillText('Thieves drill into Hatton Garden vault',w/2,400);
+  x.fillStyle='#5a5f66';x.fillRect(60,440,w-120,320);x.fillStyle='#16181c';for(let i=0;i<9;i++)x.fillRect(60,790+i*24,(w-120)*(i%3?1:.7),10);});
+ mesh(new THREE.PlaneGeometry(.75,1.0),std('#fff',{map:t,roughness:.95,side:THREE.DoubleSide}),[0,0,0],NEWS,false);}
+// ================================================================== helpers
+const FULLQA=new Map();[...GANG,OPR,...DET,STAFF].forEach(d=>FULLQA.set(d,d.userData.qa));
+const headOnly=(d)=>{const f=FULLQA.get(d);d.userData.qa={head:f.head,face:f.face};};
+const carAt=(c,set,x,z,ry=0)=>{c.visible=true;c.position.set(X[set]+x,0,z);c.rotation.y=ry;};
+const binAt=(i,set,x,z,ry=0)=>{const b=BINS[i];b.visible=true;b.position.set(X[set]+x,0,z);b.rotation.y=ry;};
+const climb=(d,x,y,z)=>{put(d,'shaft',x,z,Math.PI,'holdBoth');d.position.y=y;setArm(d,0,{x:-2.6,z:.2,ex:-.3});setArm(d,1,{x:-2.2,z:.2,ex:-.3});};
+const lineUp=(who)=>{who.forEach(([d,x,ex],i)=>put(d,'line',x,-1.3,0,'stand',ex||{}));};
+// ================================================================== SHOTS
+// ---- 0 Easter weekend: gang walks to the door with bins
+sh(TS[0],C(0,'one'),'ext',[4,1.8,3],[3.4,1.8,2.6],[-3,1,-3.8],[-2.6,1,-3.8],48,{mood:'night',act:(t,k)=>{walkTo(PERK,'ext',-6,-3.8,-2,-3.8,k,t*4,.42);walkTo(JONES,'ext',-7.2,-3.3,-3.2,-3.3,k,t*4+1,.42);binAt(0,'ext',lerp(-6.6,-2.6,k),-4.8,Math.PI/2);}});
+sh(C(0,'one'),TS[1],'ext',[1.9,1.6,-1.0],[1.9,1.9,-.4],[1.9,2.2,-5.5],[1.9,3.2,-5.5],50,{mood:'night'});
+// ---- 1 drilled half a metre; seventy boxes
+sh(TS[1],C(1,'emptied'),'base',[1.2,1.0,-1.2],[1.1,.95,-1.6],[0,.55,-3.5],[0,.55,-3.5],44,{mood:'dim',holes:3,act:(t,k)=>{DRILL.visible=true;}});
+sh(C(1,'emptied'),TS[2],'base',[0,1.6,-4.6],[0,1.6,-5.0],[0,1.0,-8.4],[0,1.0,-8.4],56,{mood:'dim',holes:3,loot:1,cabDown:1});
+// ---- 2 the alarm went off, police never came
+sh(TS[2],TS[3],'alarm',[.2,1.3,.6],[.2,1.28,.45],[0,1.1,-1.45],[0,1.1,-1.45],40,{mood:'room',alarm:1});
+// ---- 3 pensioners; oldest 76
+sh(TS[3],C(3,'oldest'),'line',[0,1.55,3.6],[0,1.55,3.3],[0,1.0,-1.3],[0,1.0,-1.3],56,{mood:'room',act:(t,k)=>{lineUp([[PERK,-2.4,{age:1,frown:1}],[COLL,-.8,{age:1}],[JONES,.8,{stubble:1,frown:1}],[WOOD,2.4,{}]]);}});
+sh(C(3,'oldest'),TS[4],'line',[0,1.45,2.0],[0,1.45,1.8],[0,1.05,-1.3],[0,1.05,-1.3],50,{mood:'room',act:(t,k)=>{lineUp([[READ,0,{glasses:'#2b2b2b',age:1,frown:1}]]);}});
+// ---- 4 title
+sh(TS[4],TS[5],'ext',[-14,4,6],[-6,4.6,6.4],[2,6,-6],[2,6.6,-6],50,{mood:'night'});
+// ---- 5 jewellery quarter (day)
+sh(TS[5],C(5,'For'),'ext',[-22,8,9],[-14,6.5,7],[0,4,-6],[0,3.5,-6],46,{mood:'day',act:(t,k)=>{PEDS.forEach((d,i)=>walkTo(d,'ext',-12+i*3.2,-3.6+(i%2)*.6,-9+i*3.2,-3.6+(i%2)*.6,k,t*4+i,.42));}});
+sh(C(5,'For'),TS[6],'ext',[-4,1.7,4],[-2,1.7,3],[-4,1.6,-5.5],[0,1.6,-5.5],50,{mood:'day',act:(t,k)=>{PEDS.forEach((d,i)=>walkTo(d,'ext',-7+i*2.5,-3.4+(i%2)*.7,-5+i*2.5,-3.4+(i%2)*.7,k,t*4+i,.42));}});
+// ---- 6 underground vault
+sh(TS[6],TS[7],'base',[2.4,2.0,-5.0],[1.6,1.9,-5.2],[-2,1.0,-7.6],[-2.4,1.0,-7.6],56,{mood:'dim',holes:0,vaultLit:1});
+// ---- 7 walls, steel door, alarm
+sh(TS[7],TS[8],'base',[-1.6,1.4,-4.2],[-1.4,1.4,-4.6],[3.3,1.2,-5.2],[3.3,1.2,-5.2],52,{mood:'dim',holes:0,vaultLit:1});
+// ---- 8 Brian Reader
+sh(TS[8],TS[9],'line',[.3,1.5,2.4],[.2,1.5,2.0],[0,1.05,-1.3],[0,1.1,-1.3],46,{mood:'room',act:(t,k)=>{lineUp([[READ,0,{glasses:'#2b2b2b',age:1}]]);}});
+// ---- 9 the crew, name by name
+const crewShot=(a,b,who,cx,wide)=>sh(a,b,'line',[cx,1.55,wide?4.2:2.6],[cx,1.55,wide?3.9:2.4],[cx,1.05,-1.3],[cx,1.05,-1.3],wide?60:46,{mood:'room',act:(t,k)=>{lineUp(wide?who:who.filter(w=>w[1]===cx));}});
+const CREW=[[READ,-3.5,{glasses:'#2b2b2b',age:1}],[PERK,-2.1,{age:1,frown:1}],[COLL,-.7,{age:1}],[JONES,.7,{stubble:1,frown:1}],[WOOD,2.1,{}],[BASIL,3.5,{glasses:'#111'}]];
+crewShot(TS[9],C(9,'Terry'),CREW,0,1);
+crewShot(C(9,'Terry'),C(9,'Kenny'),CREW,-2.1);crewShot(C(9,'Kenny'),C(9,'Danny'),CREW,-.7);crewShot(C(9,'Danny'),C(9,'Carl'),CREW,.7);crewShot(C(9,'Carl'),C(9,'And',1),CREW,2.1);crewShot(C(9,'And',1),TS[10],CREW,3.5);
+// ---- 10 Thursday night, empty street
+sh(TS[10],TS[11],'ext',[-12,2.2,5],[-9,2.2,5],[4,1.6,-4],[4,1.6,-4],46,{mood:'night'});
+// ---- 11 Basil, keys, wig
+sh(TS[11],C(11,'wearing'),'ext',[-.6,1.6,-2.4],[-.4,1.58,-2.6],[1.9,1.2,-4.9],[1.9,1.2,-4.9],48,{mood:'night',act:(t,k)=>{put(BASIL,'ext',2.3,-4.5,-2.5,'hold',{glasses:'#111'});KEYS.visible=true;setArm(BASIL,1,{x:-1.1,z:.1,ex:-.6});BASIL.userData.head.rotation.y=.9;}});
+sh(C(11,'wearing'),TS[12],'ext',[-2.5,4.2,8.2],[-2.5,4.2,8.0],[2.8,1.0,-4.5],[2.6,1.0,-4.5],36,{mood:'night',cctv:1,act:(t,k)=>{walkTo(BASIL,'ext',4.4,-4.3,2.0,-4.5,k,t*4,.4);}});
+// ---- 12 the gang follows with bags and bins
+sh(TS[12],TS[13],'ext',[-2.5,1.7,1.6],[-2,1.7,1.4],[3.5,1.1,-3.8],[3,1.1,-3.8],48,{mood:'night',act:(t,k)=>{carAt(VAN,'ext',12,1.0,Math.PI);walkTo(PERK,'ext',6,-3.8,2.8,-4.0,k,t*4,.42);TBAG[0].visible=true;pose(PERK,'hold');walkCycle(PERK,t*4,.3);walkTo(JONES,'ext',8,-3.0,4.6,-3.0,k,t*4+1,.42);TBAG[1].visible=true;pose(JONES,'hold');walkCycle(JONES,t*4+1,.3);walkTo(COLL,'ext',9.5,-2.2,6.6,-2.3,k,t*4+2,.42);binAt(0,'ext',lerp(6.6,3.4,k),-4.9,Math.PI/2);binAt(1,'ext',lerp(7.6,4.4,k),-4.9,Math.PI/2);}});
+// ---- 13 lift shaft
+sh(TS[13],C(13,'climbed'),'shaft',[.6,1.5,.9],[.55,1.4,.85],[0,4.6,-.6],[0,5.6,-.8],62,{mood:'dim',act:(t,k)=>{}});
+sh(C(13,'climbed'),TS[14],'shaft',[1.0,1.0,-.05],[1.0,.95,-.05],[-.2,2.6,-.7],[-.2,2.4,-.7],78,{mood:'dim',act:(t,k)=>{climb(JONES,0,lerp(2.4,1.2,k),-.65);climb(PERK,0,lerp(4.4,3.2,k),-.65);headOnly(PERK);JONES.userData.head.rotation.y=-.7;PERK.userData.head.rotation.y=-.7;}});
+// ---- 14 the drill
+sh(TS[14],C(14,'started'),'base',[2.8,1.5,.8],[2.6,1.4,.5],[0,.5,-2.6],[0,.5,-2.6],46,{mood:'dim',holes:0,act:(t,k)=>{DRILL.visible=true;put(JONES,'base',-.9,-2.0,1.9,'holdBoth',{stubble:1,frown:1});}});
+sh(C(14,'started'),TS[15],'base',[.6,.8,-1.6],[.5,.75,-1.8],[0,.55,-3.5],[0,.55,-3.5],44,{mood:'dim',holes:0,spark:1,act:(t,k)=>{DRILL.visible=true;}});
+// ---- 15 three holes, hour after hour
+sh(TS[15],TS[16],'base',[-2.4,1.6,1.4],[-2.2,1.55,1.1],[0,.7,-2.8],[0,.7,-2.8],46,{mood:'dim',holesK:1,spark:1,act:(t,k)=>{DRILL.visible=true;DRILL.position.x=X.base+[-.22,0,.22][Math.min(2,Math.floor(k*3))];put(JONES,'base',.9,-2.0,-1.9,'holdBoth',{stubble:1,frown:1});put(PERK,'base',1.7,-.8,-2.4,'stand',{age:1});}});
+// ---- 16 alarm: graded no response
+sh(TS[16],C(16,'But'),'alarm',[1.6,1.6,1.9],[1.5,1.58,1.75],[0,1.0,-.8],[0,1.0,-.8],50,{mood:'room',alarm:1,act:(t,k)=>{put(OPR,'alarm',0,-.45,Math.PI,'sit',{mouth:'neutral'});OPR.position.y=.06;headOnly(OPR);}});
+sh(C(16,'But'),TS[17],'alarm',[.2,1.3,.6],[.2,1.28,.45],[0,1.1,-1.45],[0,1.1,-1.45],40,{mood:'room',alarm:1});
+// ---- 17 holes finished, but a cabinet behind
+sh(TS[17],C(17,'But'),'base',[.9,1.0,-1.4],[.7,.95,-1.7],[0,.55,-3.5],[0,.55,-3.5],44,{mood:'dim',holes:3});
+sh(C(17,'But'),TS[18],'base',[0,.62,-2.75],[0,.6,-2.95],[0,.6,-3.7],[0,.62,-3.7],60,{mood:'dim',holes:3,vaultLit:1});
+// ---- 18 hydraulic ram broke
+sh(TS[18],C(18,'It'),'base',[-.4,1.3,.6],[-.3,1.25,.3],[0,.55,-3.3],[0,.55,-3.3],48,{mood:'dim',holes:3,ram:1,act:(t,k)=>{put(PERK,'base',-.8,-2.4,1.2,'point',{age:1,frown:1});put(JONES,'base',.9,-2.3,-1.4,'holdBoth',{stubble:1,frown:1});}});
+sh(C(18,'It'),TS[19],'base',[-2.0,1.6,1.2],[-1.8,1.6,1.0],[0,1.0,-2.4],[0,1.0,-2.4],50,{mood:'dim',holes:3,ram:2,act:(t,k)=>{put(PERK,'base',-.8,-2.2,.6,'stand',{age:1,frown:1});put(JONES,'base',.9,-2.0,-.6,'stand',{stubble:1,frown:1,browUp:1});put(COLL,'base',.4,-.6,-2.6,'stand',{age:1,frown:1});}});
+// ---- 19 they went home; Reader and Wood never came back
+sh(TS[19],C(19,'And'),'ext',[8,1.8,3],[7,1.8,2.6],[1,1.1,-3],[0,1.1,-3],48,{mood:'dawn',act:(t,k)=>{walkTo(PERK,'ext',1.6,-4.0,4.6,-.6,k,t*4,.42);walkTo(JONES,'ext',.8,-3.6,3.8,-.2,k,t*4+1,.42);}});
+sh(C(19,'And'),TS[20],'ext',[-6,1.7,3.2],[-6.4,1.7,3.0],[-1,1.1,-2],[-1.4,1.1,-2],48,{mood:'dawn',act:(t,k)=>{walkTo(READ,'ext',-1,-2.4,-4.4,.4,k,t*3.6,.36);walkTo(WOOD,'ext',2.4,-3.6,-.4,-1.4,k,t*4+1,.42);}});
+// ---- 20 Saturday night, they returned
+sh(TS[20],TS[21],'ext',[6,1.9,-.2],[5.4,1.9,-.4],[-5,1.1,-1.4],[-3,1.1,-2.2],50,{mood:'night',act:(t,k)=>{carAt(VAN,'ext',lerp(-22,-9.5,sst(0,.5,k)),1.0,0);if(k>.5){const q=sst(.5,1,k);walkTo(PERK,'ext',-5.4,-.4,-.4,-3.7,q,t*4,.42);walkTo(JONES,'ext',-5.0,1.4,-2.2,-2.0,q,t*4+1,.42);}}});
+// ---- 21 the cabinet fell; into the vault
+sh(TS[21],C(21,'They'),'base',[0,.7,-2.7],[0,.68,-2.9],[0,.6,-3.8],[0,.6,-3.8],60,{mood:'dim',holes:3,vaultLit:1,cabFall:1});
+sh(C(21,'They'),TS[22],'base',[2.6,1.7,-5.0],[2.4,1.7,-5.2],[0,.9,-3.7],[0,.9,-3.7],54,{mood:'dim',holes:3,vaultLit:1,cabDown:1,act:(t,k)=>{put(JONES,'base',lerp(-.2,-.9,k),lerp(-4.2,-5.0,k),2.4,'stand',{stubble:1,mouth:'smile'});}});
+// ---- 22 73 boxes smashed open
+sh(TS[22],C(22,'Diamonds'),'base',[-3.1,1.5,-3.65],[-3.0,1.5,-3.75],[-2.2,1.05,-6.2],[-2.2,1.05,-6.2],68,{mood:'dim',holes:3,vaultLit:1,cabDown:1,loot:1,act:(t,k)=>{put(PERK,'base',-2.0,-6.6,-Math.PI/2,'hold',{age:1,frown:1});BAR[0].visible=true;setArm(PERK,1,{x:-1.3+Math.sin(t*9)*.3,z:.1,ex:-.6});put(JONES,'base',-1.2,-5.4,-Math.PI/2-.5,'hold',{stubble:1});BAR[1].visible=true;setArm(JONES,1,{x:-1.3+Math.sin(t*9+1)*.3,z:.1,ex:-.6});}});
+sh(C(22,'Diamonds'),TS[23],'base',[.4,.6,-5.0],[.3,.5,-5.2],[-.6,.05,-6.2],[-.6,.05,-6.2],50,{mood:'dim',holes:3,vaultLit:1,cabDown:1,loot:1});
+// ---- 23 bins out, drove away
+sh(TS[23],C(23,'drove'),'ext',[-5.5,1.7,1.4],[-5.2,1.7,1.2],[1,1.1,-3],[.4,1.1,-2.6],48,{mood:'dawn',act:(t,k)=>{carAt(VAN,'ext',-10,1.0,0);walkTo(PERK,'ext',1.2,-4.0,-2.2,-1.6,k,t*4,.42);walkTo(JONES,'ext',2.2,-3.6,-1.0,-1.2,k,t*4+1,.42);binAt(0,'ext',lerp(1.8,-1.6,k),-4.8,-Math.PI/2);binAt(1,'ext',lerp(3.0,-.4,k),-4.8,-Math.PI/2);}});
+sh(C(23,'drove'),TS[24],'ext',[8,2.2,5],[8,2.4,5],[-4,1,1],[6,1,1],46,{mood:'dawn',act:(t,k)=>{carAt(VAN,'ext',lerp(-10,18,sst(.1,1,k)),1.0,0);}});
+// ---- 24 up to £14 million
+sh(TS[24],TS[25],'base',[.5,.7,-4.9],[.4,.6,-5.1],[-.6,.08,-6.1],[-.8,.08,-6.3],46,{mood:'dim',holes:3,vaultLit:1,cabDown:1,loot:1});
+// ---- 25 Tuesday: staff find the holes
+sh(TS[25],TS[26],'base',[2.6,1.6,-5.2],[2.4,1.6,-5.4],[-1.0,1.0,-6.2],[-1.0,1.0,-6.2],54,{mood:'dim',holes:3,vaultLit:1,cabDown:1,loot:1,act:(t,k)=>{put(STAFF,'base',-1.4,-6.8,1.19,'stand',{browUp:1,mouth:'open'});}});
+// ---- 26 heist of the century
+sh(TS[26],TS[27],'off',[0,1.3,-1.0],[0,1.3,-1.2],[0,1.3,-2.2],[0,1.3,-2.2],40,{mood:'room',news:1});
+// ---- 27 mistakes
+sh(TS[27],TS[28],'off',[1.2,1.65,1.8],[.9,1.63,1.6],[-1.2,1.4,-3.4],[-1.4,1.4,-3.4],50,{mood:'room',act:(t,k)=>{put(DET[0],'off',.4,-2.0,-1.0,'point',{frown:1});put(DET[1],'off',-2.8,-1.6,.6,'hold',{frown:1,lips:1});PHONEH.visible=true;}});
+// ---- 28 the white Mercedes on camera
+sh(TS[28],C(28,'It'),'ext',[-2.5,4.2,8.2],[-2.5,4.2,8.0],[1.0,.8,-2.6],[1.0,.8,-2.6],38,{mood:'night',cctv:1,act:(t,k)=>{carAt(MERC,'ext',lerp(-8,1,sst(0,.7,k)),-1.6,0);}});
+sh(C(28,'It'),TS[29],'ext',[5.6,1.7,4.4],[5.4,1.68,4.2],[1.6,.9,-1.2],[1.6,.9,-1.2],48,{mood:'night',act:(t,k)=>{carAt(MERC,'ext',1,-1.6,0);put(COLL,'ext',3.8,-.2,-.5,'stand',{age:1});}});
+// ---- 29 phones, bugs, bragging
+sh(TS[29],C(29,'They'),'off',[1.2,1.6,1.6],[1.0,1.6,1.4],[-1.2,1.2,-3.4],[-1.0,1.2,-3.4],50,{mood:'room',act:(t,k)=>{put(DET[1],'off',-.6,-1.8,-.4,'point',{frown:1,lips:1});}});
+sh(C(29,'They'),TS[30],'off',[2.0,1.45,-3.1],[2.1,1.42,-3.05],[2.4,1.0,-1.0],[2.4,1.0,-1.0],56,{mood:'room',act:(t,k)=>{put(DET[0],'off',2.4,-.9,Math.PI,'sit',{frown:1});DET[0].position.y=.06;HEADSET.visible=true;headOnly(DET[0]);}});
+// ---- 30 raids + the grave
+sh(TS[30],C(30,'They'),'ext',[9,2.2,4],[8,2.0,3.6],[2,1.1,-2],[2,1.1,-2],48,{mood:'dawn',act:(t,k)=>{carAt(POLCAR[0],'ext',-2,1.2,0);carAt(POLCAR[1],'ext',3,1.8,.2);COPS.forEach((d,i)=>walkTo(d,'ext',1+i*1.4,0,1.6+i*.6,-3.6,k,t*4+i,.42));put(DET[0],'ext',5,-2.6,1.0,'point',{frown:1});}});
+sh(C(30,'They'),TS[31],'grave',[.6,1.9,2.8],[.5,1.85,2.6],[0,.85,-1.2],[0,.85,-1.2],54,{mood:'night',act:(t,k)=>{put(DET[0],'grave',1.2,-.5,-.9,'hold',{frown:1});TORCH.visible=true;setArm(DET[0],1,{x:-.9,z:.1,ex:-.3});put(DET[1],'grave',-1.2,-.4,1.0,k>.5?'hold':'stand',{frown:1,lips:1});if(k>.5)JEWH.visible=true;STONEBAG.visible=k<.5;}});
+// ---- 31 convicted
+sh(TS[31],TS[32],'court',[1.6,1.8,3.6],[1.2,1.8,3.4],[-2.6,1.2,0],[-2.6,1.2,0],50,{mood:'room',act:(t,k)=>{[[PERK,-3.4,-1.0],[COLL,-3.4,-.2],[JONES,-3.4,.6]].forEach(([d,x,z])=>{put(d,'court',x,z,Math.PI/2+.5,'stand',{frown:1,age:1});headOnly(d);});put(JUDGE,'court',0,-4.0,0,'stand');}});
+// ---- 32 Basil = Michael Seed
+sh(TS[32],TS[33],'line',[0,1.5,2.4],[0,1.5,2.2],[0,1.3,-1.3],[0,1.3,-1.3],52,{mood:'room',act:(t,k)=>{lineUp([[BASIL,0,{glasses:'#111'}]]);}});
+// ---- 33 most of it never found
+sh(TS[33],TS[34],'base',[0,1.6,-4.4],[0,1.6,-4.8],[0,1.0,-8.4],[0,1.0,-8.4],56,{mood:'dim',holes:3,vaultLit:1,cabDown:1,loot:1});
+// ---- 34 somebody sitting on a fortune
+sh(TS[34],TS[35],'grave',[1.0,1.0,1.2],[.9,.9,1.0],[.2,.2,-1.0],[.2,.2,-1.0],40,{mood:'night',bag:1});
+// ---- 35 grandpas, drill, Easter
+sh(TS[35],C(35,'a',2),'line',[0,1.55,3.6],[0,1.55,3.3],[0,1.0,-1.3],[0,1.0,-1.3],58,{mood:'room',act:(t,k)=>{lineUp([[READ,-2.4,{glasses:'#2b2b2b',age:1}],[PERK,-.8,{age:1}],[COLL,.8,{age:1}],[JONES,2.4,{stubble:1}]]);}});
+sh(C(35,'a',2),C(35,'and'),'base',[1.4,1.0,-1.0],[1.3,1.0,-1.3],[0,.55,-2.6],[0,.55,-2.6],44,{mood:'dim',holes:3,act:(t,k)=>{DRILL.visible=true;}});
+sh(C(35,'and'),TS[36],'ext',[-10,2.4,5],[-8,2.4,5],[2,3,-6],[2,3.4,-6],48,{mood:'night'});
+// ---- 36 masterminds or lucky?
+sh(TS[36],TS[37],'line',[0,1.55,3.6],[0,1.55,3.3],[0,1.0,-1.3],[0,1.0,-1.3],60,{mood:'room',act:(t,k)=>{lineUp([[READ,-3.0,{glasses:'#2b2b2b',age:1}],[PERK,-1.8,{age:1}],[COLL,-.6,{age:1}],[JONES,.6,{stubble:1}],[WOOD,1.8,{}],[BASIL,3.0,{glasses:'#111'}]]);}});
+// ---- 37 outro
+sh(TS[37],DUR,'ext',[-14,4,6],[-22,9,10],[2,6,-6],[2,7,-6],50,{mood:'night'});
+// ================================================================== overlays
+const LBL=[
+ [v3(X.ext+1.9,3.6,-5.4),'<b>88-90 Hatton Garden</b>',W(0,'vaults')-.3,TS[1]-.1],
+ [v3(X.ext-2.5,4.7,8.4),'CCTV',W(11,'cameras')-.3,TS[12]-.1],
+ [v3(X.line-3.5,2.3,-1.3),'Brian Reader · 76',W(9,'He'),TS[10]-.1],
+ [v3(X.line-2.1,2.3,-1.3),'Terry Perkins · 67',W(9,'Terry'),TS[10]-.1],
+ [v3(X.line-.7,2.3,-1.3),'Kenny Collins · 75',W(9,'Kenny'),TS[10]-.1],
+ [v3(X.line+.7,2.3,-1.3),'Danny Jones · 60',W(9,'Danny'),TS[10]-.1],
+ [v3(X.line+2.1,2.3,-1.3),'Carl Wood · 58',W(9,'Carl'),TS[10]-.1],
+ [v3(X.line+3.5,2.3,-1.3),'"Basil"',W(9,'Basil'),TS[10]-.1],
+ [v3(X.base,1.6,-3.6),'steel cabinet',W(17,'cabinet')-.2,TS[18]-.1],
+ [v3(X.base,1.0,-3.2),'hydraulic ram',W(18,'ram')-.3,C(18,'It')],
+ [v3(X.ext+1,2.0,-1.6),'Kenny Collins\' Mercedes',W(28,'belonged')-.3,TS[29]-.1],
+ [v3(X.off+2.4,2.2,-1.0),'🎧 listening',W(29,'heard')-.3,TS[30]-.1],
+];
+const CARDS=[['cEaster',W(0,'Easter'),C(0,'one')],['c50',W(1,'half'),C(1,'emptied')],['c70',W(1,'seventy'),TS[2]-.1],['cNo',W(2,'police'),TS[3]-.1],['c76',W(3,'seventy'),TS[4]-.1],
+ ['cJQ',W(5,'jewellery'),C(5,'For')],['cDoor',W(7,'Thick'),TS[8]-.1],['cDate',W(10,'April'),TS[11]-.1],['cWig',W(11,'wig')-.2,TS[12]-.1],['cLift',W(13,'lift')-.2,TS[14]-.1],
+ ['c3h',W(15,'three'),TS[16]-.1],['cGrade',W(16,'graded'),TS[17]-.1],['cCab',W(17,'bolted')-.3,TS[18]-.1],['cFail',W(18,'broke')-.2,TS[19]-.1],['cQuit',W(19,'decided')-.3,TS[20]-.1],
+ ['cSat',W(20,'Saturday'),TS[21]-.1],['c73',W(22,'seventy'),C(22,'Diamonds')],['c14',W(24,'fourteen')-.2,TS[25]-.1],['cTue',W(25,'Tuesday'),TS[26]-.1],
+ ['cMerc',W(28,'Mercedes')-.3,TS[29]-.1],['cBug',W(29,'microphones')-.3,TS[30]-.1],['cMay',W(30,'May'),C(30,'They')],['cGrave',W(30,'grave')-.3,TS[31]-.1],['cJail',W(31,'convicted')-.3,TS[32]-.1],
+ ['cSeed',W(32,'Michael')-.2,TS[33]-.1],['cMiss',W(33,'never')-.2,TS[34]-.1],
+ ['pVote',W(36,'Criminal')-.4,TS[37]-.1],
+ ['title',W(4,'true'),TS[5]-.1],['endsc',VEND+.4,DUR]];
+const CH=[[TS[5],'1 · THE VAULT'],[TS[8],'2 · THE CREW'],[TS[10],'3 · EASTER WEEKEND'],[TS[17],'4 · THE CABINET'],[TS[25],'5 · HEIST OF THE CENTURY'],[TS[27],'6 · CAUGHT']];
+const BOOMS=[W(2,'police'),W(3,'pensioners'),W(16,'never'),W(18,'broke'),W(21,'fell'),W(24,'fourteen'),W(28,'Mercedes'),W(30,'raided'),W(31,'convicted')];
+const rowsOn=(t)=>{[['g1',W(9,'He')],['g2',W(9,'Terry')],['g3',W(9,'Kenny')],['g4',W(9,'Danny')],['g5',W(9,'Carl')],['g6',W(9,'Basil')]].forEach(([id,a])=>$(id).style.opacity=t>=a?1:.18);};
+const NHEMI=new THREE.HemisphereLight('#7f96c8','#1c2230',0);scene.add(NHEMI);const MOON=new THREE.PointLight('#b8c8ff',0,80,1.0);scene.add(MOON);
+const SPARK=glow(.5,'#ffd27a');scene.add(SPARK);
+K.run({LBL,CARDS,BOOMS,CH,
+ before:(t,s,k)=>{FULLQA.forEach((q,d)=>d.userData.qa=q);[MERC,VAN,...POLCAR].forEach(c=>c.visible=false);BINS.forEach(b=>b.visible=false);HEADSET.visible=false;GANG.concat(DET).forEach(d=>d.userData.head.rotation.y=0);
+  let nh=s.holes??3;if(s.holesK)nh=Math.min(3,Math.floor(k*3.3));WALLS.forEach((w,i)=>w.visible=i===nh);
+  DRILL.visible=false;DRILL.position.x=X.base;RAM.visible=!!s.ram;RAM.scale.z=s.ram===2?.4:1;CAB.rotation.x=0;CAB.visible=true;
+  if(s.cabDown)CAB.rotation.x=-Math.PI/2+.02;if(s.cabFall)CAB.rotation.x=-sst(.2,.75,k)*(Math.PI/2-.02);
+  LOOSE.forEach(m=>m.visible=!!s.loot);DRAWERS.forEach(m=>m.visible=!!s.loot);STONEBAG.visible=!!s.bag||s.set==='grave';MAINDOOR.rotation.y=0;
+  NEWS.visible=!!s.news;if(s.news){NEWS.position.set(X.off,1.3,-2.2);NEWS.rotation.set(0,0,-.04+sst(0,1,k)*.04);}
+  SPARK.visible=!!s.spark;if(s.spark){SPARK.position.set(DRILL.position.x,.55,-3.0);SPARK.scale.setScalar(.35+Math.abs(Math.sin(t*23))*.3);}
+  ASCR.material.map=s.alarm&&Math.sin(t*6)>-.3?window.__S1:window.__S0;ASCR.material.emissiveMap=ASCR.material.map;},
+ light:(s,t)=>{const m=s.mood;const night=m==='night';LITM.forEach(mm=>mm.emissiveIntensity=night?.9:(m==='dawn'?.4:0));
+  NHEMI.intensity=0;MOON.intensity=0;if(night){NHEMI.intensity=1.6;sun.intensity=1.4;sun.color.set('#a9bcff');if(s.set==='ext'||s.set==='grave'){const f=new THREE.Vector3();camera.getWorldDirection(f);MOON.position.copy(camera.position).addScaledVector(f,4).add(v3(0,7,0));MOON.intensity=s.set==='grave'?60:120;}}
+  if(s.set==='ext')scene.fog=night?new THREE.FogExp2('#0b1020',.008):new THREE.Fog(m==='dawn'?'#f0d2b4':'#c9dcea',80,500);
+  window.__VL.intensity=s.vaultLit?8:3;},
+ after:(t,s,k)=>{rowsOn(t);}});
+</script>
+</body>
+</html>

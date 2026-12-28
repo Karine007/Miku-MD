@@ -1,0 +1,364 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#222}
+#c{position:absolute;inset:0;width:1920px;height:1080px;filter:contrast(1.1) saturate(1.15)}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:160px;right:160px;top:905px;text-align:center;font-weight:800;font-size:54px;line-height:64px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 16px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:36px;color:#fff;background:rgba(15,25,35,.78);border:3px solid rgba(255,255,255,.85);border-radius:14px;padding:5px 14px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffb02e}
+.card{position:absolute;left:50%;top:46px;transform:translateX(-50%);opacity:0;background:rgba(14,16,22,.86);border:4px solid #ff8a1f;border-radius:26px;color:#fff;text-align:center;padding:16px 46px;font-weight:900;min-width:640px;box-sizing:border-box}
+.card .a{font-size:28px;letter-spacing:4px;color:#ffb02e}.card .b{font-size:64px;line-height:74px}.card .c{font-size:32px;margin-top:4px;color:#d9dde3}
+.pn{position:absolute;top:120px;width:560px;opacity:0;background:rgba(14,16,22,.9);border:4px solid rgba(255,255,255,.9);border-radius:30px;padding:22px 26px;box-sizing:border-box;font-weight:900}
+.pn.r{right:70px}.pn.l{left:70px}
+.pn h3{margin:0 0 12px;font-size:34px;color:#ffb02e;letter-spacing:2px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:36px;padding:8px 0;border-bottom:2px solid rgba(255,255,255,.12)}
+.stamp{position:absolute;right:20px;bottom:30px;transform:rotate(-14deg);border:7px solid #ff3b30;color:#ff3b30;font-size:62px;padding:2px 18px;border-radius:14px;letter-spacing:3px}
+#chap{position:absolute;left:60px;top:46px;opacity:0;font-weight:900;font-size:30px;letter-spacing:3px;background:#ff8a1f;color:#16181c;padding:8px 22px;border-radius:14px}
+#title{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0;font-weight:900}
+#title .t1{font-size:150px;line-height:150px;color:#ff8a1f;-webkit-text-stroke:10px #16181c;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.4)}
+#title .t2{font-size:64px;letter-spacing:12px;margin-top:16px;-webkit-text-stroke:8px #16181c;paint-order:stroke fill}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,20,50,.25),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#endsc{position:absolute;inset:0;opacity:0;background:rgba(10,12,18,.72)}
+#endsc .box{position:absolute;top:250px;width:620px;height:349px;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(0,0,0,.35)}
+#endsc .lab{position:absolute;top:170px;width:620px;text-align:center;font-size:40px;font-weight:900;letter-spacing:3px}
+#endsc .sub{position:absolute;left:50%;transform:translateX(-50%);top:700px;width:250px;height:250px;border-radius:50%;border:5px solid #fff;background:#ff8a1f;color:#16181c;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="vig"></div>
+  <div id="lbls"></div>
+  <div class="card" id="cGrass"><div class="a">A NEW BUSINESS</div><div class="b">🌱 Artificial grass</div></div>
+  <div class="card" id="cDirt"><div class="a">EVERY DAY</div><div class="b">Bags and bags of dirt</div></div>
+  <div class="card" id="c3m"><div class="a">3 MONTHS LATER</div><div class="b">A tunnel into the vault</div></div>
+  <div class="card" id="cTons"><div class="a">THEY STOLE</div><div class="b">💵 ~3.5 tons of cash</div></div>
+  <div class="card" id="cCity"><div class="a">FORTALEZA</div><div class="b">🇧🇷 Brazil</div></div>
+  <div class="card" id="cBank"><div class="a">BANCO CENTRAL</div><div class="b">Brazil's central bank</div></div>
+  <div class="card" id="cOld"><div class="a">ITS JOB</div><div class="b">Collect old banknotes</div></div>
+  <div class="card" id="cMay"><div class="a">MAY 2005</div><div class="b">🏠 A house one block away</div></div>
+  <div class="card" id="cCover"><div class="a">THE PERFECT COVER</div><div class="b">Trucks · workers · dirt</div></div>
+  <div class="card" id="c4m"><div class="a">THE SHAFT</div><div class="b">⬇️ About 4 metres deep</div></div>
+  <div class="card" id="c78"><div class="a">THE TUNNEL</div><div class="b">📏 About 78 metres</div></div>
+  <div class="card" id="cAC"><div class="a">THEY EVEN INSTALLED</div><div class="b">❄️ Air conditioning</div></div>
+  <div class="card" id="cCalc"><div class="a">THEY CALCULATED</div><div class="b">📐 Exactly where the vault was</div></div>
+  <div class="card" id="cAug"><div class="a">EARLY AUGUST 2005</div><div class="b">The long-awaited weekend</div></div>
+  <div class="card" id="cFri"><div class="a">FRIDAY NIGHT</div><div class="b">🏦 Bank closed · vault full</div></div>
+  <div class="card" id="c1m"><div class="a">THEY DRILLED UP THROUGH</div><div class="b">1+ metre of reinforced concrete</div></div>
+  <div class="card" id="c50"><div class="a">STACKS OF</div><div class="b">💵 50-real notes</div></div>
+  <div class="card" id="c165"><div class="a">THEY TOOK</div><div class="b">R$ 165 million</div></div>
+  <div class="card" id="c70"><div class="a">ABOUT</div><div class="b">💲 US$ 70 million (2005)</div></div>
+  <div class="card" id="cWeight"><div class="a">IT WEIGHED</div><div class="b">⚖️ ~3.5 tons</div></div>
+  <div class="card" id="cMon"><div class="a">MONDAY MORNING</div><div class="b">A hole in the vault floor</div></div>
+  <div class="card" id="cBig"><div class="a">ONE OF THE BIGGEST</div><div class="b">Bank robberies in history</div></div>
+  <div class="card" id="cSer"><div class="a">SERIAL NUMBERS</div><div class="b">❌ Never recorded</div></div>
+  <div class="card" id="c11"><div class="a">PAID IN CASH</div><div class="b">🚗 11 cars</div></div>
+  <div class="card" id="cTruck"><div class="a">POLICE FOLLOWED THE TRUCK</div><div class="b">💰 Millions hidden inside</div></div>
+  <div class="card" id="cKid"><div class="a">THE CURSE OF THE CASH</div><div class="b">Some were kidnapped</div></div>
+  <div class="card" id="cGone"><div class="a">TO THIS DAY</div><div class="b">Most of the money is missing</div></div>
+  <div class="pn r" id="pVote"><h3>🤔 WHAT DO YOU THINK?</h3><div class="row"><span>🧠 Genius plan</span><span>A</span></div><div class="row" style="border:0"><span>💥 Doomed from the start</span><span>B</span></div></div>
+  <div id="chap"></div>
+  <div id="title"><div class="t1">THE BANCO CENTRAL HEIST</div><div class="t2">FORTALEZA 2005 · A 78-METRE TUNNEL · 3.5 TONS OF CASH</div></div>
+  <div id="endsc"><div class="lab" style="left:200px">WATCH NEXT ▶</div><div class="box" style="left:200px"></div><div class="lab" style="left:1100px">MORE TRUE STORIES</div><div class="box" style="left:1100px"></div><div class="sub">SUBSCRIBE<br>🔔</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script>window.VW=1920;window.VH=1080;window.FLASH=.1;window.PR=1.0;window.DOLL_PBR=true;</script>
+<script src="bancocentral_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,$,clamp,lerp,v3,scene,camera,sun,gtao} from './xcore.js';
+import {std,phys,pbr,cvs,mesh,box,rbox,cyl,grp,rnd,glow,realLook,MGR,lampPost,palm,cityTower} from './realkit.js';
+import {story,room,EMI,darkMet,op,sst,pose,setArm,walkCycle} from './storykit.js';
+const TS=[0.0, 7.7, 12.78, 20.1, 23.62, 28.22, 33.96, 40.5, 45.78, 49.42, 55.1, 58.12, 63.92, 68.04, 75.74, 81.58, 87.06, 91.54, 95.72, 101.6, 104.46, 108.96, 113.74, 119.82, 122.86, 127.56, 130.7, 137.8, 141.16, 143.12, 149.5, 154.68, 159.84, 165.48, 168.94, 173.8, 178.12];
+const VEND=183.58,DUR=192.9;
+realLook();gtao.setSize(960,540);
+const X={ext:0,house:600,tun:1000,vault:1400,deal:1800,hwy:2200,off:2600};
+const K=story({TS,VEND,DUR,X});
+const {W,C,P,extra,holdProp,put,walkTo,talk,sh}=K;
+const steel=std('#8e959c',{metalness:.85,roughness:.35}),steelD=std('#5d636a',{metalness:.8,roughness:.4});
+const wood=pbr('oak_wood_planks',{rep:[1,4],color:'#b08a5a',rough:.7});
+const dirtM=pbr('brown_mud_dry',{rep:[2,2],color:'#a8774a'});
+const NOTE=cvs(256,128,(x,w,h)=>{x.fillStyle='#d9a54a';x.fillRect(0,0,w,h);x.fillStyle='#b9822f';x.fillRect(8,8,w-16,h-16);x.fillStyle='#f2d08a';x.beginPath();x.arc(70,64,34,0,7);x.fill();x.fillStyle='#5a3a12';x.font='bold 46px sans-serif';x.fillText('50',150,80);x.font='bold 16px sans-serif';x.fillText('REAIS',160,104);});
+const cashM=std('#fff',{map:NOTE,roughness:.7});const EDGE=cvs(128,64,(x,w,h)=>{x.fillStyle='#c79a4a';x.fillRect(0,0,w,h);for(let i=0;i<64;i+=2){x.fillStyle=i%4?'#e6c47a':'#a8782f';x.fillRect(0,i,w,1);}x.fillStyle='#f4f1e8';x.fillRect(w/2-6,0,12,h);});const cashSide=std('#fff',{map:EDGE,roughness:.85});
+const brick=(par,pos,ry=0)=>{const m=mesh(new THREE.BoxGeometry(.32,.12,.16),[cashSide,cashSide,cashM,cashM,cashSide,cashSide],pos,par);m.rotation.y=ry;return m;};
+// ================================================================== EXTERIOR: downtown Fortaleza
+const LITM=[];let HOUSEDOOR,PICK,DASH;
+{const x0=X.ext;
+ const road=mesh(new THREE.PlaneGeometry(400,10),pbr('asphalt_02',{rep:[40,1],color:'#6a6862',rough:.5}),[x0,.01,0],undefined,false);road.rotation.x=-Math.PI/2;road.userData.noOcc=true;
+ const lane=cvs(512,32,(x,w,h)=>{x.fillStyle='#f4f1e8';for(let i=0;i<8;i++)x.fillRect(i*64,12,36,8);});lane.wrapS=THREE.RepeatWrapping;lane.repeat.set(50,1);
+ const ln=mesh(new THREE.PlaneGeometry(400,.3),std('#fff',{map:lane,transparent:true,alphaTest:.5}),[x0,.02,0],undefined,false);ln.rotation.x=-Math.PI/2;ln.userData.noOcc=true;
+ for(const z of [-6.5,6.5]){const wk=mesh(new THREE.PlaneGeometry(400,3),pbr('brushed_concrete',{rep:[80,1],color:'#c9c0ad',rough:.7}),[x0,.012,z],undefined,false);wk.rotation.x=-Math.PI/2;wk.userData.noOcc=true;}
+ const g0=mesh(new THREE.PlaneGeometry(400,200),pbr('brushed_concrete',{rep:[40,20],color:'#a39a88'}),[x0,0,0],undefined,false);g0.rotation.x=-Math.PI/2;g0.position.y=-.01;g0.userData.noOcc=true;
+ // the rented house (south side)
+ const H=grp([x0,0,-11]);const wall=std('#e9c45a',{roughness:.85});box(9,3.6,8,wall,[0,1.8,0],H);box(9.4,.3,8.4,std('#b5562f'),[0,3.75,0],H);
+ box(9.2,1.2,.12,std('#f4f1e8'),[0,.6,4.06],H);
+ HOUSEDOOR=box(1.4,2.4,.08,std('#3a5a3a',{roughness:.5}),[-1.4,1.2,4.04],H);
+ for(const x of [1.4,3.2])box(1.2,1.1,.06,phys('#2a3440',{roughness:.1}),[x,1.7,4.03],H);
+ const SIGN=cvs(1024,256,(x,w,h)=>{x.fillStyle='#1f7a3a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='900 92px sans-serif';x.textAlign='center';x.fillText('GRAMA SINTÉTICA',w/2,120);x.font='bold 46px sans-serif';x.fillText('ARTIFICIAL GRASS · LANDSCAPING',w/2,200);});
+ mesh(new THREE.PlaneGeometry(5.6,1.4),std('#fff',{map:SIGN,roughness:.6}),[x0,2.9,-6.88],undefined,false);
+ const grassM=std('#3f9a3a',{roughness:.95});for(let i=0;i<5;i++){const r=cyl(.22,.22,1.6,grassM,[x0+2.2+i*.48,.22,-6.0],undefined,16);r.rotation.z=Math.PI/2;r.rotation.y=Math.PI/2;}
+ // neighbours along the south side
+ const cols=['#f2efe6','#8fc3d8','#e7a07a','#cfe2b0','#f0d2d8'];
+ for(let i=-6;i<=6;i++){if(i===0)continue;const c=cols[(i+12)%5];const hgt=4+((i+12)%3)*3;box(8.6,hgt,8,std(c,{roughness:.85}),[x0+i*9.2,hgt/2,-11]);box(8.8,.3,8.2,std('#8a8172'),[x0+i*9.2,hgt+.15,-11]);
+  for(let f=0;f<hgt/3.2-.5;f++)for(let k=0;k<3;k++)box(1.2,1.1,.06,phys('#2a3440',{roughness:.1}),[x0+i*9.2-2.6+k*2.6,1.7+f*3.1,-6.97]);}
+ // the bank (north side)
+ const BK=grp([x0,0,13]);const cm=pbr('brushed_concrete',{rep:[6,4],color:'#d9d4c8'});box(30,14,10,cm,[0,7,0],BK);
+ for(let f=0;f<4;f++)box(28,1.4,.1,phys('#1d2a35',{roughness:.05,metalness:.3}),[0,2.6+f*3.2,-5.05],BK);
+ const BS=cvs(1024,128,(x,w,h)=>{x.fillStyle='#16324f';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 64px sans-serif';x.textAlign='center';x.fillText('BANCO CENTRAL DO BRASIL',w/2,86);});
+ const bs=mesh(new THREE.PlaneGeometry(12,1.5),std('#fff',{map:BS}),[x0,1.2,7.94],undefined,false);bs.rotation.y=Math.PI;
+ box(30,.9,.3,cm,[0,.45,7.8],BK);
+ for(const x of [-30,30])cityTower(scene,[x0+x,0,16],14,28,12,.2,'#c9c2b4');for(const x of [-48,48])cityTower(scene,[x0+x,0,-20],12,34,12,.2,'#d0c8b8');
+ for(let i=-5;i<=5;i++){if(Math.abs(i)<1)continue;palm(scene,[x0+i*7.5,0,7.6],.8,.15,i);}
+ // dashed route of the tunnel (diagram, only in the aerial shot)
+ const dt=cvs(64,512,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle='#ff3b2f';x.fillRect(16,i*64,32,40);}});dt.wrapT=THREE.RepeatWrapping;
+ DASH=mesh(new THREE.PlaneGeometry(.5,20),std('#fff',{map:dt,transparent:true,emissive:'#ff3b2f',emissiveIntensity:.6}),[x0-1.4,.05,0],undefined,false);DASH.rotation.x=-Math.PI/2;DASH.userData.noOcc=true;}
+// pickup truck
+function pickup(col='#f4f4f2'){const g=new THREE.Group();scene.add(g);const b=phys(col,{roughness:.3,clearcoat:.8});const gl=phys('#1d2a35',{roughness:.05,metalness:.3});
+ rbox(5.0,.7,1.9,.12,b,[0,.75,0],g);rbox(1.9,.8,1.86,.15,b,[.9,1.45,0],g);box(.05,.6,1.6,gl,[1.86,1.5,0],g);
+ for(const z of [-.9,.9])box(2.4,.45,.06,b,[-1.3,1.3,z],g);box(.06,.45,1.86,b,[-2.5,1.3,0],g);
+ const wm=std('#111',{roughness:.7});for(const [x,z] of [[1.6,.95],[1.6,-.95],[-1.6,.95],[-1.6,-.95]]){const w=cyl(.38,.38,.24,wm,[x,.38,z],g,20);w.rotation.x=Math.PI/2;}
+ const load=grp([-1.3,1.2,0],g);for(let i=0;i<6;i++)rbox(.5,.35,.4,.1,std('#e9e2cf',{roughness:.95}),[-.6+(i%3)*.55,0,(i<3?-.45:.45)],load);g.userData.load=load;return g;}
+PICK=pickup('#f4f4f2');
+function car80(col='#f2f2f2'){const g=new THREE.Group();scene.add(g);const b=phys(col,{roughness:.25,clearcoat:1});const gl=phys('#1d2a35',{roughness:.05,metalness:.3});
+ rbox(4.4,.7,1.8,.14,b,[0,.62,0],g);const cab=new THREE.Shape();cab.moveTo(-1.5,0);cab.lineTo(.9,0);cab.lineTo(.3,.55);cab.lineTo(-1.1,.55);cab.lineTo(-1.7,0);cab.closePath();mesh(new THREE.ExtrudeGeometry(cab,{depth:1.56,bevelEnabled:false}),gl,[0,.96,-.78],g);
+ const wm=std('#111',{roughness:.7});for(const [x,z] of [[1.4,.88],[1.4,-.88],[-1.4,.88],[-1.4,-.88]]){const w=cyl(.33,.33,.22,wm,[x,.33,z],g,20);w.rotation.x=Math.PI/2;}
+ for(const z of [-.6,.6]){box(.04,.14,.3,std('#fffbe6',{emissive:'#fffbe6',emissiveIntensity:1.2}),[2.21,.72,z],g);box(.04,.12,.3,std('#ff2a2a',{emissive:'#ff2a2a',emissiveIntensity:.9}),[-2.21,.74,z],g);}return g;}
+// ================================================================== HOUSE INTERIOR with the shaft
+{const x0=X.house;room(x0,9,7,3,{wall:pbr('painted_plaster_wall',{rep:[3,1],color:'#efe2c4'}),floor:pbr('brushed_concrete',{rep:[3,3],color:'#b8ad98'})});
+ const sh0=cyl(.75,.75,4.2,dirtM,[x0,-2.1,-1],undefined,24);sh0.material=dirtM.clone();sh0.material.side=THREE.BackSide;sh0.userData.noOcc=true;
+ const rim=mesh(new THREE.RingGeometry(.75,1.0,32),wood,[x0,.02,-1],undefined,false);rim.rotation.x=-Math.PI/2;
+ const bot=mesh(new THREE.CircleGeometry(.75,24),dirtM,[x0,-4.2,-1],undefined,false);bot.rotation.x=-Math.PI/2;
+ const bl=new THREE.PointLight('#ffd9a0',4,6,1.5);bl.position.set(x0,-3.6,-1);scene.add(bl);
+ for(let i=0;i<10;i++)box(.5,.04,.05,steel,[x0,-4+i*.42,-1.68]).userData.noOcc=true;for(const x of [-.25,.25])box(.04,4.2,.05,steel,[x0+x,-2,-1.7]).userData.noOcc=true;
+ // tripod + pulley
+ for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const l=cyl(.035,.035,2.9,std('#5a4a3a'),[x0+Math.cos(a)*.6,1.35,-1+Math.sin(a)*.6],undefined,8);l.lookAt(x0,2.8,-1);l.rotateX(Math.PI/2);}
+ cyl(.12,.12,.06,steel,[x0,2.6,-1],undefined,16).rotation.x=Math.PI/2;cyl(.006,.006,5,std('#ddd'),[x0,.1,-1],undefined,4).userData.noOcc=true;
+ // dirt piles and sacks
+ for(let i=0;i<3;i++){const p=mesh(new THREE.SphereGeometry(.9,20,10,0,Math.PI*2,0,Math.PI/2),dirtM,[x0-3.4+i*.9,0,-2.8+i*.3],undefined,true);p.scale.y=.6;}
+ const sackM=std('#e9e2cf',{roughness:.95});for(let i=0;i<14;i++){const sk=rbox(.5,.32,.38,.1,sackM,[x0+2.4+(i%4)*.55,.16+Math.floor(i/4)*.3,-2.9+(i%2)*.1]);sk.rotation.y=(rnd()-.5)*.4;}
+ const grassM=std('#3f9a3a',{roughness:.95});for(let i=0;i<4;i++){const r=cyl(.2,.2,1.6,grassM,[x0-4.1,.2+i*.4,1.6],undefined,16);r.rotation.x=Math.PI/2;}
+ const L=new THREE.PointLight('#fff1dc',12,12,1.4);L.position.set(x0,2.6,.5);scene.add(L);}
+// ================================================================== TUNNEL (runs along -z)
+let CART,TL1,TL2,DRILL,SPARK,CEIL;
+{const x0=X.tun,Wd=1.3,Ht=1.4,Lg=64;const plank=pbr('oak_wood_planks',{rep:[16,1],color:'#8f7658',rough:.85});const plankF=pbr('oak_wood_planks',{rep:[1,16],color:'#6f5a40',rough:.9});
+ const fl=mesh(new THREE.PlaneGeometry(Wd,Lg),plankF,[x0,0,-Lg/2],undefined,false);fl.rotation.x=-Math.PI/2;fl.userData.noOcc=true;
+ for(const s of [-1,1]){const w=mesh(new THREE.PlaneGeometry(Lg,Ht),plank,[x0+s*Wd/2,Ht/2,-Lg/2],undefined,false);w.rotation.y=-s*Math.PI/2;w.userData.noOcc=true;}
+ const pl=mesh(new THREE.PlaneGeometry(Wd,Lg),std('#e8ecef',{roughness:.35,metalness:0,side:THREE.DoubleSide}),[x0,Ht,-Lg/2],undefined,false);pl.rotation.x=Math.PI/2;pl.userData.noOcc=true;
+ for(let i=0;i<22;i++){const z=-1-i*3;for(const s of [-1,1])box(.08,Ht,.08,std('#6b4a2a'),[x0+s*(Wd/2-.04),Ht/2,z]).userData.noOcc=true;box(Wd,.08,.08,std('#6b4a2a'),[x0,Ht-.04,z]).userData.noOcc=true;
+  const b=mesh(new THREE.SphereGeometry(.035,10,8),std('#fff6d8',{emissive:'#fff6d8',emissiveIntensity:3}),[x0,Ht-.14,z-1.5],undefined,false);b.userData.noOcc=true;const g=glow(.35,'#ffe7b0');g.position.set(x0,Ht-.14,z-1.5);scene.add(g);}
+ cyl(.006,.006,Lg,std('#222'),[x0+.2,Ht-.1,-Lg/2],undefined,4).rotation.x=Math.PI/2;
+ const duct=cyl(.11,.11,Lg,std('#c9ced4',{metalness:.8,roughness:.35}),[x0-.48,Ht-.16,-Lg/2],undefined,14);duct.rotation.x=Math.PI/2;duct.userData.noOcc=true;
+ for(let i=0;i<40;i++){const r=mesh(new THREE.TorusGeometry(.112,.012,6,14),std('#9aa0a6',{metalness:.8}),[x0-.48,Ht-.16,-1-i*1.6],undefined,false);r.userData.noOcc=true;}
+ TL1=new THREE.PointLight('#ffe2b0',6,8,1.4);TL2=new THREE.PointLight('#ffe2b0',6,8,1.4);scene.add(TL1);scene.add(TL2);
+ CART=grp([x0,0,-6]);box(.7,.14,1.0,std('#6b4a2a'),[0,.2,0],CART);for(const [x,z] of [[-.3,-.4],[.3,-.4],[-.3,.4],[.3,.4]]){const w=cyl(.07,.07,.05,std('#222'),[x,.07,z],CART,12);w.rotation.z=Math.PI/2;}
+ for(let i=0;i<12;i++)brick(CART,[-.17+(i%2)*.34,.33+Math.floor(i/6)*.13,-.36+Math.floor(i/2)%3*.36]);
+ // end chamber under the vault: drill pointing up into a concrete ceiling
+ const ch=grp([x0,0,-Lg]);box(2.6,.02,2.6,plankF,[0,0,0],ch).userData.noOcc=true;
+ CEIL=box(2.6,1.1,2.6,pbr('brushed_concrete',{rep:[1,1],color:'#a8a49a'}),[0,2.3+.55,0],ch);CEIL.userData.noOcc=true;
+ for(const s of [-1,1]){box(.1,2.3,2.6,dirtM,[s*1.3,1.15,0],ch).userData.noOcc=true;}box(2.6,2.3,.1,dirtM,[0,1.15,-1.3],ch).userData.noOcc=true;
+ for(let i=0;i<6;i++)cyl(.015,.015,1.1,std('#7a4a2a',{metalness:.6}),[-.9+i*.36,2.85,0],ch,6).rotation.x=Math.PI/2;
+ DRILL=grp([0,0,0],ch);box(.5,.04,.5,steelD,[0,.02,0],DRILL);cyl(.03,.03,2.1,steel,[0,1.05,-.18],DRILL,10);cyl(.1,.1,.4,std('#1f6fbf',{roughness:.4}),[0,1.7,0],DRILL,16);cyl(.11,.11,.5,std('#b9bec4',{metalness:.8,roughness:.3}),[0,2.1,0],DRILL,16);
+ const cl=new THREE.PointLight('#ffe2b0',8,6,1.4);cl.position.set(x0,1.6,-Lg+1);scene.add(cl);
+ SPARK=glow(.6,'#ffd27a');SPARK.position.set(x0,2.3,-Lg);scene.add(SPARK);}
+// ================================================================== VAULT
+let HOLE,PALLETS=[],GAP=[];
+{const x0=X.vault;room(x0,12,9,3.4,{wall:std('#9aa1a8',{metalness:.6,roughness:.45}),floor:pbr('brushed_concrete',{rep:[4,3],color:'#a9a59c'}),ceil:std('#7d8288')});
+ for(let i=0;i<6;i++){const p=grp([x0-4.5+(i%3)*2.2,0,-3.0+Math.floor(i/3)*1.6]);box(1.2,.14,1.0,std('#8a6a42'),[0,.07,0],p);
+  for(let k=0;k<36;k++)brick(p,[-.42+(k%3)*.32,.2+Math.floor(k/9)*.13,-.32+(Math.floor(k/3)%3)*.32]);const wrap=box(1.04,.56,1.0,phys('#e9f2f6',{transparent:true,opacity:.18,roughness:.1}),[0,.42,0],p);wrap.userData.noOcc=true;PALLETS.push(p);}
+ for(let i=0;i<4;i++){const p=grp([x0+3.4,0,-3.2+i*1.3]);box(1.2,.14,1.0,std('#8a6a42'),[0,.07,0],p);for(let k=0;k<45;k++)brick(p,[-.42+(k%3)*.32,.2+Math.floor(k/9)*.13,-.32+(Math.floor(k/3)%3)*.32]);PALLETS.push(p);GAP.push(p);}
+ HOLE=grp([x0+1.4,0,1.2]);const hb=mesh(new THREE.CircleGeometry(.45,28),std('#0b0b0c'),[0,.012,0],HOLE,false);hb.rotation.x=-Math.PI/2;
+ const rr=mesh(new THREE.RingGeometry(.45,.75,28),std('#6f6b63',{roughness:1}),[0,.014,0],HOLE,false);rr.rotation.x=-Math.PI/2;
+ for(let i=0;i<14;i++){const c=mesh(new THREE.DodecahedronGeometry(.05+rnd()*.06),std('#8a867e'),[Math.cos(i)*(.6+rnd()*.3),.04,Math.sin(i)*(.6+rnd()*.3)],HOLE,false);}
+ const hl=new THREE.PointLight('#ffd9a0',2.5,3,1.5);hl.position.set(x0+1.4,-.6,1.2);scene.add(hl);
+ const L=new THREE.PointLight('#eef4ff',16,14,1.3);L.position.set(x0,3.1,0);scene.add(L);}
+// ================================================================== CAR DEALERSHIP
+const DCARS=[];{const x0=X.deal;room(x0,16,10,4,{wall:std('#f2f2ee',{roughness:.6}),floor:phys('#d9d6cf',{roughness:.15,clearcoat:.6})});
+ const LOGO=cvs(1024,192,(x,w,h)=>{x.fillStyle='#16181c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='900 96px sans-serif';x.textAlign='center';x.fillText('VEÍCULOS',w/2,130);});
+ mesh(new THREE.PlaneGeometry(5,.94),std('#fff',{map:LOGO}),[x0,3.1,-4.97],undefined,false);
+ const cols=['#c8102e','#1f4fbf','#f4f4f2','#16181c','#9aa1a8','#2f6b3a'];for(let i=0;i<6;i++){const c=car80(cols[i]);c.position.set(x0-5.4+(i%3)*5.4,0,-3.4+Math.floor(i/3)*2.2);c.rotation.y=i%2?.5:-.5;DCARS.push(c);}
+ const D=grp([x0+7.0,0,-.8]);box(1.6,.06,.8,std('#e9e7e1',{roughness:.4}),[0,.76,0],D);box(1.6,.7,.06,std('#16181c'),[0,.4,.4],D);
+ const L=new THREE.PointLight('#fff8ee',20,20,1.3);L.position.set(x0,3.7,1);scene.add(L);}
+// ================================================================== HIGHWAY: car carrier
+let CARRIER,TRUNK,PCAR;{const x0=X.hwy;
+ const road=mesh(new THREE.PlaneGeometry(400,12),pbr('asphalt_02',{rep:[40,1],color:'#6a6862',rough:.5}),[x0,.01,0],undefined,false);road.rotation.x=-Math.PI/2;road.userData.noOcc=true;
+ const g0=mesh(new THREE.PlaneGeometry(400,200),pbr('brown_mud_dry',{rep:[60,30],color:'#a8946a'}),[x0,0,0],undefined,false);g0.rotation.x=-Math.PI/2;g0.position.y=-.01;g0.userData.noOcc=true;
+ for(let i=0;i<30;i++){const s=mesh(new THREE.IcosahedronGeometry(.7+rnd(),1),std('#5f7a3a',{roughness:.95}),[x0-60+i*4.2,.4,(i%2?-1:1)*(10+rnd()*8)]);}
+ for(let i=-4;i<=4;i++)palm(scene,[x0+i*11,0,-9-(i%2)*3],.8,.2,i);
+ CARRIER=grp([x0,0,1.8]);const red=phys('#c8102e',{roughness:.3,clearcoat:.8});rbox(2.2,2.4,2.4,.15,red,[6.2,1.7,0],CARRIER);box(.05,.9,2.0,phys('#1d2a35',{roughness:.05}),[7.31,2.2,0],CARRIER);
+ box(13,.25,2.5,steelD,[0,.9,0],CARRIER);box(12,.12,2.5,steelD,[-.4,2.8,0],CARRIER);for(let i=0;i<7;i++)box(.12,1.9,.12,steelD,[-6+i*2,1.85,1.2],CARRIER),box(.12,1.9,.12,steelD,[-6+i*2,1.85,-1.2],CARRIER);
+ const wm=std('#111',{roughness:.7});for(const x of [6.4,4.6,-2,-3.4,-4.8])for(const z of [1.1,-1.1]){const w=cyl(.5,.5,.3,wm,[x,.5,z],CARRIER,20);w.rotation.x=Math.PI/2;}
+ const cc=['#f4f4f2','#16181c','#c8102e','#1f4fbf','#9aa1a8','#f4f4f2'];for(let i=0;i<6;i++){const c=car80(cc[i]);CARRIER.add(c);c.position.set(-4+(i%3)*4,i<3?1.03:2.86,0);c.scale.setScalar(.85);}
+ PCAR=car80('#16181c');const s=cvs(256,64,(x,w,h)=>{x.fillStyle='#16181c';x.fillRect(0,0,w,h);x.fillStyle='#ffd23f';x.font='bold 40px sans-serif';x.fillText('POLÍCIA',30,48);});
+ for(const z of [-.91,.91]){const p=mesh(new THREE.PlaneGeometry(2.4,.32),std('#fff',{map:s}),[0,.66,z],PCAR,false);if(z<0)p.rotation.y=Math.PI;}
+ box(.6,.12,.3,std('#2a6cff',{emissive:'#2a6cff',emissiveIntensity:2.5}),[-.2,1.56,0],PCAR);box(.6,.12,.3,std('#ff2a2a',{emissive:'#ff2a2a',emissiveIntensity:2.5}),[.4,1.56,0],PCAR);
+ TRUNK=grp([x0-2,0,-3.4]);const tc=car80('#9aa1a8');TRUNK.add(tc);tc.position.set(0,0,0);const lid=box(1.2,.06,1.6,phys('#9aa1a8',{roughness:.25,clearcoat:1}),[-2.0,1.3,0],TRUNK);lid.rotation.z=-1.1;
+ for(let i=0;i<6;i++)rbox(.4,.25,.3,.06,std('#2b2f36',{roughness:.6}),[-1.9+(i%2)*.4,1.03,-.4+Math.floor(i/2)*.4],TRUNK);}
+// ================================================================== POLICE OFFICE
+{const x0=X.off;room(x0,9,7,3,{wall:pbr('painted_plaster_wall',{rep:[3,1],color:'#d6dcd8'}),floor:pbr('brushed_concrete',{rep:[3,3],color:'#85817a'})});
+ const bd=cvs(1024,512,(x,w,h)=>{x.fillStyle='#f4f1e8';x.fillRect(0,0,w,h);x.fillStyle='#16181c';x.font='bold 40px sans-serif';x.fillText('FURTO AO BANCO CENTRAL',30,56);
+  for(let i=0;i<10;i++){const px=30+(i%5)*196,py=90+Math.floor(i/5)*200;x.fillStyle='#c9ced4';x.fillRect(px,py,150,150);x.fillStyle=['#8d5a3c','#c98a63','#e2b48f','#5a3a24'][i%4];x.beginPath();x.arc(px+75,py+62,34,0,7);x.fill();x.fillRect(px+35,py+100,80,50);
+   x.fillStyle=i<6?'#d03a2a':'#2b2f36';x.font='bold 22px sans-serif';x.fillText(i<6?'PRESO':'?',px+40,py+180);}});
+ mesh(new THREE.PlaneGeometry(4.2,2.1),std('#fff',{map:bd,roughness:.85}),[x0-1.2,1.65,-3.46],undefined,false);box(4.4,2.3,.06,std('#5a3e26'),[x0-1.2,1.65,-3.5]);
+ const L=new THREE.PointLight('#f2f6ff',14,14,1.4);L.position.set(x0,2.7,0);scene.add(L);}
+const NEWS=new THREE.Group();scene.add(NEWS);{const t=cvs(768,1024,(x,w,h)=>{x.fillStyle='#f4f1e8';x.fillRect(0,0,w,h);x.fillStyle='#16181c';x.font='bold 60px serif';x.textAlign='center';x.fillText('DIÁRIO DO NORDESTE',w/2,80);x.fillRect(30,100,w-60,6);
+  x.font='900 84px sans-serif';x.fillText('TÚNEL LEVA',w/2,220);x.fillText('R$ 165 MILHÕES',w/2,320);x.font='bold 34px serif';x.fillText('Bank robbed through a tunnel in Fortaleza',w/2,390);
+  x.fillStyle='#5a5f66';x.fillRect(60,430,w-120,330);x.fillStyle='#16181c';for(let i=0;i<9;i++)x.fillRect(60,790+i*24,(w-120)*(i%3?1:.7),10);});
+ mesh(new THREE.PlaneGeometry(.75,1.0),std('#fff',{map:t,roughness:.95,side:THREE.DoubleSide}),[0,0,0],NEWS,false);}
+// ================================================================== PEOPLE
+const GREEN={kind:'work',color:'#2f7d3a',shirt:'#f4f1e8'};
+const BOSS=P({name:'gang-boss',skin:'#c98a63',hair:'#1d1712',top:{kind:'blazer',color:'#e9e2cf',shirt:'#3a5a8c'},pants:'#3a3f48',face:{mustache:1,glasses:'#2b2b2b'}});
+const DIG=[0,1,2].map(i=>P({name:'digger'+(i+1),skin:['#8d5a3c','#e2b48f','#5a3a24'][i],hair:['#111','#3a2a1c','#111'][i],top:GREEN,pants:['#5a5f66','#3a3f48','#4a4f55'][i],hat:i==1?'flat':undefined,hatColor:'#f4f1e8',face:{stubble:i!=1}}));
+const STAFF=P({name:'bank-staff',skin:'#e2b48f',hair:'#3a2a1c',longHair:true,top:{kind:'blazer',color:'#16324f',shirt:'#f4f1e8'},pants:'#16324f',face:{lips:1,browUp:1,mouth:'open'}});
+const GUARD=P({name:'bank-guard',skin:'#8d5a3c',hair:'#111',top:{kind:'uniform',color:'#3a3f48',shirt:'#3a3f48'},pants:'#1d1f24',face:{frown:1}});
+const COP=[0,1].map(i=>P({name:'police'+(i+1),skin:['#c98a63','#5a3a24'][i],hair:'#111',top:{kind:'uniform',color:'#1d1f24',shirt:'#1d1f24'},pants:'#1d1f24',face:{frown:1}}));
+const DEALER=P({name:'car-dealer',skin:'#f0cba8',hair:'#6b4a2a',top:{kind:'suit',color:'#2b2f38',tie:'#c8102e',shirt:'#f4f1e8'},pants:'#2b2f38',face:{mouth:'smile'}});
+const PEDS=[0,1,2,3].map(i=>extra({name:'ped'+i,skin:['#c98a63','#8d5a3c','#f0cba8','#5a3a24'][i],hair:['#111','#111','#c79a5a','#111'][i],longHair:i%2==0,top:{kind:['dress','hoodie','blazer','work'][i],color:['#e85a8a','#f2b33a','#2f6fb3','#e9e7e1'][i],shirt:'#f4f1e8'},pants:'#25282e'}));
+const THUGS=[0,1].map(i=>extra({name:'thug'+i,skin:['#8d5a3c','#c98a63'][i],hair:'#111',top:{kind:'hoodie',color:'#16181c'},pants:'#16181c'}));
+const GANG=[BOSS,...DIG];
+const PROP=(f)=>{const g=new THREE.Group();f(g);return g;};
+const SACK=DIG.map(d=>holdProp(d,PROP(g=>{rbox(.42,.5,.32,.1,std('#e9e2cf',{roughness:.95}),[0,-.25,0],g);})));
+const CASHBAG=[DIG[0],DIG[2],BOSS].map(d=>holdProp(d,PROP(g=>{rbox(.5,.32,.3,.08,std('#2b2f36',{roughness:.6}),[0,-.16,0],g);})));
+const BUNDLE=DIG.map(d=>holdProp(d,PROP(g=>{for(let i=0;i<4;i++)brick(g,[0,-.06-i*.12,0]);})));
+const SHOVEL=holdProp(DIG[1],PROP(g=>{const h=cyl(.018,.018,1.1,std('#8a6a42'),[0,0,0],g,8);h.rotation.x=Math.PI/2.2;box(.22,.02,.28,steel,[0,-.14,.6],g);}));
+const PLANS=holdProp(BOSS,PROP(g=>{box(.4,.3,.005,std('#cfe2f2'),[0,0,0],g);}),0);
+const TORCH=holdProp(COP[0],PROP(g=>{cyl(.025,.03,.22,std('#1d1f24',{metalness:.5}),[0,0,0],g,10).rotation.x=Math.PI/2;}));
+// ================================================================== helpers
+const FULLQA=new Map();[...GANG,STAFF,GUARD,...COP,DEALER].forEach(d=>FULLQA.set(d,d.userData.qa));
+const headOnly=(d)=>{const f=FULLQA.get(d);d.userData.qa={head:f.head,face:f.face};};
+const carAt=(c,set,x,z,ry=0)=>{c.visible=true;c.position.set(X[set]+x,0,z);c.rotation.y=ry;};
+const tunLights=(z)=>{TL1.position.set(X.tun,1.2,z+1);TL2.position.set(X.tun,1.2,z-5);};
+// ================================================================== SHOTS
+// ---- 0 hook: a landscaping company
+sh(TS[0],C(0,'selling'),'ext',[-7,1.8,3.2],[-6,1.8,2.8],[0,2.2,-7],[0,2.3,-7],48,{mood:'day',act:(t,k)=>{put(BOSS,'ext',1.2,-5.6,-.2,'point',{mustache:1,glasses:'#2b2b2b',mouth:'smile'});setArm(BOSS,1,{x:-2.4,z:.2,ex:-.1});}});
+sh(C(0,'selling'),TS[1],'ext',[3.2,1.4,-2.0],[3.0,1.4,-2.2],[3.2,.5,-6],[3.2,.5,-6],44,{mood:'day',act:(t,k)=>{put(DIG[1],'ext',1.6,-5.4,.7,'stand',{mouth:'smile'});}});
+// ---- 1 bags of dirt; neighbours
+sh(TS[1],C(1,'The'),'ext',[4.5,1.7,1.8],[4.2,1.7,1.6],[0,1.1,-5],[.4,1.1,-5],48,{mood:'day',act:(t,k)=>{carAt(PICK,'ext',8.5,-3.6,0);DIG.slice(0,2).forEach((d,i)=>{walkTo(d,'ext',-3.2+i*2.0,-6.3+i*.9,.2+i*2.0,-5.5+i*.9,sst(0,.8,k),t*4+i,.4);pose(d,'hold');walkCycle(d,t*4+i,.3);SACK[i].visible=true;});}});
+sh(C(1,'The'),TS[2],'ext',[6,1.6,3.2],[5.6,1.6,3.0],[-1,1.1,-6],[-1,1.1,-6],46,{mood:'day',act:(t,k)=>{PEDS.slice(0,2).forEach((d,i)=>walkTo(d,'ext',-3+i*1.2,-6.6+i*.5,1+i*1.2,-6.6+i*.5,k,t*4+i,.4));put(DIG[0],'ext',-1.4,-5.2,.6,'hold',{stubble:1});SACK[0].visible=true;}});
+// ---- 2 the tunnel and the tons of cash
+sh(TS[2],C(2,'and'),'tun',[0,.75,-2],[0,.75,-9],[0,.7,-14],[0,.7,-21],70,{mood:'dim',tunnel:1,tz:-8});
+sh(C(2,'and'),TS[3],'vault',[-1.4,2.2,3.6],[-1.0,2.0,3.2],[-1,.4,-2.2],[-1,.4,-2.2],56,{mood:'room'});
+// ---- 3 title
+sh(TS[3],TS[4],'ext',[-10,2.5,-4],[-6,3,-4.4],[0,6,13],[0,7,13],56,{mood:'day'});
+// ---- 4 Fortaleza
+sh(TS[4],TS[5],'ext',[-30,22,-30],[-22,24,-26],[0,6,6],[0,6,6],50,{mood:'day'});
+// ---- 5 the Banco Central branch
+sh(TS[5],TS[6],'ext',[-6,1.6,-3],[-4,1.6,-3.2],[0,4,13],[0,4.4,13],56,{mood:'day',act:(t,k)=>{PEDS.slice(2).forEach((d,i)=>walkTo(d,'ext',-4+i*1.4,6.2+i*.4,-1+i*1.4,6.2+i*.4,k,t*4+i,.4));}});
+// ---- 6 old banknotes; huge vault
+sh(TS[6],C(6,'Its',2),'vault',[2.4,1.6,3.4],[2.0,1.6,3.2],[-2,.7,-2.2],[-2,.7,-2.4],52,{mood:'room',act:(t,k)=>{put(STAFF,'vault',.6,-.6,.6,'stand',{lips:1,mouth:'neutral'});}});
+sh(C(6,'Its',2),TS[7],'vault',[-3.2,.9,-1.6],[-3.0,.9,-1.8],[-4.4,.45,-3],[-4.4,.45,-3],40,{mood:'room'});
+// ---- 7 May 2005: rent the house
+sh(TS[7],TS[8],'ext',[-3.6,1.7,-5.6],[-3.4,1.7,-5.5],[2,1.1,-3.6],[1.6,1.1,-3.8],56,{mood:'day',act:(t,k)=>{walkTo(BOSS,'ext',3.6,-3.0,.4,-4.6,sst(0,.7,k),t*4,.4);}});
+// ---- 8 the sign
+sh(TS[8],TS[9],'ext',[1.0,1.9,.4],[.8,2.0,.2],[-.6,2.0,-7],[-.6,2.0,-7],56,{mood:'day',act:(t,k)=>{put(BOSS,'ext',-2.6,-5.8,.5,'point',{mustache:1,glasses:'#2b2b2b',mouth:'smile'});setArm(BOSS,1,{x:-2.4,z:.4,ex:-.1});}});
+// ---- 9 perfect cover
+sh(TS[9],TS[10],'ext',[-6,1.8,2.4],[-5.4,1.8,2.2],[2,1.1,-4.6],[2.2,1.1,-4.6],50,{mood:'day',act:(t,k)=>{carAt(PICK,'ext',3.2,-3.6,0);put(DIG[0],'ext',.6,-5.2,.9,'hold',{stubble:1});SACK[0].visible=true;put(DIG[2],'ext',-.6,-5.0,.6,'stand',{stubble:1});}});
+// ---- 10 inside, digging
+sh(TS[10],TS[11],'house',[2.6,1.7,2.4],[2.4,1.7,2.2],[0,.9,-1.4],[0,.9,-1.4],50,{mood:'room',act:(t,k)=>{put(DIG[1],'house',-1.4,-.4,1.2,'hold',{});SHOVEL.visible=true;setArm(DIG[1],1,{x:-1.0+Math.sin(t*5)*.3,z:.2,ex:-.4});put(DIG[0],'house',1.1,-.2,-.6,'stand',{stubble:1});}});
+// ---- 11 shaft 4m, start of tunnel
+sh(TS[11],C(11,'Then'),'house',[0,2.6,.2],[0,2.5,.1],[0,-3.4,-1],[0,-3.8,-1],52,{mood:'room'});
+sh(C(11,'Then'),TS[12],'tun',[0,.8,-1.5],[0,.8,-3],[0,.7,-8],[0,.7,-10],66,{mood:'dim',tunnel:1,tz:-3});
+// ---- 12 under a busy street, 78 m
+sh(TS[12],TS[13],'ext',[-9,26,4],[-8,27,3],[-1.4,0,0],[-1.4,0,0],40,{mood:'day',dash:1,act:(t,k)=>{carAt(PICK,'ext',lerp(-30,30,k),2.2,0);}});
+// ---- 13 wood, plastic, lights, AC
+sh(TS[13],C(13,'They',2),'tun',[.3,.6,-10],[.3,.62,-12],[-.1,.9,-16],[-.1,.9,-18],62,{mood:'dim',tunnel:1,tz:-12});
+sh(C(13,'They',2),C(13,'They',3),'tun',[.2,1.15,-20],[.2,1.15,-21],[0,1.3,-25],[0,1.3,-26],56,{mood:'dim',tunnel:1,tz:-21});
+sh(C(13,'They',3),TS[14],'tun',[.3,1.0,-28],[.3,1.0,-29],[-.48,1.24,-31],[-.48,1.24,-32],50,{mood:'dim',tunnel:1,tz:-29});
+// ---- 14 engineering; calculations
+sh(TS[14],TS[15],'house',[1.4,1.7,3.3],[1.2,1.7,3.2],[-1.2,1.2,.3],[-1.2,1.2,.3],54,{mood:'room',act:(t,k)=>{put(BOSS,'house',-1.6,.6,1.0,'hold',{mustache:1,glasses:'#2b2b2b'});PLANS.visible=true;put(DIG[2],'house',-.4,.0,.3,'stand',{stubble:1});DIG[2].userData.head.rotation.y=-.6;}});
+// ---- 15 three months, under people's feet
+sh(TS[15],C(15,'right'),'ext',[6,1.7,3],[5,1.7,2.6],[-2,1.1,6],[-3,1.1,6],50,{mood:'day',act:(t,k)=>{PEDS.forEach((d,i)=>walkTo(d,'ext',4-i*1.4,5.8+(i%2)*.6,1-i*1.4,5.8+(i%2)*.6,k,t*4+i,.4));}});
+sh(C(15,'right'),TS[16],'tun',[0,.7,-30],[0,.7,-32],[0,.7,-38],[0,.7,-40],70,{mood:'dim',tunnel:1,tz:-34});
+// ---- 16 early August
+sh(TS[16],TS[17],'ext',[10,3,-2],[6,3.4,-2.4],[0,5,13],[0,6,13],54,{mood:'dusk'});
+// ---- 17 Friday night, vault full
+sh(TS[17],C(17,'The',2),'ext',[-5,1.6,3.0],[-4.6,1.6,2.8],[0,2.0,10],[0,2.1,10],56,{mood:'night',act:(t,k)=>{put(GUARD,'ext',-1.2,6.2,Math.PI,'stand',{frown:1});}});
+sh(C(17,'The',2),TS[18],'vault',[3.2,1.8,3.6],[2.6,1.8,3.4],[-1,.6,-2],[-1,.6,-2],56,{mood:'dim'});
+// ---- 18 drilling up through concrete
+sh(TS[18],TS[19],'tun',[.9,.9,-61.6],[.8,.9,-61.8],[0,2.4,-64],[0,2.4,-64],70,{mood:'dim',tunnel:1,tz:-62,spark:1});
+// ---- 19 broke through; climbed in
+sh(TS[19],C(19,'and'),'vault',[3.2,1.6,3.6],[3.0,1.6,3.4],[1.4,.3,1.2],[1.4,.3,1.2],46,{mood:'dim'});
+sh(C(19,'and'),TS[20],'vault',[-1.6,1.7,4.0],[-1.4,1.7,3.8],[1.2,1.0,.6],[1.2,1.0,.6],50,{mood:'dim',act:(t,k)=>{put(DIG[0],'vault',.6,.2,-.9,'stand',{stubble:1,mouth:'open'});put(DIG[2],'vault',1.8,-.4,-.3,'stand',{stubble:1,mouth:'smile'});}});
+// ---- 20 cash everywhere
+sh(TS[20],C(20,'Stacks'),'vault',[0,2.0,3.8],[0,2.0,3.4],[-1,.5,-2],[-1,.5,-2],60,{mood:'dim'});
+sh(C(20,'Stacks'),TS[21],'vault',[-2.8,.9,-.8],[-2.7,.85,-1.0],[-3.4,.55,-2.6],[-3.4,.55,-2.6],34,{mood:'dim'});
+// ---- 21 passing the bundles down the tunnel
+sh(TS[21],C(21,'and'),'vault',[-1.4,1.6,4.0],[-1.2,1.6,3.8],[1.2,.9,.6],[1.2,.9,.6],50,{mood:'dim',act:(t,k)=>{put(DIG[0],'vault',.4,.0,-.6,'hold',{stubble:1});BUNDLE[0].visible=true;put(DIG[2],'vault',2.2,.4,-1.8,'hold',{stubble:1});BUNDLE[2].visible=true;}});
+sh(C(21,'and'),TS[22],'tun',[0,.75,-50],[0,.75,-46],[0,.4,-56],[0,.4,-52],66,{mood:'dim',tunnel:1,tz:-50,cart:1});
+// ---- 22 R$165 million ≈ US$70 million
+sh(TS[22],TS[23],'vault',[2.0,1.4,1.8],[1.6,1.4,1.6],[3.4,.4,-1.2],[3.4,.4,-1.6],50,{mood:'dim',taken:1});
+// ---- 23 3.5 tons
+sh(TS[23],TS[24],'house',[2.6,1.7,2.4],[2.4,1.7,2.2],[0,.6,-1.6],[0,.6,-1.6],52,{mood:'room',act:(t,k)=>{put(DIG[1],'house',-1.6,.2,1.0,'hold',{});CASHBAG[0].visible=false;put(BOSS,'house',1.4,-.2,-.7,'hold',{mustache:1,glasses:'#2b2b2b',mouth:'smile'});CASHBAG[2].visible=true;}});
+// ---- 24 Monday: hole in the floor
+sh(TS[24],C(24,'and'),'vault',[-2.0,1.6,3.6],[-1.8,1.6,3.4],[1.0,1.0,.4],[1.0,1.0,.4],50,{mood:'room',taken:1,act:(t,k)=>{put(STAFF,'vault',-.2,.0,-.4,'stand',{lips:1,browUp:1,mouth:'open'});put(GUARD,'vault',1.4,-1.4,-.3,'stand',{frown:1});}});
+sh(C(24,'and'),TS[25],'vault',[1.4,1.8,2.4],[1.4,1.6,2.2],[1.4,0,1.2],[1.4,0,1.2],50,{mood:'room',taken:1});
+// ---- 25 one of the biggest
+sh(TS[25],TS[26],'off',[0,1.3,-1.0],[0,1.3,-1.2],[0,1.3,-2.2],[0,1.3,-2.2],40,{mood:'room',news:1});
+// ---- 26 serial numbers not recorded
+sh(TS[26],C(26,'Their'),'vault',[-3.2,1.0,-1.4],[-3.1,1.0,-1.6],[-4.4,.5,-3],[-4.4,.5,-3],36,{mood:'room'});
+sh(C(26,'Their'),TS[27],'off',[1.2,1.65,1.8],[.9,1.63,1.6],[-1.2,1.3,-3.4],[-1.4,1.3,-3.4],50,{mood:'room',act:(t,k)=>{put(COP[0],'off',.6,-2.0,-1.0,'point',{frown:1});}});
+// ---- 27 impossible to trace
+sh(TS[27],TS[28],'vault',[0,2.2,3.8],[0,2.4,3.6],[-1,.4,-2],[-1,.4,-2],58,{mood:'dim',taken:1});
+// ---- 28 mistakes
+sh(TS[28],TS[29],'house',[2.4,1.7,2.4],[2.2,1.7,2.2],[-.4,1.0,-.2],[-.4,1.0,-.2],50,{mood:'room',act:(t,k)=>{put(BOSS,'house',-.8,.4,.6,'stand',{mustache:1,glasses:'#2b2b2b',frown:1});put(DIG[0],'house',.6,.2,-.2,'hold',{stubble:1,mouth:'smile'});CASHBAG[0].visible=true;}});
+// ---- 29 car dealership, eleven cars, cash
+sh(TS[29],C(29,'eleven'),'deal',[4.6,2.2,.6],[4.4,2.2,.5],[0,1.0,3.6],[.2,1.0,3.4],52,{mood:'room',act:(t,k)=>{walkTo(DIG[0],'deal',-1.4,4.2,1.4,2.4,sst(0,.8,k),t*4,.4);walkTo(DIG[2],'deal',-3.4,3.2,-.6,1.6,sst(0,.8,k),t*4+1,.4);}});
+sh(C(29,'eleven'),TS[30],'deal',[7.2,1.6,4.6],[7.0,1.6,4.5],[4.6,1.0,1.8],[4.6,1.0,1.8],50,{mood:'room',act:(t,k)=>{put(DEALER,'deal',5.6,1.5,-.4,'stand',{mouth:'smile'});put(DIG[0],'deal',4.2,2.4,2.4,'hold',{stubble:1,mouth:'smile'});CASHBAG[0].visible=true;put(DIG[2],'deal',3.2,2.8,2.0,'stand',{stubble:1});}});
+// ---- 30 police followed the car carrier
+sh(TS[30],C(30,'and'),'hwy',[-14,3,10],[-8,3,9],[-6,1.4,1.8],[2,1.4,1.8],46,{mood:'day',act:(t,k)=>{CARRIER.position.x=X.hwy+lerp(-12,6,k);carAt(PCAR,'hwy',lerp(-24,-6,k),-1.6,0);}});
+sh(C(30,'and'),TS[31],'hwy',[-7.4,1.8,-6.6],[-7.2,1.8,-6.5],[-3.2,.9,-3.6],[-3.2,.9,-3.6],56,{mood:'day',trunk:1,act:(t,k)=>{carAt(PCAR,'hwy',-12,-1.0,0);put(COP[0],'hwy',-4.6,-4.9,-1.2,'stand',{frown:1});put(COP[1],'hwy',-1.0,-5.8,-1.6,'stand',{frown:1,mouth:'open'});}});
+// ---- 31 tracked down, arrested, convicted
+sh(TS[31],TS[32],'off',[1.2,1.6,1.6],[1.0,1.6,1.4],[-1.2,1.2,-3.4],[-1.0,1.2,-3.4],50,{mood:'room',act:(t,k)=>{put(COP[1],'off',.4,-1.8,-.6,'point',{frown:1});}});
+// ---- 32 kidnapped
+sh(TS[32],TS[33],'ext',[6,1.7,3.6],[5.6,1.7,3.4],[0,1.1,-4],[-.6,1.1,-4],50,{mood:'night',act:(t,k)=>{carAt(PICK,'ext',-4,-3.4,0);put(DIG[2],'ext',1.6,-5.4,.9,'stand',{stubble:1,browUp:1,mouth:'open'});THUGS.forEach((d,i)=>walkTo(d,'ext',-1.6-i*.9,-3.0,.4-i*.9,-4.4,k,t*4+i,.4));}});
+// ---- 33 never recovered
+sh(TS[33],TS[34],'tun',[0,.7,-58],[0,.7,-60],[0,.9,-64],[0,1.4,-64],70,{mood:'dim',tunnel:1,tz:-60});
+// ---- 34 recap montage
+sh(TS[34],C(34,'A',2),'ext',[0,2.2,-2.4],[0,2.4,-2.6],[0,2.8,-7],[0,2.9,-7],52,{mood:'day'});
+sh(C(34,'A',2),C(34,'And'),'tun',[.3,.6,-10],[.3,.62,-14],[-.1,.9,-16],[-.1,.9,-20],62,{mood:'dim',tunnel:1,tz:-14});
+sh(C(34,'And'),TS[35],'vault',[0,2.0,3.8],[0,2.0,3.4],[-1,.5,-2],[-1,.5,-2],60,{mood:'dim'});
+// ---- 35 genius or doomed
+sh(TS[35],TS[36],'house',[2.8,1.7,3.0],[2.6,1.7,2.8],[-.2,1.0,-.3],[-.2,1.0,-.3],56,{mood:'room',act:(t,k)=>{put(BOSS,'house',-1.8,.8,.9,'stand',{mustache:1,glasses:'#2b2b2b',mouth:'smile'});DIG.forEach((d,i)=>put(d,'house',-.6+i*1.0,.4-i*.15,.3-i*.3,'stand',{stubble:i!=1}));}});
+// ---- 36 outro
+sh(TS[36],DUR,'ext',[-14,6,10],[-22,10,12],[0,5,13],[0,6,13],56,{mood:'day'});
+// ================================================================== overlays
+const LBL=[
+ [v3(X.ext,3.9,-6.9),'<b>The rented house</b>',W(7,'rented')-.3,TS[8]-.1],
+ [v3(X.ext,15,8),'<b>Banco Central</b>',W(5,'branch')-.3,TS[6]-.1],
+ [v3(X.ext-1.4,.5,-7.5),'🏠 house',W(12,'under')-.2,TS[13]-.1],[v3(X.ext-1.4,.5,8.5),'🏦 vault',W(12,'under')-.2,TS[13]-.1],
+ [v3(X.tun-.48,1.24,-31),'❄️ A/C duct',W(13,'air')-.4,TS[14]-.1],
+ [v3(X.vault+1.4,.4,1.2),'the hole',W(19,'floor')-.3,TS[20]-.1],
+ [v3(X.deal+4.2,2.4,2.4),'💵 cash',W(29,'cash')-.4,TS[30]-.1],
+];
+const CARDS=[['cGrass',W(0,'artificial'),C(0,'selling')+1.5],['cDirt',W(1,'bags'),C(1,'The')],['c3m',W(2,'three'),C(2,'and')],['cTons',W(2,'tons')-.4,TS[3]-.1],['cCity',W(4,'Fortaleza'),TS[5]-.1],
+ ['cBank',W(5,'Banco'),TS[6]-.1],['cOld',W(6,'collect'),C(6,'Its',2)],['cMay',W(7,'May'),TS[8]-.1],['cCover',W(9,'perfect'),TS[10]-.1],['c4m',W(11,'four')-.2,C(11,'Then')],
+ ['c78',W(12,'seventy'),TS[13]-.1],['cAC',W(13,'air'),TS[14]-.1],['cCalc',W(14,'calculated')-.2,TS[15]-.1],['cAug',W(16,'August')-.2,TS[17]-.1],['cFri',W(17,'Friday'),TS[18]-.1],
+ ['c1m',W(18,'metre')-.4,TS[19]-.1],['c50',W(20,'fifty-real')-.4,TS[21]-.1],['c165',W(22,'hundred'),W(22,'About')-.1],['c70',W(22,'About'),TS[23]-.1],['cWeight',W(23,'three')-.2,TS[24]-.1],
+ ['cMon',W(24,'Monday'),TS[25]-.1],['cBig',W(25,'biggest')-.3,TS[26]-.1],['cSer',W(26,'serial')-.2,TS[27]-.1],['c11',W(29,'eleven')-.2,TS[30]-.1],['cTruck',W(30,'truck')-.2,TS[31]-.1],
+ ['cKid',W(32,'kidnapped')-.3,TS[33]-.1],['cGone',W(33,'never')-.2,TS[34]-.1],
+ ['pVote',W(35,'Genius')-.4,TS[36]-.1],['title',W(3,'true'),TS[4]-.1],['endsc',VEND+.4,DUR]];
+const CH=[[TS[4],'1 · THE BANK'],[TS[7],'2 · THE FAKE BUSINESS'],[TS[10],'3 · THE TUNNEL'],[TS[16],'4 · THE WEEKEND'],[TS[24],'5 · MONDAY MORNING'],[TS[28],'6 · THE MISTAKES']];
+const BOOMS=[W(2,'tons'),W(12,'seventy'),W(13,'air'),W(19,'broke'),W(22,'hundred'),W(24,'hole'),W(29,'eleven'),W(32,'kidnapped')];
+const NHEMI=new THREE.HemisphereLight('#7f96c8','#1c2230',0);scene.add(NHEMI);const MOON=new THREE.PointLight('#b8c8ff',0,80,1.0);scene.add(MOON);
+K.run({LBL,CARDS,BOOMS,CH,
+ before:(t,s,k)=>{FULLQA.forEach((q,d)=>d.userData.qa=q);[PICK,PCAR].forEach(c=>c.visible=false);GANG.concat(COP).forEach(d=>d.userData.head.rotation.y=0);
+  DASH.visible=!!s.dash;CARRIER.position.x=X.hwy-60;TRUNK.visible=!!s.trunk;GAP.forEach(p=>p.visible=!s.taken);
+  CART.visible=!!s.cart;if(s.cart)CART.position.z=lerp(-54,-46,k);if(s.tz!==undefined)tunLights(s.tz);
+  SPARK.visible=!!s.spark;if(s.spark)SPARK.scale.setScalar(.4+Math.abs(Math.sin(t*23))*.4);
+  NEWS.visible=!!s.news;if(s.news){NEWS.position.set(X.off,1.3,-2.2);NEWS.rotation.set(0,0,-.04+sst(0,1,k)*.04);}},
+ light:(s,t)=>{const m=s.mood;const night=m==='night';NHEMI.intensity=0;MOON.intensity=0;
+  if(s.tunnel){sun.intensity=.15;}
+  if(night){NHEMI.intensity=1.6;sun.intensity=1.4;sun.color.set('#a9bcff');if(s.set==='ext'){const f=new THREE.Vector3();camera.getWorldDirection(f);MOON.position.copy(camera.position).addScaledVector(f,4).add(v3(0,7,0));MOON.intensity=120;}}
+  if(s.set==='ext'||s.set==='hwy')scene.fog=night?new THREE.FogExp2('#0b1020',.008):new THREE.Fog(m==='dusk'?'#f0c8a0':'#d9e6ee',90,600);},
+ after:(t,s,k)=>{}});
+</script>
+</body>
+</html>

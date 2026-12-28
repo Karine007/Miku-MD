@@ -1,0 +1,352 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#222}
+#c{position:absolute;inset:0;width:1920px;height:1080px;filter:contrast(1.1) saturate(1.15)}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:160px;right:160px;top:905px;text-align:center;font-weight:800;font-size:54px;line-height:64px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 16px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:36px;color:#fff;background:rgba(15,25,35,.78);border:3px solid rgba(255,255,255,.85);border-radius:14px;padding:5px 14px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffb02e}
+.card{position:absolute;left:50%;top:46px;transform:translateX(-50%);opacity:0;background:rgba(14,16,22,.86);border:4px solid #ff8a1f;border-radius:26px;color:#fff;text-align:center;padding:16px 46px;font-weight:900;min-width:640px;box-sizing:border-box}
+.card .a{font-size:28px;letter-spacing:4px;color:#ffb02e}.card .b{font-size:64px;line-height:74px}.card .c{font-size:32px;margin-top:4px;color:#d9dde3}
+.pn{position:absolute;top:120px;width:560px;opacity:0;background:rgba(14,16,22,.9);border:4px solid rgba(255,255,255,.9);border-radius:30px;padding:22px 26px;box-sizing:border-box;font-weight:900}
+.pn.r{right:70px}.pn.l{left:70px}
+.pn h3{margin:0 0 12px;font-size:34px;color:#ffb02e;letter-spacing:2px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:36px;padding:8px 0;border-bottom:2px solid rgba(255,255,255,.12)}
+.stamp{position:absolute;right:20px;bottom:30px;transform:rotate(-14deg);border:7px solid #ff3b30;color:#ff3b30;font-size:62px;padding:2px 18px;border-radius:14px;letter-spacing:3px}
+#chap{position:absolute;left:60px;top:46px;opacity:0;font-weight:900;font-size:30px;letter-spacing:3px;background:#ff8a1f;color:#16181c;padding:8px 22px;border-radius:14px}
+#title{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0;font-weight:900}
+#title .t1{font-size:150px;line-height:150px;color:#ff8a1f;-webkit-text-stroke:10px #16181c;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.4)}
+#title .t2{font-size:64px;letter-spacing:12px;margin-top:16px;-webkit-text-stroke:8px #16181c;paint-order:stroke fill}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,20,50,.25),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#endsc{position:absolute;inset:0;opacity:0;background:rgba(10,12,18,.72)}
+#endsc .box{position:absolute;top:250px;width:620px;height:349px;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(0,0,0,.35)}
+#endsc .lab{position:absolute;top:170px;width:620px;text-align:center;font-size:40px;font-weight:900;letter-spacing:3px}
+#endsc .sub{position:absolute;left:50%;transform:translateX(-50%);top:700px;width:250px;height:250px;border-radius:50%;border:5px solid #fff;background:#ff8a1f;color:#16181c;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="vig"></div>
+  <div id="lbls"></div>
+  <div class="card" id="cYear"><div class="a">THE ATLANTIC OCEAN</div><div class="b">🌊 1872</div></div>
+  <div class="card" id="cSails"><div class="a">ON BOARD</div><div class="b">⛵ Sails up · 6 months of food</div></div>
+  <div class="card" id="cNobody"><div class="a">ON THE SHIP</div><div class="b">❌ Nobody</div></div>
+  <div class="card" id="cTen"><div class="a">VANISHED</div><div class="b">👥 10 people</div></div>
+  <div class="card" id="cNY"><div class="a">NOVEMBER 1872</div><div class="b">⚓ New York harbour</div></div>
+  <div class="card" id="cGenoa"><div class="a">DESTINATION</div><div class="b">🇮🇹 Genoa, Italy</div></div>
+  <div class="card" id="cBriggs"><div class="a">THE CAPTAIN</div><div class="b">Benjamin Briggs</div></div>
+  <div class="card" id="cFam"><div class="a">ALSO ON BOARD</div><div class="b">Sarah · Sophia, age 2</div></div>
+  <div class="card" id="cCrew"><div class="a">7 CREW + 3 FAMILY</div><div class="b">👥 10 people</div></div>
+  <div class="card" id="cBarrels"><div class="a">THE CARGO</div><div class="b">🛢️ 1,700+ barrels of alcohol</div></div>
+  <div class="card" id="cNov7"><div class="a">SETS SAIL</div><div class="b">November 7, 1872</div></div>
+  <div class="card" id="cDG"><div class="a">A WEEK LATER</div><div class="b">⛵ The Dei Gratia</div></div>
+  <div class="card" id="cDec4"><div class="a">DECEMBER 4, 1872</div><div class="b">Between the Azores & Portugal</div></div>
+  <div class="card" id="cWheel"><div class="a">AT THE WHEEL</div><div class="b">❌ Nobody</div></div>
+  <div class="card" id="cGood"><div class="a">THE SHIP</div><div class="b">✔ Still seaworthy</div></div>
+  <div class="card" id="cWater"><div class="a">IN THE HOLD</div><div class="b">🌊 About 1 metre of water</div></div>
+  <div class="card" id="cBoat"><div class="a">MISSING</div><div class="b">🚣 The lifeboat</div></div>
+  <div class="card" id="cInst"><div class="a">ALSO MISSING</div><div class="b">🧭 Navigation instruments</div></div>
+  <div class="card" id="cLog"><div class="a">LAST LOG ENTRY</div><div class="b">📖 November 25 · Azores</div></div>
+  <div class="card" id="cGib"><div class="a">TOWED TO</div><div class="b">🇬🇮 Gibraltar</div></div>
+  <div class="card" id="cMut"><div class="a">SUSPICIONS</div><div class="b">Mutiny? Murder? Pirates?</div></div>
+  <div class="card" id="cNoEv"><div class="a">THE INQUIRY FOUND</div><div class="b">❌ No real evidence of violence</div></div>
+  <div class="card" id="cNever"><div class="a">THE LIFEBOAT</div><div class="b">Never found</div></div>
+  <div class="card" id="c9"><div class="a">WHEN UNLOADED</div><div class="b">🛢️ 9 barrels were empty</div></div>
+  <div class="card" id="cFumes"><div class="a">THEORY 1</div><div class="b">💨 Alcohol fumes</div></div>
+  <div class="card" id="cPump"><div class="a">THEORY 2</div><div class="b">🌊 They thought she was sinking</div></div>
+  <div class="card" id="cDoyle"><div class="a">ARTHUR CONAN DOYLE</div><div class="b">✍️ A story full of invented details</div></div>
+  <div class="card" id="cWreck"><div class="a">12 YEARS LATER</div><div class="b">Wrecked on purpose for insurance</div></div>
+  <div class="pn r" id="pVote"><h3>🤔 WHAT HAPPENED?</h3><div class="row"><span>💨 Alcohol fumes</span><span>A</span></div><div class="row"><span>🌊 Feared she was sinking</span><span>B</span></div><div class="row" style="border:0"><span>❓ Something else</span><span>C</span></div></div>
+  <div id="chap"></div>
+  <div id="title"><div class="t1">THE MARY CELESTE</div><div class="t2">1872 · A SHIP FOUND WITH NOBODY ON BOARD</div></div>
+  <div id="endsc"><div class="lab" style="left:200px">WATCH NEXT ▶</div><div class="box" style="left:200px"></div><div class="lab" style="left:1100px">MORE TRUE STORIES</div><div class="box" style="left:1100px"></div><div class="sub">SUBSCRIBE<br>🔔</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script>window.VW=1920;window.VH=1080;window.FLASH=.1;window.PR=1.0;window.DOLL_PBR=true;</script>
+<script src="maryceleste_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,$,clamp,lerp,v3,scene,camera,sun,gtao} from './xcore.js';
+import {std,phys,pbr,cvs,mesh,box,rbox,cyl,grp,rnd,glow,realLook,MGR,lampPost,ocean,rock} from './realkit.js';
+import {story,room,EMI,darkMet,op,sst,pose,setArm,walkCycle} from './storykit.js';
+const TS=[0.0, 6.68, 16.1, 20.28, 26.46, 31.32, 34.72, 39.66, 46.36, 51.04, 54.82, 63.06, 66.76, 72.92, 78.78, 85.98, 92.34, 94.74, 100.46, 106.72, 113.92, 115.82, 120.78, 125.54, 132.5, 137.58, 143.3, 146.78, 151.3, 153.14, 159.48, 166.56, 171.18, 175.34, 183.54, 186.46, 192.8, 197.18, 200.04];
+const VEND=206.66,DUR=215.9;
+realLook();gtao.setSize(960,540);
+const X={sea:0,harb:800,hold:1400,cabin:1600,court:1800,study:2000};
+const K=story({TS,VEND,DUR,X});
+const {W,C,P,extra,holdProp,put,walkTo,talk,sh}=K;
+const WY=-1.8; // water level; decks and piers are at y=0
+const woodM=pbr('oak_wood_planks',{rep:[1,6],color:'#9c7a52',rough:.8});
+const deckM=pbr('oak_wood_planks',{rep:[6,2],color:'#b69a72',rough:.85});
+const canvas=std('#e9e2cf',{roughness:.95,side:THREE.DoubleSide});
+const RAG=cvs(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#000';for(let i=0;i<7;i++){x.beginPath();const cx=rnd()*w,cy=rnd()*h;x.moveTo(cx,cy);for(let k=0;k<9;k++)x.lineTo(cx+(rnd()-.5)*90,cy+(rnd()-.3)*110);x.fill();}x.fillRect(0,h-40,w*.5,40);});
+const canvasT=std('#ded5bd',{roughness:.95,side:THREE.DoubleSide,alphaMap:RAG,alphaTest:.5});
+const ropeM=std('#6b5a3a',{roughness:.9});
+// ---------------------------------------------------------------- ships
+function outline(L=11,B=2.8,s=1){const sh=new THREE.Shape();const pts=[];for(let i=0;i<=24;i++){const x=-L+i*(2*L/24);let hb;if(x<0)hb=B-Math.max(0,3-(x+L))*.2;else hb=B*Math.pow(Math.max(0,Math.cos(Math.min(x,L)/L*Math.PI/2)),.6);pts.push([x*s,hb*s]);}
+ sh.moveTo(pts[0][0],-pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],-pts[i][1]);for(let i=pts.length-2;i>=0;i--)sh.lineTo(pts[i][0],pts[i][1]);return sh;}
+function hullPart(shape,y0,h,mat,par){const g=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:4});g.rotateX(-Math.PI/2);const m=mesh(g,mat,[0,y0,0],par);return m;}
+function bulge(w,h,amt){const g=new THREE.PlaneGeometry(w,h,10,6);const p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/w,v=p.getY(i)/h;p.setZ(i,amt*Math.cos(u*Math.PI)*Math.cos(v*Math.PI));}g.computeVertexNormals();return g;}
+function ship(hullCol,bandCol){const S=grp([0,0,0]);const U={sails:[]};S.userData=U;
+ hullPart(outline(),-3.6,3.3,std(hullCol,{roughness:.6}),S);
+ const ring=outline();ring.holes.push(new THREE.Path(outline(10.6,2.55).getPoints().reverse()));hullPart(ring,-.3,1.1,std(bandCol,{roughness:.6}),S);
+ const dk=mesh(new THREE.ShapeGeometry(outline(10.7,2.62)),deckM,[0,0,0],S,false);dk.rotation.x=-Math.PI/2;dk.userData.noOcc=true;
+ for(let i=0;i<16;i++){const x=-10+i*1.33;box(.05,.12,.05,std('#3a2a1c'),[x,.86,0],S).visible=false;}
+ // deckhouse
+ const dh=grp([-5.75,0,0],S);box(3.5,2.0,3.0,std('#efe6d2',{roughness:.7}),[0,1.0,0],dh);box(3.8,.12,3.3,std('#6b4a2a'),[0,2.06,0],dh);box(.05,1.5,.8,std('#5a3a22'),[1.76,.75,0],dh);
+ for(const z of [-1.51,1.51])for(const x of [-.8,.8])box(.5,.4,.04,phys('#2a3440',{roughness:.1}),[x,1.35,z],dh);
+ // wheel
+ const wh=grp([-9.6,0,0],S);box(.18,1.0,.18,std('#5a3a22'),[0,.5,0],wh);const wr=mesh(new THREE.TorusGeometry(.42,.03,6,20),std('#6b4a2a'),[.12,1.05,0],wh);wr.rotation.y=Math.PI/2;U.wheel=wr;
+ for(let i=0;i<8;i++){const sp=cyl(.015,.015,1.0,std('#6b4a2a'),[.12,1.05,0],wh,5);sp.rotation.x=i*Math.PI/8;sp.rotation.order='YXZ';sp.rotation.y=Math.PI/2;wr.add(sp);sp.position.set(0,0,0);}
+ // hatches
+ U.hatch=box(2.0,.35,1.6,std('#6b4a2a'),[0,.17,0],S);U.hatchOpen=box(2.0,.12,1.6,std('#111'),[0,.36,0],S);U.hatchOpen.visible=false;U.hatchOpen.userData.noOcc=true;
+ box(1.2,.35,1.0,std('#6b4a2a'),[7,.17,0],S);
+ // pump
+ const pm=grp([-3.6,0,1.5],S);cyl(.12,.12,1.0,std('#4a3a2a'),[0,.5,0],pm,10);const hd=box(1.0,.06,.06,std('#4a3a2a'),[0,1.0,0],pm);U.pump=hd;
+ // masts, yards, sails
+ const mastM=std('#8a6a42',{roughness:.7});
+ for(const [mx,top] of [[5,21],[-2.6,20]]){cyl(.2,.14,top,mastM,[mx,top/2,0],S,12);}
+ const bs=cyl(.12,.06,6,mastM,[13.5,1.8,0],S,10);bs.rotation.z=-Math.PI/2+.25;
+ const sq=[[7.5,10,3.2],[11.0,8.4,3.0],[14.2,7.0,2.6],[16.8,5.6,2.2]];
+ for(const [y,w,h] of sq){const yd=cyl(.08,.08,w+.6,mastM,[5.2,y,0],S,8);yd.rotation.x=Math.PI/2;const s=mesh(bulge(w,h,.6),canvas,[5.4,y-h/2,0],S,true);s.rotation.y=Math.PI/2;U.sails.push(s);}
+ const gs=new THREE.Shape();gs.moveTo(0,2.6);gs.lineTo(0,15);gs.lineTo(-6.8,12.8);gs.lineTo(-7.0,2.6);gs.closePath();const g1=mesh(new THREE.ShapeGeometry(gs),canvas,[-2.4,0,0],S,true);U.sails.push(g1);
+ const gf=cyl(.07,.07,7.2,mastM,[-6.0,2.6,0],S,8);gf.rotation.z=Math.PI/2;
+ for(const [tx,ty] of [[16.2,3.2],[13.5,2.6]]){const j=new THREE.Shape();j.moveTo(5.3,ty+11.5);j.lineTo(tx,ty);j.lineTo(5.6+(tx-5.6)*.35,1.3);j.closePath();const jm=mesh(new THREE.ShapeGeometry(j),canvas,[0,0,0],S,true);U.sails.push(jm);}
+ const line=(a,b)=>{const A=v3(...a),B=v3(...b);const m=cyl(.015,.015,A.distanceTo(B),ropeM,[0,0,0],S,4);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(v3(0,1,0),B.clone().sub(A).normalize());m.userData.noOcc=true;m.castShadow=false;return m;};
+ for(const [mx,top] of [[5,20],[-2.6,19]])for(const z of [-1,1])for(const dx of [-1.4,0,1.4])line([mx,top-1,0],[mx+dx,.8,z*2.7]);
+ line([5,20.5,0],[16.6,3.3,0]);line([-2.6,19.5,0],[5,19.5,0]);line([-2.6,19,0],[-10.6,1,0]);
+ // lifeboat lashed on the main hatch
+ U.yawl=yawl(S);U.yawl.position.set(0,.4,0);
+ return S;}
+function yawl(par){const g=grp([0,0,0],par);const o=outline(2.1,.75);
+ hullPart(o,0,.5,std('#e9e2cf',{roughness:.6}),g);const fl=mesh(new THREE.ShapeGeometry(outline(1.95,.62)),std('#8a6a42',{roughness:.8}),[0,.505,0],g,false);fl.rotation.x=-Math.PI/2;
+ for(const x of [-1,.1,1.1])box(.3,.05,1.2,std('#6b4a2a'),[x,.54,0],g);return g;}
+const MC=ship('#1d1b19','#e9e2cf');const DG=ship('#3a2a1c','#c9b48a');DG.userData.yawl.visible=false;
+const BOAT=yawl(scene);BOAT.scale.setScalar(1.0);
+const ROPE=cyl(.02,.02,1,ropeM,[0,0,0],scene,4);ROPE.userData.noOcc=true;
+// ================================================================== SEA
+const SEA=ocean([X.sea,WY,0],520,'#24566a');
+const GIB=new THREE.Group();scene.add(GIB);{const m=new THREE.IcosahedronGeometry(1,4);const p=m.attributes.position;for(let i=0;i<p.count;i++){const v=v3(p.getX(i),p.getY(i),p.getZ(i));const n=1+.15*Math.sin(v.x*7)+.1*Math.cos(v.z*9);p.setXYZ(i,v.x*n,v.y*n,v.z*n);}m.computeVertexNormals();
+ const r=mesh(m,std('#9a9686',{roughness:.95}),[0,0,0],GIB);r.scale.set(160,60,40);r.rotation.z=.12;GIB.position.set(X.sea-40,WY-8,-240);r.userData.noOcc=true;}
+const REEF=new THREE.Group();scene.add(REEF);for(let i=0;i<9;i++){const r=mesh(new THREE.IcosahedronGeometry(1.4+rnd()*1.6,1),std('#4a4640',{roughness:.95}),[X.sea-6+i*2.2,WY,(i%2?-1:1)*(2.4+rnd()*2)],REEF);r.userData.noOcc=true;}
+// ================================================================== NEW YORK HARBOUR
+{const x0=X.harb;ocean([x0,WY,-30],300,'#2e4a52');
+ const pier=box(60,.4,7,pbr('oak_wood_planks',{rep:[30,3],color:'#8a7254',rough:.85}),[x0,-.2,6.6]);
+ for(let i=0;i<30;i++)cyl(.18,.18,3,std('#4a3a2a'),[x0-29+i*2,-1.6,3.2],undefined,8).userData.noOcc=true;
+ for(let i=0;i<6;i++){const hgt=8+(i%3)*2;const b=box(9.4,hgt,8,pbr('weathered_plank_siding',{rep:[3,2],color:['#8a3f2a','#7a4a3a','#6b3a2a'][i%3],rough:.9}),[x0-26+i*10,hgt/2,15]);
+  for(let f=0;f<3;f++)for(let k=0;k<3;k++)box(1.1,1.4,.06,phys('#2a3440',{roughness:.1}),[x0-29+i*10+k*3,2+f*3,10.97]);}
+ for(let i=0;i<14;i++){const b=cyl(.32,.32,.9,std('#7a5a36',{roughness:.8}),[x0+3+(i%5)*.75,.45,8.6+Math.floor(i/5)*.75],undefined,14);for(const y of [.2,.7])cyl(.33,.33,.05,std('#2b2b2b',{metalness:.6}),[0,y-.45,0],b,14);}
+ for(let i=0;i<6;i++)box(.8,.7,.8,std('#9a7a52'),[x0-5+(i%3)*.9,.35,8.4+Math.floor(i/3)*.9]);
+ for(let i=0;i<4;i++){const g=grp([x0-24+i*14,0,9.6]);lampPost(g,[0,0,0],false);}
+ // other ships at anchor
+ for(const [x,z] of [[-30,-26],[36,-34]]){const s=ship('#2b2b2b','#a99a7a');s.position.set(x0+x,0,z);s.rotation.y=.3;s.userData.yawl.visible=false;}}
+// ================================================================== HOLD
+const BAR=[];let EMPTY=[];
+{const x0=X.hold;room(x0,9,5,2.4,{wall:woodM,floor:pbr('oak_wood_planks',{rep:[3,2],color:'#6b5438',rough:.9}),ceil:woodM});
+ const bm=std('#7a5a36',{roughness:.8}),band=std('#2b2b2b',{metalness:.6});
+ for(let i=0;i<48;i++){const col=i%12,row=Math.floor(i/12);const b=grp([x0-4+col*.72,.33+(row%2)*.62,-1.9+Math.floor(row/2)*.0+(row<2?0:.8)]);cyl(.3,.33,.9,bm,[0,0,0],b,14).rotation.x=Math.PI/2;for(const z of [-.32,.32]){const r=cyl(.31,.31,.05,band,[0,0,z],b,14);r.rotation.x=Math.PI/2;}BAR.push(b);}
+ EMPTY=BAR.filter((b,i)=>[2,5,9,14,17,22,27,31,40].includes(i));
+ for(let i=0;i<7;i++)box(.07,2.4,.07,std('#4a3a2a'),[x0-3.8+i*1.3,1.2,1.6]).userData.noOcc=true;
+ const water=mesh(new THREE.PlaneGeometry(9,5),phys('#3c5a5e',{roughness:.05,transparent:true,opacity:.55,transmission:.2}),[x0,.0,0],undefined,false);water.rotation.x=-Math.PI/2;water.userData.noOcc=true;window.__WTR=water;
+ const sl=new THREE.SpotLight('#e9f0ff',40,10,.6,.6,1.2);sl.position.set(x0,4,1.4);sl.target.position.set(x0,0,-.6);scene.add(sl);scene.add(sl.target);
+ const L=new THREE.PointLight('#ffd9a0',4,8,1.5);L.position.set(x0+2.4,1.9,.8);scene.add(L);}
+// ================================================================== CAPTAIN'S CABIN
+let CASE,LOGBK;{const x0=X.cabin;room(x0,5,4,2.3,{wall:pbr('oak_wood_planks',{rep:[3,1],color:'#7a5a3a',rough:.6}),floor:pbr('oak_wood_planks',{rep:[2,2],color:'#5a4228',rough:.8}),ceil:std('#6b5038')});
+ const T=grp([x0,0,-.6]);box(1.6,.06,.9,std('#5a3a22',{roughness:.5}),[0,.76,0],T);for(const [x,z] of [[-.7,-.35],[.7,-.35],[-.7,.35],[.7,.35]])cyl(.04,.04,.76,std('#4a2f1a'),[x,.38,z],T,8);
+ const MAP=cvs(512,512,(x,w,h)=>{x.fillStyle='#e9dcb8';x.fillRect(0,0,w,h);x.strokeStyle='#8a6a42';x.lineWidth=3;x.beginPath();x.moveTo(40,300);x.bezierCurveTo(120,260,180,330,250,280);x.stroke();x.fillStyle='#6b4a2a';x.font='bold 26px serif';x.fillText('AÇORES',300,240);for(let i=0;i<5;i++){x.beginPath();x.arc(320+i*24,260+i*6,6,0,7);x.fill();}x.strokeStyle='#b03a2a';x.setLineDash([10,8]);x.beginPath();x.moveTo(60,420);x.lineTo(460,250);x.stroke();});
+ mesh(new THREE.PlaneGeometry(.8,.6),std('#fff',{map:MAP,roughness:.9}),[-.3,.795,0],T,false).rotation.x=-Math.PI/2;
+ const LG=cvs(512,256,(x,w,h)=>{x.fillStyle='#f2e9d0';x.fillRect(0,0,w,h);x.fillStyle='#3a2a1c';x.font='italic 22px serif';const L=['Nov 24 — wind light','Nov 25 — 8 a.m. Eastern pt.','of St. Mary\'s bore','SSW 6 miles'];L.forEach((s,i)=>x.fillText(s,20,40+i*34));x.fillRect(w/2-1,0,2,h);});
+ LOGBK=mesh(new THREE.PlaneGeometry(.5,.25),std('#fff',{map:LG,roughness:.9}),[.45,.8,.1],T,false);LOGBK.rotation.x=-Math.PI/2;
+ cyl(.04,.05,.07,std('#111'),[.75,.82,-.2],T,10);
+ const lamp=grp([x0,1.95,-.6]);cyl(.08,.1,.22,phys('#ffe6b0',{transparent:true,opacity:.6}),[0,0,0],lamp,12);const lg=glow(.6,'#ffd28a');lamp.add(lg);
+ // bunk, shelves, clothes, sea chest
+ box(1.9,.5,.8,std('#5a3a22'),[x0-1.5,.25,1.55]);box(1.8,.15,.7,std('#e9e2cf'),[x0-1.5,.55,1.55]);
+ const shelf=grp([x0+1.7,0,-1.94]);box(1.0,1.8,.3,std('#4a2f1a'),[0,.9,0],shelf);for(let j=0;j<3;j++){box(.95,.03,.28,std('#3a2414'),[0,.5+j*.5,.02],shelf);for(let i=0;i<7;i++)box(.07,.36,.22,std(['#7a1f2b','#1f3a5a','#3a5a2a','#6b4a2a'][(i+j)%4]),[-.4+i*.12,.7+j*.5,.03],shelf);}
+ CASE=grp([x0-.9,.9,-1.86]);box(.5,.32,.3,std('#5a3a22'),[0,0,0],CASE);box(.44,.26,.02,std('#7a1f2b'),[0,0,.14],CASE);const lid=box(.5,.04,.3,std('#5a3a22'),[0,.2,-.12],CASE);lid.rotation.x=-1.2;
+ box(.7,.04,.34,std('#3a2414'),[x0-.9,.72,-1.86]);
+ for(let i=0;i<3;i++){const c=box(.45,.8,.06,std(['#1d2a40','#5a2a3a','#e9e2cf'][i],{roughness:.95}),[x0+2.46,1.3,.6-i*.55]);c.rotation.y=Math.PI/2;}
+ rbox(.9,.5,.5,.04,std('#3a2414'),[x0+1.6,.25,1.5]);
+ const L=new THREE.PointLight('#ffd9a0',8,8,1.4);L.position.set(x0,1.9,-.4);scene.add(L);}
+// ================================================================== GIBRALTAR VICE-ADMIRALTY COURT
+{const x0=X.court;room(x0,12,9,4.2,{wall:pbr('painted_plaster_wall',{rep:[4,2],color:'#d6ccb4'}),floor:pbr('oak_wood_planks',{rep:[4,3],color:'#4a3220',rough:.5})});
+ box(5,1.3,1.2,std('#3f2914',{roughness:.55}),[x0,.65,-3.6]);box(5.2,.08,1.3,std('#5a3a22'),[x0,1.34,-3.6]);
+ const crest=cvs(256,256,(x,w,h)=>{x.fillStyle='#d6ccb4';x.fillRect(0,0,w,h);x.fillStyle='#b8902f';x.beginPath();x.arc(128,128,90,0,7);x.fill();x.fillStyle='#16181c';x.font='bold 30px serif';x.textAlign='center';x.fillText('DIEU ET',128,120);x.fillText('MON DROIT',128,160);});
+ mesh(new THREE.PlaneGeometry(1.1,1.1),std('#fff',{map:crest}),[x0,2.8,-4.45],undefined,false);
+ for(let i=0;i<3;i++)box(3,.45,.5,std('#5a3a22'),[x0-3.4+i*3.4,.22,2.6]);
+ const L=new THREE.PointLight('#fff1dc',16,16,1.3);L.position.set(x0,3.6,0);scene.add(L);}
+// ================================================================== DOYLE'S STUDY
+let BOOK;{const x0=X.study;room(x0,6,5,2.8,{wall:std('#3f5a4a',{roughness:.85}),floor:pbr('oak_wood_planks',{rep:[2,2],color:'#5a4228',rough:.7})});
+ for(let k=0;k<2;k++){const sh=grp([x0-2.4+k*1.2,0,-2.35]);box(1.1,2.4,.3,std('#3a2414'),[0,1.2,0],sh);for(let j=0;j<5;j++)for(let i=0;i<9;i++)box(.09,.34,.22,std(['#7a1f2b','#1f3a5a','#3a5a2a','#6b4a2a','#2b2b2b'][(i+j+k)%5]),[-.45+i*.11,.35+j*.45,.04],sh);}
+ const D=grp([x0+.9,0,-.8]);box(1.6,.06,.8,std('#4a2f1a',{roughness:.45}),[0,.76,0],D);box(.5,.7,.75,std('#3a2414'),[-.52,.38,0],D);box(.5,.7,.75,std('#3a2414'),[.52,.38,0],D);
+ const PG=cvs(512,320,(x,w,h)=>{x.fillStyle='#f2e9d0';x.fillRect(0,0,w,h);x.fillStyle='#2b1d12';x.font='bold 30px serif';x.fillText("J. Habakuk Jephson's",30,60);x.fillText('Statement',30,100);x.font='italic 18px serif';for(let i=0;i<7;i++)x.fillRect(30,140+i*24,420-(i%3)*60,3);});
+ BOOK=mesh(new THREE.PlaneGeometry(.5,.32),std('#fff',{map:PG,roughness:.9}),[0,.795,.05],D,false);BOOK.rotation.x=-Math.PI/2;
+ const lamp=grp([.55,.8,-.25],D);cyl(.08,.1,.05,std('#b8902f',{metalness:.8,roughness:.3}),[0,0,0],lamp,12);cyl(.015,.015,.35,std('#b8902f',{metalness:.8}),[0,.18,0],lamp,6);const sh2=cyl(.06,.16,.16,std('#2f6b3a',{emissive:'#2f6b3a',emissiveIntensity:.3}),[0,.4,0],lamp,14);
+ const L=new THREE.PointLight('#ffcf8a',10,9,1.4);L.position.set(x0+1.4,1.4,-.4);scene.add(L);}
+// ================================================================== PEOPLE
+const BRIGGS=P({name:'captain-briggs',skin:'#f0cba8',hair:'#5a3a24',top:{kind:'coat',color:'#1d2a40',shirt:'#f4f1e8'},pants:'#1d1f24',hat:'flat',hatColor:'#1d1f24',face:{mustache:1,stubble:1}});
+const SARAH=P({name:'sarah-briggs',skin:'#f3d5bd',hair:'#6b4a2a',longHair:true,top:{kind:'dress',color:'#5a2a3a'},pants:'#3a1f24',face:{lips:1}});
+const SOPHIA=P({name:'sophia',skin:'#f3d5bd',hair:'#c79a5a',longHair:true,top:{kind:'dress',color:'#e9d8c4'},pants:'#e9d8c4',face:{mouth:'smile'}});SOPHIA.scale.setScalar(.56);
+const CREW=[0,1].map(i=>P({name:'sailor'+(i+1),skin:['#e2b48f','#c98a63'][i],hair:['#c79a5a','#111'][i],top:{kind:'work',color:['#e9e2cf','#2b3a5a'][i],shirt:'#e9e2cf'},pants:['#2b3a5a','#3a3f48'][i],hat:'flat',hatColor:'#2b2b2b',face:{stubble:1}}));
+const MORE=P({name:'captain-morehouse',skin:'#efc9a8',hair:'#3a2a1c',top:{kind:'coat',color:'#3a2a1c',shirt:'#e9e2cf'},pants:'#25282e',hat:'flat',hatColor:'#2b2b2b',face:{mustache:1,stubble:1,frown:1}});
+const DEV=P({name:'oliver-deveau',skin:'#e2b48f',hair:'#2b1d12',top:{kind:'work',color:'#5a4a3a',shirt:'#e9e2cf'},pants:'#2b2f38',face:{stubble:1,browUp:1}});
+const DGS=P({name:'dei-gratia-sailor',skin:'#c98a63',hair:'#111',top:{kind:'work',color:'#7a1f2b',shirt:'#e9e2cf'},pants:'#3a3f48',face:{stubble:1}});
+const FLOOD=P({name:'frederick-flood',skin:'#f3d5bd',hair:'#e9e9e9',top:{kind:'suit',color:'#16181c',tie:'#e9e2cf',shirt:'#f4f1e8'},pants:'#16181c',face:{age:1,frown:1}});
+const DOYLE=P({name:'arthur-conan-doyle',skin:'#f0cba8',hair:'#3a2a1c',top:{kind:'suit',color:'#3a3f48',tie:'#7a1f2b',shirt:'#f4f1e8'},pants:'#3a3f48',face:{mustache:1}});
+const XCREW=[0,1,2,3,4].map(i=>extra({name:'xcrew'+i,skin:['#f0cba8','#8d5a3c','#e2b48f','#c98a63','#f3d5bd'][i],hair:['#c79a5a','#111','#6b4a2a','#111','#a8a8a8'][i],top:{kind:'work',color:['#2b3a5a','#e9e2cf','#5a4a3a','#3a3f48','#7a5a36'][i],shirt:'#e9e2cf'},pants:'#2b2f38',hat:i%2?'flat':undefined,hatColor:'#2b2b2b'}));
+const DOCK=[0,1].map(i=>extra({name:'dock'+i,skin:['#c98a63','#f0cba8'][i],hair:'#2b1d12',top:{kind:'work',color:['#6b4a2a','#3a3f48'][i],shirt:'#e9e2cf'},pants:'#2b2f38',hat:'flat',hatColor:'#3a2a1c'}));
+const PROP=(f)=>{const g=new THREE.Group();f(g);return g;};
+const SCOPE=holdProp(MORE,PROP(g=>{const t=cyl(.03,.04,.5,std('#b8902f',{metalness:.85,roughness:.25}),[0,0,0],g,12);t.rotation.x=Math.PI/2;}));
+const PEN=holdProp(BRIGGS,PROP(g=>{cyl(.004,.004,.16,std('#e9e2cf'),[0,0,0],g,5).rotation.x=Math.PI/2.5;}));
+const DPEN=holdProp(DOYLE,PROP(g=>{cyl(.005,.005,.15,std('#111'),[0,0,0],g,5).rotation.x=Math.PI/2.5;}));
+const LANT=holdProp(DEV,PROP(g=>{cyl(.07,.08,.2,phys('#ffe6b0',{transparent:true,opacity:.7}),[0,-.12,0],g,10);const gl=glow(.5,'#ffd28a');gl.position.y=-.12;g.add(gl);}));
+const PAPER=holdProp(FLOOD,PROP(g=>{box(.22,.3,.005,std('#f2e9d0'),[0,0,0],g);}),0);
+const ALL=[BRIGGS,SARAH,SOPHIA,...CREW,MORE,DEV,DGS,FLOOD,DOYLE];
+// ================================================================== helpers
+const FULLQA=new Map();ALL.forEach(d=>FULLQA.set(d,d.userData.qa));
+const headOnly=(d)=>{const f=FULLQA.get(d);d.userData.qa={head:f.head,face:f.face};};
+const shipAt=(S,set,x,z,ry=0)=>{S.visible=true;S.position.set(X[set]+x,0,z);S.rotation.set(0,ry,0);};
+const boatAt=(set,x,z,ry=0)=>{BOAT.visible=true;BOAT.position.set(X[set]+x,WY-.2,z);BOAT.rotation.set(0,ry,0);};
+const inBoat=(d,lx,ry=Math.PI/2)=>{d.visible=true;const p=v3(lx,0,0).applyEuler(BOAT.rotation).add(BOAT.position);d.position.set(p.x,BOAT.position.y+.15,p.z);d.rotation.set(0,BOAT.rotation.y+ry,0);pose(d,'sit');headOnly(d);};
+const ropeBetween=(a,b)=>{ROPE.visible=true;ROPE.position.copy(a).add(b).multiplyScalar(.5);ROPE.scale.y=a.distanceTo(b);ROPE.quaternion.setFromUnitVectors(v3(0,1,0),b.clone().sub(a).normalize());};
+// ================================================================== SHOTS
+// ---- 0 hook: a ship drifting
+sh(TS[0],C(0,'drifting'),'sea',[-60,6,40],[-48,5,34],[0,6,0],[0,6,0],40,{mood:'day',mc:[0,0],swing:1});
+sh(C(0,'drifting'),TS[1],'sea',[-24,2.2,16],[-20,2.0,14],[0,5,0],[0,5,0],48,{mood:'day',mc:[0,0],swing:1,torn:1});
+// ---- 1 climbed aboard; sails up; food & water; belongings
+sh(TS[1],C(1,'sails'),'sea',[-1.2,2.4,4.4],[-1.0,2.3,4.0],[3,1.0,0],[3,1.0,0],52,{mood:'day',mc:[0,0],torn:1,noyawl:1,act:(t,k)=>{put(DEV,'sea',3.4,-1.0,-1.0,'stand',{stubble:1,browUp:1});put(DGS,'sea',1.4,-1.8,-1.9,'stand',{stubble:1});}});
+sh(C(1,'sails'),C(1,'food'),'sea',[1,1.6,2.4],[1,1.6,2.2],[5,12,0],[5,14,0],62,{mood:'day',mc:[0,0],torn:1,noyawl:1});
+sh(C(1,'food'),C(1,'crew'),'hold',[3.2,1.4,1.2],[3.0,1.35,1.0],[0,.6,-1.6],[0,.6,-1.6],56,{mood:'dim',dry:1});
+sh(C(1,'crew'),TS[2],'cabin',[1.2,1.5,1.4],[1.0,1.5,1.2],[2.4,1.2,.2],[2.4,1.2,.2],56,{mood:'dim'});
+// ---- 2 nobody
+sh(TS[2],TS[3],'sea',[-3.6,3.4,-2.4],[-4.0,3.6,-2.0],[-9.6,1.0,0],[-9.6,1.0,0],50,{mood:'day',mc:[0,0],torn:1,noyawl:1,spin:1});
+// ---- 3 ten people vanished (they posed on the pier before leaving)
+sh(TS[3],C(3,'and'),'harb',[0,2.6,10.4],[0,2.6,10.2],[0,1.0,6.0],[0,1.0,6.0],60,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',-.9,6.4,0,'stand',{mustache:1,stubble:1});put(SARAH,'harb',0,6.4,0,'stand',{lips:1});put(SOPHIA,'harb',.5,6.9,0,'stand',{mouth:'smile'});put(CREW[0],'harb',1.4,6.4,0,'stand',{stubble:1});put(CREW[1],'harb',-1.9,6.4,0,'stand',{stubble:1});
+  XCREW.forEach((d,i)=>put(d,'harb',-2.8+i*1.4,5.4,0,'stand'));}});
+sh(C(3,'and'),TS[4],'sea',[-30,3,-22],[-26,3,-20],[0,4,0],[0,4,0],46,{mood:'day',mc:[0,0],swing:1,torn:1,noyawl:1,fog:[10,140]});
+// ---- 4 title
+sh(TS[4],TS[5],'sea',[30,4,22],[24,4,20],[0,8,0],[0,8,0],50,{mood:'day',mc:[0,0],fog:[20,180]});
+// ---- 5 New York harbour
+sh(TS[5],TS[6],'harb',[-24,6,20],[-18,6,19],[0,3,-2],[0,3,-2],46,{mood:'day',ny:1});
+// ---- 6 cargo ship getting ready
+sh(TS[6],TS[7],'harb',[8,1.7,11.6],[7.2,1.7,11.4],[0,1.4,3],[-1,1.6,2],52,{mood:'day',ny:1,act:(t,k)=>{DOCK.forEach((d,i)=>walkTo(d,'harb',6-i*1.6,8.2+i*.6,2.6-i*1.6,6.4+i*.6,k,t*4+i,.4));}});
+// ---- 7 Captain Briggs
+sh(TS[7],TS[8],'harb',[0,1.6,10.6],[0,1.6,10.2],[0,1.1,6.4],[0,1.15,6.4],46,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',0,6.4,0,'stand',{mustache:1,stubble:1});}});
+// ---- 8 Sarah and Sophia
+sh(TS[8],TS[9],'harb',[0,1.5,10.8],[0,1.5,10.4],[0,.95,6.4],[0,.95,6.4],48,{mood:'day',ny:1,act:(t,k)=>{put(BRIGGS,'harb',-1.0,6.4,.3,'stand',{mustache:1,stubble:1,mouth:'smile'});put(SARAH,'harb',.3,6.4,-.2,'stand',{lips:1,mouth:'smile'});put(SOPHIA,'harb',1.1,6.6,-.3,'stand',{mouth:'smile'});}});
+// ---- 9 seven crew on deck
+sh(TS[9],TS[10],'sea',[8.4,3.6,0],[8.0,3.5,0],[0,1.0,0],[0,1.0,0],56,{mood:'day',mc:[0,0],act:(t,k)=>{put(CREW[0],'sea',3.4,-1.2,Math.PI/2,'stand',{stubble:1});put(CREW[1],'sea',3.4,1.2,Math.PI/2,'stand',{stubble:1});XCREW.forEach((d,i)=>put(d,'sea',1.6-(i%2)*.4,-1.8+i*.9,Math.PI/2,'stand'));}});
+// ---- 10 the hold: barrels of alcohol
+sh(TS[10],C(10,'Industrial'),'hold',[3.4,1.5,1.4],[3.0,1.45,1.2],[-1,.6,-1.6],[-1.4,.6,-1.6],54,{mood:'dim',dry:1});
+sh(C(10,'Industrial'),TS[11],'hold',[-1.0,1.0,.4],[-1.2,.98,.3],[-2.4,.6,-1.6],[-2.4,.6,-1.6],44,{mood:'dim',dry:1});
+// ---- 11 sets sail
+sh(TS[11],TS[12],'sea',[30,3,-30],[26,3.2,-26],[0,6,0],[-2,6,0],46,{mood:'dawn',mc:[0,0],move:1});
+// ---- 12 the Dei Gratia leaves
+sh(TS[12],C(12,'The',1),'sea',[-30,3,30],[-26,3.2,28],[0,6,0],[2,6,0],46,{mood:'day',dg:[0,0],move:1});
+sh(C(12,'The',1),TS[13],'sea',[14,10,-22],[12,10,-20],[0,6,0],[0,6,0],50,{mood:'day',dg:[0,0],move:1});
+// ---- 13 December 4: the Dei Gratia between the Azores and Portugal
+sh(TS[13],TS[14],'sea',[60,24,40],[50,22,36],[0,4,0],[0,4,0],42,{mood:'day',dg:[0,0],move:1});
+// ---- 14 lookout sees a ship, swinging
+sh(TS[14],C(14,'She'),'sea',[4,2.0,3.0],[3.6,2.0,2.8],[8,1.6,0],[8,1.6,0],50,{mood:'day',dg:[0,0],act:(t,k)=>{put(DGS,'sea',8.6,-.4,-1.2,'point',{stubble:1,mouth:'open'});setArm(DGS,1,{x:-1.6,z:-.4,ex:-.1});}});
+sh(C(14,'She'),TS[15],'sea',[2,2.4,-.8],[2,2.4,-.8],[-80,4,-60],[-80,4,-60],18,{mood:'day',dg:[0,0],mc:[-80,-60],swing:1,torn:1,noyawl:1});
+// ---- 15 the captain's telescope; nobody at the wheel
+sh(TS[15],C(15,'It'),'sea',[5.2,1.7,3.2],[5.0,1.7,3.0],[2,1.3,0],[2,1.3,0],48,{mood:'day',dg:[0,0],act:(t,k)=>{put(MORE,'sea',2.4,-.4,1.0,'hold',{mustache:1,stubble:1,frown:1});SCOPE.visible=true;setArm(MORE,1,{x:-1.7,z:.3,ex:-1.4});}});
+sh(C(15,'It'),TS[16],'sea',[-5.6,2.6,-3.4],[-5.8,2.6,-3.2],[-9.6,1.1,0],[-9.6,1.1,0],34,{mood:'day',mc:[0,0],torn:1,noyawl:1,spin:1,scope:1});
+// ---- 16 row over, climb aboard
+sh(TS[16],C(16,'and'),'sea',[-4,1.0,14],[-4.4,1.0,13],[-2,-.6,6],[-2,-.6,5],50,{mood:'day',mc:[0,-10],torn:1,noyawl:1,act:(t,k)=>{boatAt('sea',lerp(-6,-1,k),5.2,-.2);inBoat(DEV,-.6,Math.PI/2);inBoat(DGS,.7,Math.PI/2);}});
+sh(C(16,'and'),TS[17],'sea',[6,2.4,4.2],[5.6,2.4,4.0],[1.2,1.0,0],[1.2,1.0,0],52,{mood:'day',mc:[0,0],torn:1,noyawl:1,act:(t,k)=>{walkTo(DEV,'sea',2.6,-1.2,2.4,.6,k,t*4,.36);walkTo(DGS,'sea',1.2,-1.0,1.4,.8,k,t*4+1,.36);}});
+// ---- 17 wet and messy but seaworthy
+sh(TS[17],TS[18],'sea',[-1.6,2.6,3.6],[-1.2,2.6,3.4],[2.6,1.0,-.4],[2.8,1.0,-.4],52,{mood:'day',mc:[0,0],torn:1,noyawl:1,hatch:1,act:(t,k)=>{put(DEV,'sea',2.6,-.6,-1.4,'point',{stubble:1,browUp:1});setArm(DEV,1,{x:-1.5,z:-.2,ex:-.1});}});
+// ---- 18 water in the hold, torn sails, hatches open
+sh(TS[18],C(18,'Some'),'hold',[3.4,1.5,1.4],[3.0,1.45,1.2],[-1,.4,-1.6],[-1.4,.4,-1.6],54,{mood:'dim'});
+sh(C(18,'Some'),C(18,'Some',2),'sea',[1,1.6,2.4],[1,1.6,2.2],[5,12,0],[5,14,0],62,{mood:'day',mc:[0,0],torn:1,noyawl:1});
+sh(C(18,'Some',2),TS[19],'sea',[2.2,2.4,2.2],[2.0,2.3,2.0],[0,.2,0],[0,.2,0],48,{mood:'day',mc:[0,0],torn:1,noyawl:1,hatch:1});
+// ---- 19 the cabins
+sh(TS[19],TS[20],'cabin',[1.6,1.55,1.6],[1.4,1.55,1.5],[-.4,1.0,-.6],[-.4,1.0,-.6],58,{mood:'dim',act:(t,k)=>{put(DEV,'cabin',-.6,.4,1.0,'hold',{stubble:1,browUp:1});LANT.visible=true;}});
+// ---- 20 a few things missing
+sh(TS[20],TS[21],'cabin',[.4,1.4,.6],[.2,1.35,.4],[-.9,.95,-1.86],[-.9,.95,-1.86],44,{mood:'dim'});
+// ---- 21 lifeboat gone; instruments gone
+sh(TS[21],C(21,'And'),'sea',[3.2,3.0,2.6],[3.0,2.9,2.4],[0,.3,0],[0,.3,0],50,{mood:'day',mc:[0,0],torn:1,noyawl:1});
+sh(C(21,'And'),TS[22],'cabin',[-.4,1.3,-.6],[-.5,1.25,-.8],[-.9,.92,-1.86],[-.9,.92,-1.86],40,{mood:'dim'});
+// ---- 22 everyone into the small boat, in a hurry
+sh(TS[22],TS[23],'sea',[-3,1.6,9.0],[-3.4,1.6,8.6],[0,-1.2,4.6],[0,-1.0,4.6],52,{mood:'day',mc:[0,0],noyawl:1,act:(t,k)=>{boatAt('sea',0,4.8,0);inBoat(BRIGGS,-1.0,Math.PI/2);inBoat(SARAH,.1,Math.PI/2);inBoat(CREW[0],1.0,Math.PI/2);ropeBetween(v3(X.sea+2,WY+.4,4.8),v3(X.sea+3.4,.8,2.6));}});
+// ---- 23 last log entry
+sh(TS[23],C(23,'near'),'cabin',[1.2,1.55,1.2],[1.0,1.55,1.1],[.3,1.15,-.9],[.3,1.15,-.9],52,{mood:'dim',act:(t,k)=>{put(BRIGGS,'cabin',.45,-1.35,0,'hold',{mustache:1,stubble:1});PEN.visible=true;setArm(BRIGGS,1,{x:-.9+Math.sin(t*8)*.05,z:.1,ex:-.8});headOnly(BRIGGS);BRIGGS.userData.head.rotation.y=0;}});
+sh(C(23,'near'),TS[24],'cabin',[.45,1.25,-.25],[.45,1.22,-.3],[.45,.8,-.5],[.45,.8,-.5],46,{mood:'dim'});
+// ---- 24 sailed to Gibraltar
+sh(TS[24],TS[25],'sea',[40,5,30],[34,5,28],[0,6,-20],[0,6,-30],46,{mood:'day',mc:[0,0],noyawl:1,gib:1,move:1});
+// ---- 25 suspicious: mutiny? murder? pirates?
+sh(TS[25],TS[26],'court',[1.4,1.7,3.2],[1.2,1.7,3.0],[0,1.3,-2.0],[0,1.3,-2.0],50,{mood:'room',act:(t,k)=>{put(FLOOD,'court',-.6,-2.4,.3,'point',{age:1,frown:1});setArm(FLOOD,1,{x:-1.4,z:.3,ex:-.2});put(MORE,'court',1.6,-.6,-1.2,'stand',{mustache:1,stubble:1});MORE.userData.head.rotation.y=.5;}});
+// ---- 26 investigated; no evidence
+sh(TS[26],TS[27],'sea',[6,2.4,3.6],[5.6,2.4,3.4],[1.8,1.0,-.4],[1.8,1.0,-.4],50,{mood:'day',mc:[0,0],noyawl:1,act:(t,k)=>{put(FLOOD,'sea',1.8,-1.0,.6,'hold',{age:1,frown:1});PAPER.visible=true;}});
+// ---- 27 lifeboat never found
+sh(TS[27],TS[28],'sea',[-12,3,10],[-10,3.4,8],[0,WY,0],[0,WY,0],46,{mood:'day',fog:[8,90],act:(t,k)=>{boatAt('sea',0,0,.6);}});
+// ---- 28 so what happened?
+sh(TS[28],TS[29],'sea',[-20,2,12],[-17,2.2,10],[0,5,0],[0,5,0],46,{mood:'day',mc:[0,0],swing:1,torn:1,noyawl:1,fog:[10,140]});
+// ---- 29 cargo theory: nine empty barrels
+sh(TS[29],TS[30],'hold',[3.4,1.6,1.4],[3.2,1.6,1.3],[-.4,.6,-1.6],[-.4,.6,-1.6],58,{mood:'dim',dry:1,empty:1});
+// ---- 30 fumes, fear of explosion, into the lifeboat
+sh(TS[30],C(30,'ordered'),'sea',[5.8,2.4,2.4],[5.6,2.4,2.2],[1.4,1.0,-.6],[1.4,1.0,-.6],50,{mood:'day',mc:[0,0],hatch:1,act:(t,k)=>{put(BRIGGS,'sea',1.6,.9,.9,'stand',{mustache:1,stubble:1,frown:1,browUp:1});put(CREW[0],'sea',3.4,-.4,.9,'stand',{stubble:1,frown:1});}});
+sh(C(30,'ordered'),TS[31],'sea',[-3,1.6,9.0],[-3.4,1.6,8.6],[0,-1.2,4.6],[0,-1.0,4.6],52,{mood:'day',mc:[0,0],noyawl:1,act:(t,k)=>{boatAt('sea',0,lerp(4.8,7.2,k),0);inBoat(BRIGGS,-1.0,Math.PI/2);inBoat(SARAH,.1,Math.PI/2);inBoat(CREW[1],1.0,Math.PI/2);ropeBetween(v3(X.sea+2,WY+.4,lerp(4.8,7.2,k)),v3(X.sea+3.4,.8,2.6));}});
+// ---- 31 the rope broke; lost at sea
+sh(TS[31],TS[32],'sea',[-16,4,30],[-18,4,32],[0,0,14],[0,0,18],46,{mood:'day',mc:[0,0],noyawl:1,move:1,fog:[10,120],act:(t,k)=>{boatAt('sea',-2-k*6,lerp(16,24,k),.4);}});
+// ---- 32 the pumps failed; feared sinking
+sh(TS[32],TS[33],'sea',[-1.6,2.6,4.2],[-1.4,2.6,4.0],[-3.4,1.3,1.2],[-3.4,1.3,1.2],54,{mood:'day',mc:[0,0],pumping:1,act:(t,k)=>{put(CREW[1],'sea',-3.6,.7,Math.PI/2,'holdBoth',{stubble:1,frown:1});put(BRIGGS,'sea',-2.2,.2,-.9,'stand',{mustache:1,stubble:1,frown:1});}});
+// ---- 33 Conan Doyle
+sh(TS[33],C(33,'wrote'),'study',[2.4,1.6,1.8],[2.2,1.6,1.6],[.9,1.0,-.6],[.9,1.0,-.6],52,{mood:'dim',act:(t,k)=>{put(DOYLE,'study',.9,-.2,Math.PI,'hold',{mustache:1});DPEN.visible=true;setArm(DOYLE,1,{x:-.9+Math.sin(t*8)*.05,z:.1,ex:-.8});headOnly(DOYLE);}});
+sh(C(33,'wrote'),TS[34],'study',[.9,1.3,-.5],[.9,1.25,-.55],[.9,.8,-.75],[.9,.8,-.75],44,{mood:'dim'});
+// ---- 34 legend
+sh(TS[34],TS[35],'sea',[-20,2,12],[-17,2.2,10],[0,5,0],[0,5,0],46,{mood:'day',mc:[0,0],swing:1,torn:1,noyawl:1,fog:[6,90]});
+// ---- 35 twelve more years; wrecked for the insurance
+sh(TS[35],C(35,'until'),'sea',[30,6,24],[26,6,22],[0,6,0],[-2,6,0],46,{mood:'day',mc:[0,0],noyawl:1,move:1});
+sh(C(35,'until'),TS[36],'sea',[-18,3,14],[-16,3,13],[0,3,0],[0,3,0],48,{mood:'dusk',mc:[0,0],noyawl:1,reef:1});
+// ---- 36 ten people: never know
+sh(TS[36],TS[37],'sea',[-30,6,20],[-36,8,24],[0,WY,0],[0,WY,0],40,{mood:'day',fog:[8,110],act:(t,k)=>{boatAt('sea',0,0,.6);}});
+// ---- 37 what do you think?
+sh(TS[37],TS[38],'sea',[-24,2.2,16],[-22,2.2,15],[0,5,0],[0,5,0],48,{mood:'day',mc:[0,0],swing:1,torn:1,noyawl:1,fog:[10,160]});
+// ---- 38 outro
+sh(TS[38],DUR,'sea',[30,4,22],[38,8,28],[0,8,0],[0,8,0],50,{mood:'day',mc:[0,0],torn:1,noyawl:1,fog:[20,180]});
+// ================================================================== overlays
+const LBL=[
+ [v3(X.harb,1.8,5.2),'<b>10 people</b>',W(3,'Ten'),C(3,'and')],
+ [v3(X.sea-9.6,1.8,0),'the wheel',W(15,'wheel')-.3,TS[16]-.1],
+ [v3(X.sea,1.0,0),'lifeboat: gone',W(21,'lifeboat')-.3,C(21,'And')],
+ [v3(X.cabin-.9,1.25,-1.86),'instruments: gone',W(21,'instruments')-.3,TS[22]-.1],
+ [v3(X.harb,2.0,6.4),'Benjamin Briggs',W(7,'Benjamin')-.2,TS[8]-.1],
+];
+const CARDS=[['cYear',W(0,'1872'),C(0,'drifting')],['cSails',W(1,'sails'),C(1,'crew')],['cNobody',W(2,'nobody'),TS[3]-.1],['cTen',W(3,'Ten'),C(3,'and')],
+ ['cNY',W(5,'November'),TS[6]-.1],['cGenoa',W(6,'Genoa')-.3,TS[7]-.1],['cBriggs',W(7,'captain'),TS[8]-.1],['cFam',W(8,'wife'),TS[9]-.1],['cCrew',W(9,'seven'),TS[10]-.1],
+ ['cBarrels',W(10,'seventeen')-.2,TS[11]-.1],['cNov7',W(11,'November'),TS[12]-.1],['cDG',W(12,'Dei')-.2,TS[13]-.1],['cDec4',W(13,'December'),TS[14]-.1],['cWheel',W(15,'nobody'),TS[16]-.1],
+ ['cGood',W(17,'good')-.2,TS[18]-.1],['cWater',W(18,'metre')-.3,C(18,'Some')],['cBoat',W(21,'lifeboat')-.2,C(21,'And')],['cInst',W(21,'instruments')-.3,TS[22]-.1],['cLog',W(23,'last'),TS[24]-.1],
+ ['cGib',W(24,'Gibraltar')-.3,TS[25]-.1],['cMut',W(25,'mutiny')-.3,TS[26]-.1],['cNoEv',W(26,'no')-.2,TS[27]-.1],['cNever',W(27,'never')-.2,TS[28]-.1],['c9',W(29,'nine')-.2,TS[30]-.1],
+ ['cFumes',W(30,'fumes')-.3,C(30,'ordered')],['cPump',W(32,'pumps')-.2,TS[33]-.1],['cDoyle',W(33,'Arthur')-.2,TS[34]-.1],['cWreck',W(35,'wrecked')-.3,TS[36]-.1],
+ ['pVote',W(37,'what')-.2,TS[38]-.1],['title',W(4,'true'),TS[5]-.1],['endsc',VEND+.4,DUR]];
+const CH=[[TS[5],'1 · NEW YORK, 1872'],[TS[13],'2 · THE DISCOVERY'],[TS[20],'3 · WHAT WAS MISSING'],[TS[24],'4 · GIBRALTAR'],[TS[28],'5 · THE THEORIES'],[TS[33],'6 · THE LEGEND']];
+const BOOMS=[W(2,'nobody'),W(3,'vanished'),W(15,'nobody'),W(21,'gone'),W(25,'mutiny'),W(27,'never'),W(29,'empty'),W(35,'wrecked')];
+const NHEMI=new THREE.HemisphereLight('#c9d6e6','#3a4650',0);scene.add(NHEMI);
+K.run({LBL,CARDS,BOOMS,CH,
+ before:(t,s,k)=>{FULLQA.forEach((q,d)=>d.userData.qa=q);ALL.forEach(d=>d.userData.head.rotation.y=0);SEA.tick(t);
+  MC.visible=false;DG.visible=false;BOAT.visible=false;ROPE.visible=false;GIB.visible=!!s.gib;REEF.visible=!!s.reef;
+  if(s.set==='harb')shipAt(MC,'harb',0,0,0);
+  if(s.mc){shipAt(MC,'sea',s.mc[0],s.mc[1],s.move?-.3:0);if(s.move)MC.position.x+=k*4;if(s.swing){MC.rotation.y=Math.sin(t*.5)*.35;MC.rotation.z=Math.sin(t*.9)*.04;}else{MC.rotation.z=Math.sin(t*.7)*.008;}
+   if(s.reef){MC.rotation.set(.22,.4,.0);MC.position.y=-.9;}}
+  if(s.dg){shipAt(DG,'sea',s.dg[0],s.dg[1],0);if(s.move){DG.position.x+=k*4;DG.rotation.y=-.2;}}
+  MC.userData.yawl.visible=!s.noyawl&&!s.mcNoYawl;MC.userData.sails.forEach(m=>m.material=s.torn?canvasT:canvas);
+  MC.userData.hatch.visible=!s.hatch;MC.userData.hatchOpen.visible=!!s.hatch;MC.userData.wheel.rotation.x=s.spin?Math.sin(t*.8)*.6:0;MC.userData.pump.rotation.z=s.pumping?Math.sin(t*5)*.4:0;
+  window.__WTR.visible=!s.dry;EMPTY.forEach(b=>b.children[0].material=s.empty?EMPTYM:BARM);},
+ light:(s,t)=>{NHEMI.intensity=0;if(s.set==='sea'||s.set==='harb'){if(s.ny){scene.fog=new THREE.Fog('#b9c0c4',40,260);sun.intensity=2.0;sun.color.set('#e9eef2');NHEMI.intensity=.6;}
+   if(s.fog){scene.fog=new THREE.Fog('#b9c4cc',s.fog[0],s.fog[1]);sun.intensity=1.4;NHEMI.intensity=.8;}}},
+ after:(t,s,k)=>{if(window.__HIDE)window.__HIDE(ALL,ROPE,BOAT);}});
+const BARM=BAR[0].children[0].material,EMPTYM=std('#a8442f',{roughness:.7,emissive:'#5a1a10',emissiveIntensity:.5});
+</script>
+</body>
+</html>

@@ -17,3 +17,6 @@ If a file's license is CC BY or CC BY-SA, credit it in the video description, fo
 | `monalisa/thumbnail_real.png` | Leonardo da Vinci, Mona Lisa (public domain) | File:Leonardo_da_Vinci_-_Mona_Lisa.jpg |
 | `monalisa/thumbnail_real.png` | Vincenzo Peruggia's police record photo (public domain) | File:Vincenzo_peruggia.jpg |
 | `gardner/thumbnail_real.png` | Rembrandt, The Storm on the Sea of Galilee, 1633 (public domain; stolen in 1990) | File:Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg |
+| `hatton/thumbnail_real.png` | Entrance of Hatton Garden Safe Deposit Ltd, 88-90 Hatton Garden, April 2015 — photo by Andrew Davidson, CC BY-SA 3.0 | File:Hatton_Garden_Safe_Deposit_Ltd.jpg |
+| `bancocentral/thumbnail_real.png` | Banco Central do Brasil building in Fortaleza — photo by Nakinn, CC BY-SA 4.0 | File:BCB.png |
+| `maryceleste/thumbnail_real.png` | The ship as "Amazon" entering Marseille, 1861, artist unknown (public domain) | File:Mary_Celeste_as_Amazon_in_1861.jpg |
