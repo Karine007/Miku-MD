@@ -1,0 +1,163 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+    <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script src="ice_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {SKY,CLOUDS,THREE,$,clamp,ease,easeOut,lerp,v3,scene,camera,sun,composer,std,phys,mesh,box,rbox,cyl,sph,tube,rnd,TX,tset,ripple,
+ human,face,house,shrub,fenceRun,pit,reset,walk,run,stage,finish} from './xcore.js';
+const TS=[0.0, 2.26, 7.12, 10.94, 15.82, 19.2, 22.06, 26.18, 30.32, 32.42, 37.0, 39.0, 43.54];const DUR=47.0;
+const F=(i,k)=>TS[i]+((TS[i+1]??DUR)-TS[i])*k;
+// ---------- winter mood
+SKY.material.color.set('#c9d7e6');scene.fog=new THREE.Fog('#dfe8f1',120,460);sun.color.set('#fff6ea');sun.intensity=1.6;
+const SNOW=std('#dfe6ee',{roughness:.95});
+const PW=9,PD=6,PH=2.4;const P=pit(PW,PD,PH,{ground:SNOW,deck:std('#a7acb2',{roughness:.9}),wall:std('#55604f',{roughness:1}),bottom:std('#6b5b45',{roughness:1}),trim:null,water:'#2a86b0',opacity:.42});const WTOP=P.WTOP;
+house(14,9,6.4,0,-16);house(14,9,6.4,-30,-16,'#f4efe2',true);fenceRun(-36,-26,36,-26);
+for(const [x,z] of [[-6,-11.2],[5,-11.2]])shrub(x,z,1);
+// bare winter trees
+function bare(x,z,s=1){const g=new THREE.Group();const bm=std('#5d4a3a',{roughness:1});g.add(cyl(.18*s,.26*s,4*s,bm,0,2*s,0,8));
+ for(let i=0;i<7;i++){const a=i*2.3,h=(2.2+i*.35)*s;const e=v3(Math.cos(a)*1.4*s,h+1.1*s,Math.sin(a)*1.4*s);g.add(tube([v3(0,h,0),v3(e.x*.5,h+.7*s,e.z*.5),e],.06*s,bm,8,5));}
+ g.position.set(x,0,z);scene.add(g);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});}
+bare(-14,-6,1.2);bare(-20,8,1);bare(13,10,1.1);bare(17,-9,1.3);
+// snow on the ground: little drifts
+for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,r=8+rnd()*22;const m=sph(.6+rnd()*.8,SNOW,Math.cos(a)*r,.05,Math.sin(a)*r*.7-2,10);m.scale.y=.25;scene.add(m);}
+// falling snow
+const FLAKES=new THREE.InstancedMesh(new THREE.SphereGeometry(.035,6,4),new THREE.MeshBasicMaterial({color:'#ffffff'}),700);FLAKES.userData.noOcc=true;scene.add(FLAKES);const FD=[...Array(700)].map(()=>[rnd()*30-15,rnd()*12,rnd()*24-12,rnd()]);const _o=new THREE.Object3D();
+// ---------- ice: a lid on top (real life) or slabs growing from the bottom (if ice sank)
+const ICEM=new THREE.MeshPhysicalMaterial({color:'#cdeeff',roughness:.15,transmission:0,transparent:true,opacity:.34,clearcoat:1});
+const LID=box(PW-.02,.16,PD-.02,new THREE.MeshPhysicalMaterial({color:'#d8f2ff',roughness:.1,transparent:true,opacity:.22,clearcoat:1}),0,WTOP-.06,0);LID.userData.noOcc=true;LID.castShadow=false;scene.add(LID);
+const BLOCK=box(PW-.04,1,PD-.04,new THREE.MeshPhysicalMaterial({color:'#a9dcf7',roughness:.2,transparent:true,opacity:.36,clearcoat:1}),0,0,0);BLOCK.userData.noOcc=true;BLOCK.castShadow=false;scene.add(BLOCK);
+const SINK=[...Array(10)].map((_,i)=>{const m=box(1.4+(i%3)*.5,.12,1+(i%2)*.6,ICEM,0,0,0);m.userData.noOcc=true;m.castShadow=false;scene.add(m);return m;});
+function setBlock(h){BLOCK.visible=h>.01;BLOCK.scale.y=Math.max(.01,h);BLOCK.position.y=-PH+h/2;}
+// fish
+const FISH=[...Array(6)].map((_,i)=>{const g=new THREE.Group();const c=['#ff7a1a','#ffb300','#ff5722','#ffa726','#ff7043','#ffca28'][i];const m=std(c,{roughness:.35});const b=sph(.22,m,0,0,0,16);b.scale.set(1.5,.85,.6);g.add(b);
+ const tl=mesh(new THREE.ConeGeometry(.16,.26,4),m,-.42,0,0);tl.rotation.z=Math.PI/2;g.add(tl);for(const s of [-1,1]){g.add(sph(.04,std('#ffffff'),.22,.06,s*.11,8));g.add(sph(.022,std('#111'),.245,.06,s*.125,8));}
+ g.userData={c,m,x0:-3+i*1.2,y0:-.8-(i%3)*.45,z0:-1.6+(i%4)*1.0,sp:.5+(i%3)*.2};g.traverse(o=>o.userData.noOcc=true);scene.add(g);return g;});
+// ---------- people
+const ME=human({top:'#1565c0',bottom:'#37474f',pants:true,sleeves:'long',hair:'#3b2a1c',style:'short',hat:'#e53935',shoes:'#4e342e'});ME.userData.name='you';scene.add(ME);const U=ME.userData;
+const NB=human({skin:'#f0c8a8',hair:'#c9a86a',top:'#7cb342',bottom:'#ff9f1c',pants:true,sleeves:'long',hat:'#ffeb3b',shoes:'#212121'});NB.userData.name='neighbor';scene.add(NB);
+for(const h of [NB]){for(const l of h.userData.legs){const b=box(.06,.03,.42,std('#cfd8dc',{metalness:.9,roughness:.2}),0,-.47,.04);l.lo.add(b);b.position.set(0,-.5,.03);}}
+// ---------- garden table props (wax glass, freezing cube, drink)
+const TABLE=new THREE.Group();TABLE.add(box(1.6,.06,.9,std('#8d6e63'),0,.8,0));for(const [x,z] of [[-.72,-.38],[.72,-.38],[-.72,.38],[.72,.38]])TABLE.add(cyl(.03,.03,.8,std('#6d4c41'),x,.4,z,8));TABLE.position.set(-6.6,.2,4.6);scene.add(TABLE);
+const glassM=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.05,transparent:true,opacity:.25,side:THREE.DoubleSide});
+function glass(x,liq){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.13,.11,.36,24,1,true),glassM,0,1.01,0));g.add(cyl(.11,.11,.01,glassM,0,.835,0,24));const l=cyl(.12,.105,.28,std(liq,{transparent:true,opacity:.8,roughness:.1}),0,.98,0,24);g.add(l);g.userData.liq=l;g.position.x=x;g.traverse(o=>o.userData.noOcc=true);TABLE.add(g);return g;}
+const WAXG=glass(-.4,'#ffd54f');const WAXB=rbox(.1,.1,.1,.02,std('#ffb300',{roughness:.5}),0,1.06,0);WAXG.add(WAXB);
+const DRINK=glass(.35,'#ff8a65');const CUBES=[0,1].map(i=>{const c=rbox(.07,.07,.07,.015,ICEM,0,0,0);c.userData.noOcc=true;DRINK.add(c);return c;});
+const CUBE=rbox(.3,.3,.3,.04,new THREE.MeshPhysicalMaterial({color:'#4fc3f7',roughness:.1,transparent:true,opacity:.75}),0,1.0,0);CUBE.userData.noOcc=true;TABLE.add(CUBE);
+// ---------- microscope view: water molecules, jumbled (liquid) -> hexagonal (ice)
+const MIC=new THREE.Group();MIC.position.set(0,400,0);scene.add(MIC);
+MIC.add(mesh(new THREE.CircleGeometry(4.2,64),new THREE.MeshBasicMaterial({color:'#0f3d5c',fog:false}),0,0,-.6));MIC.add(mesh(new THREE.TorusGeometry(4.25,.18,12,96),std('#263238',{metalness:.6,roughness:.3}),0,0,-.5));
+const MOLS=[];{const om=std('#e53935',{roughness:.3}),hm=std('#ffffff',{roughness:.3});const hex=[];const R=.62;for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++){const cx=(q+r*.5)*R*1.73,cy=r*R*1.5;for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6;hex.push(v3(cx+Math.cos(a)*R,cy+Math.sin(a)*R,0));}}
+ const uniq=[];hex.forEach(p=>{if(p.length()<3.6&&!uniq.some(u=>u.distanceTo(p)<.1))uniq.push(p);});
+ uniq.forEach((p,i)=>{const g=new THREE.Group();g.add(sph(.17,om,0,0,0,14));g.add(sph(.1,hm,.16,.1,0,10));g.add(sph(.1,hm,-.16,.1,0,10));MIC.add(g);
+  const a=i*2.39996,d=Math.sqrt(i/uniq.length)*2.2;MOLS.push({g,liq:v3(Math.cos(a)*d,Math.sin(a)*d,0),ice:p,ph:i});});}
+MIC.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});
+// ---------- iceberg set (far away)
+const BERG=new THREE.Group();BERG.position.set(600,0,0);scene.add(BERG);
+{const sea=box(80,30,30,std('#4aa3e0',{transparent:true,opacity:.3,roughness:.1,depthWrite:false}),0,-15,0);sea.userData.noOcc=true;sea.castShadow=false;BERG.add(sea);
+ const im=std('#f1f8ff',{roughness:.35,flatShading:true});const g=new THREE.IcosahedronGeometry(1,1);const pos=g.attributes.position;for(let i=0;i<pos.count;i++){const s=.85+((i*37)%10)/30;pos.setXYZ(i,pos.getX(i)*s,pos.getY(i)*s,pos.getZ(i)*s);}g.computeVertexNormals();
+ const b=mesh(g,im,0,-3.8,0);b.scale.set(6,5.5,5);BERG.add(b);const tip=mesh(new THREE.IcosahedronGeometry(1,0),im,.8,1.1,0);tip.scale.set(2.6,1.6,2.2);BERG.add(tip);
+ const wl=box(30,.05,.05,new THREE.MeshBasicMaterial({color:'#ffeb3b'}),0,0,6);BERG.add(wl);BERG.traverse(o=>o.userData.noOcc=true);}
+// ---------- the Earth
+const EARTH=new THREE.Group();const ECAN=document.createElement('canvas');ECAN.width=512;ECAN.height=256;const EX=ECAN.getContext('2d');const ETEX=new THREE.CanvasTexture(ECAN);ETEX.colorSpace=THREE.SRGBColorSpace;
+function paintEarth(f){EX.fillStyle='#1d5fae';EX.fillRect(0,0,512,256);EX.fillStyle='#3f9d4a';for(const [px,py,rx,ry] of [[120,80,50,40],[150,150,30,50],[260,70,40,30],[280,140,35,55],[380,90,70,40],[420,170,30,20],[90,200,20,15]]){EX.beginPath();EX.ellipse(px,py,rx,ry,0,0,7);EX.fill();}
+ EX.fillStyle='#f4fbff';const h=14+f*114;EX.fillRect(0,0,512,h);EX.fillRect(0,256-h,512,h);ETEX.needsUpdate=true;}
+paintEarth(0);EARTH.add(mesh(new THREE.SphereGeometry(10,64,48),new THREE.MeshStandardMaterial({map:ETEX,roughness:.8,fog:false}),0,0,0));EARTH.position.set(0,700,0);EARTH.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});scene.add(EARTH);
+const EL=new THREE.DirectionalLight('#ffffff',2.2);EL.position.set(30,740,30);EL.target=EARTH;scene.add(EL);let EF=-1;
+// ---------- shots
+const SH=[
+ {t0:TS[0],t1:TS[1],p:[v3(4.6,2.4,7.4),v3(4.3,2.3,7.1)],l:[v3(.8,-.3,.6),v3(.8,-.3,.6)],fov:52},
+ {t0:TS[1],t1:TS[2],p:[v3(-6.0,1.9,10.0),v3(-6.05,1.85,9.7)],l:[v3(-6.15,1.15,4.7),v3(-6.15,1.15,4.7)],fov:54,cap:'low'},
+ {t0:TS[2],t1:TS[3],p:[v3(-6.0,1.9,10.0),v3(-6.05,1.85,9.7)],l:[v3(-6.15,1.15,4.7),v3(-6.15,1.15,4.7)],fov:54,cap:'low'},
+ {t0:TS[3],t1:TS[4],p:[v3(0,400,9.4),v3(0,400,8.6)],l:[v3(0,400,0),v3(0,400,0)],fov:46},
+ {t0:TS[4],t1:TS[5],p:[v3(-6.0,1.9,10.0),v3(-6.05,1.85,9.7)],l:[v3(-6.15,1.15,4.7),v3(-6.15,1.15,4.7)],fov:54,cap:'low'},
+ {t0:TS[5],t1:TS[6],p:[v3(612,-1,36),v3(614,-1.5,38)],l:[v3(600,-5,0),v3(600,-5,0)],fov:52},
+ {t0:TS[6],t1:TS[7],p:[v3(6,4.4,9.4),v3(5.6,4,9)],l:[v3(0,-.9,0),v3(0,-.9,0)],fov:50},
+ {t0:TS[7],t1:TS[8],p:[v3(5.4,3.8,8.6),v3(5.2,3.6,8.2)],l:[v3(0,-1,0),v3(0,-1,0)],fov:50},
+ {t0:TS[8],t1:TS[9],p:[v3(2.2,1.2,4.4),v3(2.0,1.1,4.2)],l:[v3(-.4,-1.0,0),v3(-.4,-1.0,0)],fov:46},
+ {t0:TS[9],t1:TS[10],p:[v3(6,3.4,9.2),v3(5.6,3.2,8.8)],l:[v3(.6,-.4,.6),v3(.6,-.4,.6)],fov:50},
+ {t0:TS[10],t1:TS[11],p:[v3(2.6,1.3,4.6),v3(2.2,1.2,4.4)],l:[v3(-.4,-1.0,0),v3(-.4,-1.0,0)],fov:46},
+ {t0:TS[11],t1:TS[12],p:[v3(0,700,40),v3(0,701,36)],l:[v3(0,700,0),v3(0,700,0)],fov:42},
+ {t0:TS[12],t1:DUR,p:[v3(5.4,2.6,9.4),v3(5.0,2.5,9.0)],l:[v3(0,.9,0),v3(0,.9,0)],fov:50},
+];
+const LBL=[
+ [()=>v3(-7.0,1.75,4.6),'solid wax <b>sinks</b> ⬇️',F(1,.45),F(1,.98)],
+ [()=>v3(-6.6,1.75,4.6),'freezing water: <b>+9%</b> bigger 🧊',F(2,.3),F(2,.98)],
+ [()=>v3(0,403.7,0),'liquid → ice crystal (<b>empty space</b>)',F(3,.35),F(3,.98)],
+ [()=>v3(-6.25,1.7,4.6),'ice <b>floats</b> 🧊',F(4,.4),F(4,.98)],
+ [()=>v3(600,4.6,0),'only <b>10%</b> above water',F(5,.1),F(5,.5)],
+ [()=>v3(600,-10.5,6),'<b>90%</b> hidden below 👀',F(5,.45),F(5,.98)],
+ [()=>v3(0,1.4,0),'if ice <b>sank</b> ⬇️',F(6,.15),F(6,.98)],
+ [()=>v3(-.4,.7,0),'nowhere to go 🐟',F(8,.1),F(8,.98)],
+ [()=>v3(0,.9,0),'ice = a <b>lid</b> 🧊',F(9,.15),F(9,.6)],
+ [()=>v3(0,-.4,PD/2-.2),'water below: about <b>4 °C</b>',F(9,.5),F(9,.98)],
+ [()=>v3(0,712,0),'lakes freeze solid → no life? 🌍',F(11,.3),F(11,.98)],
+];
+const ST=stage({SH,WORDS:window.WORDS||[],LBL,CARDS:[],BOOMS:[F(7,.9),F(9,.1)]});
+window.setTime=function(t){window.__t=t;
+ // ---- which world: block (if ice sank) vs lid (real life)
+ const sankHook=t<TS[1];const sank=t>=TS[6]&&t<TS[9];const real=(t>=TS[9]&&t<TS[11])||t>=TS[12];
+ let h=0;if(sankHook)h=PH-.05;else if(sank){h=t<TS[7]?clamp((t-F(6,.35))/((TS[7]-TS[6])*.65))*.5:t<TS[8]?lerp(.5,PH-.05,ease(clamp((t-TS[7])/((TS[8]-TS[7])*.9)))):PH-.05;}
+ setBlock(h);LID.visible=real||(t>=TS[1]&&t<TS[6]);
+ SINK.forEach((m,i)=>{const k=((t-TS[6])*.55+i/10)%1;m.visible=sank&&t<TS[8];m.position.set(-3.4+(i%5)*1.7,lerp(WTOP-.05,-PH+h+.06,k),-1.8+Math.floor(i/5)*2.6);m.rotation.y=i;});
+ // ---- fish
+ FISH.forEach((f,i)=>{const d=f.userData;const frozen=sankHook||(sank&&t>=F(7,.75));const top=-PH+h;let y=d.y0;if(sank&&!frozen)y=Math.max(y,top+.25);if(frozen)y=Math.min(-.35,Math.max(top-1.2+(i%3)*.35,-PH+.4));
+  const tt=frozen?(sankHook?2:TS[7]+(TS[8]-TS[7])*.75):t;f.position.set(d.x0*.9+Math.sin(tt*d.sp+i)*1.1,y,d.z0+Math.cos(tt*d.sp*.8+i)*.4);f.rotation.y=Math.cos(tt*d.sp+i)>0?0:Math.PI;f.children[0].material.color.set(frozen?'#cfe9f7':d.c);f.children[1].rotation.y=frozen?0:Math.sin(t*9+i)*.4;
+  f.visible=!(t>=TS[1]&&t<TS[6])&&t<TS[11]||t>=TS[12];});
+ // ---- you
+ reset(ME);ME.visible=true;
+ if(t<TS[1]){ME.position.set(2.2,.3,PD/2+.75);ME.rotation.y=-.25;U.arms[0].up.rotation.set(-.3,0,2.5);U.arms[1].up.rotation.set(-.3,0,-2.5);U.arms.forEach(a=>a.lo.rotation.set(0,0,0));U.arms[0].lo.rotation.z=1.6;U.arms[1].lo.rotation.z=-1.6;}
+ else if(t<TS[3]||(t>=TS[4]&&t<TS[5])){ME.position.set(-5.15,.2,4.75);ME.rotation.y=-.35;
+  if(t<TS[2]){U.arms[1].up.rotation.set(-.4,0,-1.2);U.arms[1].lo.rotation.set(-.3,0,0);}
+  else if(t<TS[3]){U.arms[0].up.rotation.set(-.6,0,.5);U.arms[0].lo.rotation.set(-.8,0,0);U.head.rotation.x=.2;}
+  else{const k=clamp((t-F(4,.15))/.6);U.arms[0].up.rotation.set(-1.0,0,.5-k*.2);U.arms[0].lo.rotation.set(-.4,0,0);}}
+ else if(t>=TS[9]&&t<TS[10]){ME.position.set(2.4,.3,PD/2+.75);ME.rotation.y=-.35;U.arms[1].up.rotation.set(0,0,-1.3);U.arms[1].lo.rotation.set(0,0,-.3);U.head.rotation.x=.25;}
+ else if(t>=TS[12]){ME.position.set(3.4,.3,PD/2+.8);ME.rotation.y=-.5;U.arms[1].up.rotation.set(0,0,-1.25);U.arms[1].lo.rotation.set(0,0,-1.1+Math.sin(t*7)*.3);}
+ else ME.visible=false;
+ face(ME,t,false,1);
+ // ---- table props
+ TABLE.visible=t>=TS[1]&&t<TS[5];
+ {const k=clamp((t-F(1,.25))/1.6);WAXB.position.y=lerp(1.12,.9,ease(k));WAXB.rotation.y=k;}
+ {const k=clamp((t-F(2,.25))/((TS[3]-TS[2])*.6));CUBE.material.color.set(k<.5?'#4fc3f7':'#e3f4ff');CUBE.scale.setScalar(1+.09*ease(k)*3);CUBE.position.set(-.05,1.0+.15*.09*ease(k)*3,.1);CUBE.visible=t>=TS[2]&&t<TS[4];}
+ CUBES.forEach((c,i)=>{const drop=i==1?clamp((t-F(4,.2))/.4):1;c.position.set(i?.03:-.04,lerp(1.4,1.13,drop)+Math.sin(t*2+i)*.006,i?.02:-.03);c.rotation.set(i,i*.7,0);c.visible=i==0||t>=F(4,.2);});
+ // ---- micro
+ const mic=t>=TS[3]&&t<TS[4];MIC.visible=mic;if(mic){const k=ease(clamp((t-F(3,.3))/1.4));MOLS.forEach(o=>{const p=o.liq.clone().lerp(o.ice,k);if(k<1)p.add(v3(Math.sin(t*2+o.ph)*.1*(1-k),Math.cos(t*1.7+o.ph)*.1*(1-k),0));o.g.position.copy(p);o.g.rotation.z=(1-k)*(t+o.ph);});}
+ BERG.visible=t>=TS[5]&&t<TS[6];
+ // ---- earth
+ const space=t>=TS[11]&&t<TS[12];EARTH.visible=space;SKY.material.color.set(space?'#0b1020':'#c9d7e6');scene.fog.near=space?2000:120;scene.fog.far=space?3000:460;
+ if(space){const f=Math.round(clamp((t-F(11,.25))/2)*20)/20;if(f!==EF){EF=f;paintEarth(f);}EARTH.rotation.y=t*.25;}
+ // ---- neighbor skates across the lid at the end
+ reset(NB);NB.visible=t>=TS[12];if(NB.visible){const k=(t-TS[12])/(DUR-TS[12]);NB.position.set(lerp(-3.2,2.0,k),WTOP+.12+.47*0,lerp(-.6,.6,k));NB.rotation.y=Math.PI/2-.5;const s=Math.sin(t*3);NB.userData.legs[0].up.rotation.x=s*.35;NB.userData.legs[1].up.rotation.x=-s*.35;NB.userData.arms[0].up.rotation.set(0,0,1.2);NB.userData.arms[1].up.rotation.set(0,0,-1.2);}face(NB,t,false,4);
+ // ---- snow
+ const sn=!mic&&!space&&!(t>=TS[5]&&t<TS[6]);FLAKES.visible=sn;if(sn){const c=camera.position;FD.forEach((d,i)=>{const y=((d[1]-t*(.6+d[3]*.5))%12+12)%12;_o.position.set(c.x*0+d[0]+Math.sin(t+d[3]*9)*.3,y,d[2]);_o.updateMatrix();FLAKES.setMatrixAt(i,_o.matrix);});FLAKES.instanceMatrix.needsUpdate=true;}
+ const s=ST.shot(t);SKY.position.copy(camera.position);CLOUDS.position.set(camera.position.x,camera.position.y>200?camera.position.y-140:0,camera.position.z);CLOUDS.visible=!mic&&!space;
+ composer.render();ST.ui(t);};
+window.DUR=DUR;finish();
+</script>
+</body>
+</html>

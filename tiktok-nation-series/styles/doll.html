@@ -1,0 +1,81 @@
+<!doctype html><html><head><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import {doll,pose,inHand,shade} from '../doll.js';
+const S=+new URLSearchParams(location.search).get('s');const W=720,H=1280;
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(1.5);R.setSize(W,H);R.outputColorSpace=THREE.SRGBColorSpace;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();const lam=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
+const hemi=new THREE.HemisphereLight('#ffffff','#9a9a9a',1.7);sc.add(hemi);const L=new THREE.DirectionalLight('#ffffff',1.5);L.position.set(-2,5,6);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.radius=8;Object.assign(L.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sc.add(L);
+function room(wallTex,floorTex,{wallC='#ffffff',floorC='#ffffff',base='#5a3d2a'}={}){
+ const w=new THREE.Mesh(new THREE.PlaneGeometry(12,6),lam(wallC,{map:wallTex}));w.position.set(0,3,-1.6);sc.add(w);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(12,10),lam(floorC,{map:floorTex}));f.rotation.x=-Math.PI/2;f.position.z=3.4;f.receiveShadow=true;sc.add(f);
+ if(base){const b=new THREE.Mesh(new THREE.BoxGeometry(12,.14,.04),lam(base));b.position.set(0,.07,-1.58);sc.add(b);}}
+const P=(o)=>{const d=doll(o);sc.add(d);return d;};
+const place=(d,x,z,ry=0,p='stand')=>{d.position.set(x,0,z);d.rotation.y=ry;pose(d,p);return d;};
+const paper=()=>{const t=cvs(256,360,(x,w,h)=>{x.fillStyle='#f7f4ea';x.fillRect(0,0,w,h);x.fillStyle='#555';for(let i=0;i<9;i++)x.fillRect(30,40+i*34,w-60-(i%3)*30,6);});const m=new THREE.Mesh(new THREE.PlaneGeometry(.2,.28),lam('#ffffff',{map:t,side:THREE.DoubleSide}));m.castShadow=true;return m;};
+const cam=new THREE.PerspectiveCamera(34,W/H,.1,60);let camP=[0,1.25,5.6],camL=[0,1.05,0];
+// ---------- scenes
+const SC=[
+()=>{ // 1 office: two businessmen
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#2f5446';x.fillRect(0,0,w,h);x.fillStyle='#6d4a30';x.fillRect(0,h*.62,w,h*.38);x.strokeStyle='#c9a85a';x.lineWidth=4;for(let i=0;i<6;i++){x.strokeRect(20+i*170,40,140,h*.5);}x.strokeStyle='#4f331f';for(let i=0;i<12;i++){x.strokeRect(10+i*86,h*.66,74,h*.3);}}),
+  cvs(512,512,(x,w,h)=>{x.fillStyle='#8e1c22';x.fillRect(0,0,w,h);x.fillStyle='#e0b84a';for(let i=0;i<10;i++)for(let j=0;j<10;j++){if((i+j)%2)x.fillRect(i*51+20,j*51+20,10,10);}}),{floorC:'#ffffff'});
+ place(P({skin:'#e9c3a0',hair:'#6b4a33',top:{kind:'suit',color:'#25365f',tie:'#2a4a8a',shirt:'#ffffff'},pants:'#25365f',face:{mouth:'open',wide:1,browUp:1}}),-.5,0,.18);
+ place(P({skin:'#eccab0',hair:'#9b7a58',top:{kind:'suit',color:'#8c8f96',tie:'#a3202a'},pants:'#8c8f96',face:{glasses:'#2b2b2b'}}),.5,0,-.18);},
+()=>{ // 2 seated elder + two standing
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#e9e3d4';x.fillRect(0,0,w,h);x.fillStyle='#5b3b26';x.fillRect(0,h*.6,w,h*.4);x.fillStyle='#c9a14a';x.fillRect(w*.38,h*.1,w*.24,h*.38);x.fillStyle='#55605e';x.fillRect(w*.395,h*.13,w*.21,h*.32);}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#24366b';x.fillRect(0,0,w,h);x.fillStyle='#b22a2a';x.fillRect(30,30,w-60,h-60);}),{});
+ const ch=new THREE.Group();const red=lam('#7d1b20');for(const [g,p] of [[new RoundedBoxGeometry(.7,.14,.6,3,.04),[0,.42,0]],[new RoundedBoxGeometry(.7,1.0,.14,3,.04),[0,.85,-.3]],[new RoundedBoxGeometry(.12,.3,.6,3,.04),[-.35,.6,0]],[new RoundedBoxGeometry(.12,.3,.6,3,.04),[.35,.6,0]],[new THREE.BoxGeometry(.6,.35,.55),[0,.18,0]]]){const m=new THREE.Mesh(g,red);m.position.set(...p);m.castShadow=m.receiveShadow=true;ch.add(m);}ch.position.set(0,0,-.3);sc.add(ch);
+ place(P({skin:'#efd2bd',hair:'#e8e8e8',top:{kind:'suit',color:'#2c2f3a',tie:'#1f3f8f'},pants:'#2c2f3a',face:{age:1,frown:1,hairStyle:'bald',mouth:'sad'}}),0,-.27,0,'sit');
+ place(P({skin:'#e6c09c',hair:'#5a3b26',top:{kind:'suit',color:'#203260',shirt:'#ffffff'},pants:'#203260',face:{}}),-.78,.15,.2);
+ place(P({skin:'#ecc9ab',hair:'#a07c55',top:{kind:'suit',color:'#7d8189',tie:'#9b1d24'},pants:'#7d8189',face:{glasses:'#2b2b2b'}}),.78,.15,-.2);camP=[0,1.3,6.0];},
+()=>{ // 3 night street: woman in coat, man in jacket, seen from behind
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#1c2233';x.fillRect(0,0,w,h);x.fillStyle='#3d4352';x.fillRect(w*.1,h*.2,w*.8,h*.5);x.fillStyle='#f1d9a0';for(let i=0;i<7;i++)x.fillRect(w*.14+i*w*.105,h*.42,w*.08,h*.22);}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#4b4f58';x.fillRect(0,0,w,h);x.strokeStyle='#3a3d45';x.lineWidth=3;for(let i=0;i<4;i++){x.strokeRect(i*64,0,64,256);x.strokeRect(0,i*64,256,64);}}),{base:null});
+ hemi.intensity=1.1;L.intensity=1.2;sc.background=new THREE.Color('#1c2233');
+ place(P({skin:'#eccab0',hair:'#7a5636',longHair:1,top:{kind:'coat',color:'#4f7a4a',shirt:'#4f7a4a'},pants:'#25304a',face:{lips:'#b5544e',hairline:.75}}),-.55,0,Math.PI-.15);
+ place(P({skin:'#e3bb95',hair:'#2a2a2a',top:{kind:'blazer',color:'#5a6072',shirt:'#5a6072'},pants:'#3a3a3a'}),.15,-.3,Math.PI);
+ place(P({skin:'#b98262',hair:'#2a1d14',top:{kind:'hoodie',color:'#a8322e'},pants:'#25304a'}),.8,.1,Math.PI+.2);camP=[0,1.55,5.8];},
+()=>{ // 4 man in brown suit holding a memo
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#e6e1d3';x.fillRect(0,0,w,h);x.fillStyle='#7b5233';x.fillRect(0,h*.62,w,h*.38);x.fillStyle='#d9c28a';x.beginPath();x.arc(w*.4,h*.3,70,0,7);x.fill();x.fillStyle='#253a6b';x.beginPath();x.arc(w*.4,h*.3,55,0,7);x.fill();}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#8a8a86';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=i%2?'#9a9a96':'#7a7a76';x.fillRect(Math.random()*w,Math.random()*h,3,3);}}),{});
+ const m=place(P({skin:'#e2b993',hair:'#4a3424',top:{kind:'suit',color:'#7a5534',tie:'#262626',shirt:'#b9d4ee'},pants:'#6a4a2e',face:{stubble:1,look:.6,hairStyle:'short'}}),-.1,.2,.15,'hold');inHand(m,1,paper(),{y:-.1,z:.09});
+ place(P({skin:'#f0d2bc',hair:'#d9d9d9',top:{kind:'blazer',color:'#f0f0ee',shirt:'#f0f0ee'},pants:'#555555',face:{age:1,glasses:'#333333',mouth:'open',hairStyle:'bald',wide:1}}),.75,-.9,-.3);camP=[0,1.35,5.2];},
+()=>{ // 5 workers in a vault
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#b7b9ad';x.fillRect(0,0,w,h);for(let i=0;i<24;i++)for(let j=0;j<10;j++){x.fillStyle=(i*7+j*3)%11===0?'#2d2d2d':'#e4e1c8';x.fillRect(i*42+4,j*50+4,36,44);x.fillStyle='#c9a23a';x.fillRect(i*42+16,j*50+10,12,5);}}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#c9c8c0';x.fillRect(0,0,w,h);x.strokeStyle='#b0afa6';x.lineWidth=2;for(let i=0;i<4;i++){x.strokeRect(i*64,0,64,256);x.strokeRect(0,i*64,256,64);}}),{base:null});
+ for(const [px,pz,ry,o] of [[-.7,-.6,.25,{face:{mustache:1,frown:1},hair:'#3a2a1c'}],[.0,-.9,0,{face:{mustache:1,look:-.5},hair:'#2a2a2a',hat:'flat',hatColor:'#2a2f38'}],[.7,-.6,-.25,{face:{stubble:1,mouth:'smile'},hair:'#2a2018'}],[.15,.5,-.1,{face:{mouth:'smile',frown:-1,stubble:1},hair:'#3b2a1d'}]])
+  place(P(Object.assign({skin:'#dcb08c',top:{kind:'work',color:'#2f4f8f',shirt:'#e9e9e0'},pants:'#1d2333'},o)),px,pz,ry);camP=[0,1.45,5.9];},
+()=>{ // 6 alley: woman with glasses holding album, man seen from behind
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#9a6a48';x.fillRect(0,0,w,h);x.strokeStyle='#7d5136';x.lineWidth=3;for(let j=0;j<20;j++){x.beginPath();x.moveTo(0,j*26);x.lineTo(w,j*26);x.stroke();for(let i=0;i<22;i++){x.beginPath();x.moveTo(i*48+(j%2)*24,j*26);x.lineTo(i*48+(j%2)*24,j*26+26);x.stroke();}}x.fillStyle='#c7c2b4';x.beginPath();x.arc(w*.62,h*.95,180,Math.PI,0);x.fill();}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#bdbab3';x.fillRect(0,0,w,h);x.strokeStyle='#a5a29b';x.lineWidth=3;x.strokeRect(0,0,128,128);x.strokeRect(128,128,128,128);}),{base:null});
+ const al=cvs(256,256,(x,w,h)=>{x.fillStyle='#f2f2f2';x.fillRect(0,0,w,h);x.fillStyle='#9aa3ad';x.fillRect(20,40,w-40,h-70);x.fillStyle='#6d7680';for(let i=0;i<8;i++)x.fillRect(30+i*26,140-(i%3)*25,20,120);x.fillStyle='#222';x.font='bold 18px serif';x.fillText('NEW ALBUM',72,28);});
+ const a=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.01),lam('#ffffff',{map:al}));a.castShadow=true;
+ const wmn=place(P({skin:'#f1d3bd',hair:'#7b5a3a',longHair:1,top:{kind:'coat',color:'#5b3a26',shirt:'#222222'},pants:'#30476e',face:{glasses:'#b08a3a',hairline:.75,mouth:'smile'}}),-.45,-.3,.25,'holdBoth');inHand(wmn,1,a,{x:.1,y:-.1,z:.06});
+ place(P({skin:'#e9c7a6',hair:'#6b4a30',top:{kind:'coat',color:'#b39a72',shirt:'#b39a72'},pants:'#3a3430'}),.45,.6,Math.PI+.25);camP=[0,1.4,5.7];},
+()=>{ // 7 wedding stage
+ room(cvs(1024,512,(x,w,h)=>{x.fillStyle='#4a2c20';x.fillRect(0,0,w,h);x.fillStyle='#e6c26a';for(let i=0;i<40;i++)for(let j=0;j<16;j++){x.beginPath();x.arc(i*26+12,j*32+14,3,0,7);x.fill();}}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#e9e4dc';x.fillRect(0,0,w,h);x.fillStyle='#a51c24';x.fillRect(80,0,96,256);}),{base:null});
+ place(P({skin:'#e9c5a4',hair:'#3a2a1e',top:{kind:'suit',color:'#17171a',tie:'#111111',shirt:'#ffffff'},pants:'#17171a',face:{mouth:'smile'}}),-.42,0,.15);
+ place(P({skin:'#f2d4bf',hair:'#b48a5a',longHair:1,top:{kind:'dress',color:'#f4f2ec'},face:{lips:'#c2565b',mouth:'smile',hairline:.75}}),.42,0,-.15);camP=[0,1.3,5.4];},
+()=>{ // 8 police officer + civilian on a street
+ room(cvs(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9cc7e6');g.addColorStop(1,'#e8eef2');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#c9ccd2';x.fillRect(w*.05,h*.25,w*.4,h*.75);x.fillRect(w*.55,h*.35,w*.4,h*.65);x.fillStyle='#7d8fa5';for(let i=0;i<6;i++)for(let j=0;j<5;j++){x.fillRect(w*.08+i*w*.06,h*.3+j*h*.13,w*.035,h*.07);x.fillRect(w*.58+i*w*.06,h*.4+j*h*.11,w*.035,h*.06);}}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#a6a6a2';x.fillRect(0,0,w,h);x.strokeStyle='#8f8f8b';x.lineWidth=3;x.strokeRect(0,0,128,128);x.strokeRect(128,128,128,128);}),{base:null});
+ place(P({skin:'#c99673',hair:'#1f1a16',top:{kind:'uniform',color:'#26355a',shirt:'#1a2440'},pants:'#1e2a47',hat:'police',face:{frown:1}}),-.4,0,.2);
+ place(P({skin:'#f0cfb4',hair:'#c99b5a',top:{kind:'hoodie',color:'#3f8f5f'},pants:'#3a4f7a',shoes:'#eeeeee',face:{mouth:'open',wide:1,browUp:1}}),.45,0,-.25,'point');camP=[0,1.3,5.4];},
+()=>{ // 9 park: young people
+ room(cvs(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8ec5ef');g.addColorStop(1,'#d9eefb');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#5f9a4f';for(let i=0;i<9;i++){x.beginPath();x.arc(i*130+40,h*.78,90,0,7);x.fill();}x.fillStyle='#6f4f35';for(let i=0;i<9;i++)x.fillRect(i*130+34,h*.8,12,h*.2);}),
+  cvs(256,256,(x,w,h)=>{x.fillStyle='#7fb069';x.fillRect(0,0,w,h);}),{base:null});
+ place(P({skin:'#8a5a3c',hair:'#1a1210',top:{kind:'hoodie',color:'#f2b632'},pants:'#2f3e5c',shoes:'#f4f4f4',face:{mouth:'smile'}}),-.45,0,.2,'wave');
+ place(P({skin:'#f1cdb2',hair:'#2b1d14',longHair:1,top:{kind:'blazer',color:'#c84c64',shirt:'#ffffff'},pants:'#e9e4d6',shoes:'#c84c64',face:{lips:'#b9485a',mouth:'smile',hairline:.75}}),.45,0,-.2,'walk');camP=[0,1.3,5.5];},
+()=>{ // 10 line-up
+ room(cvs(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#dfe3e8');g.addColorStop(1,'#f4f5f7');x.fillStyle=g;x.fillRect(0,0,w,h);}),cvs(64,64,(x)=>{x.fillStyle='#d6d9de';x.fillRect(0,0,64,64);}),{base:null});
+ const C=[{skin:'#e9c3a0',hair:'#6b4a33',top:{kind:'suit',color:'#25365f',tie:'#a3202a'},pants:'#25365f'},
+  {skin:'#f2d4bf',hair:'#b48a5a',longHair:1,top:{kind:'coat',color:'#8a2f3a',shirt:'#8a2f3a'},pants:'#222831',face:{lips:'#b5544e',hairline:.75,mouth:'smile'}},
+  {skin:'#c99673',hair:'#1f1a16',top:{kind:'uniform',color:'#26355a',shirt:'#1a2440'},pants:'#1e2a47',hat:'police'},
+  {skin:'#efd2bd',hair:'#e8e8e8',top:{kind:'blazer',color:'#5c6b4f',shirt:'#f2f2f2'},pants:'#3f3f3f',face:{age:1,glasses:'#333333',hairStyle:'bald'}},
+  {skin:'#8a5a3c',hair:'#1a1210',top:{kind:'hoodie',color:'#3d7dd8'},pants:'#2f3e5c',shoes:'#f4f4f4',face:{mouth:'smile',stubble:1}}];
+ C.forEach((o,i)=>place(P(o),(i-2)*.52,(i%2)*-.25,0));camP=[0,1.1,8.3];camL=[0,.95,0];},
+];
+SC[S]();cam.position.set(...camP);cam.lookAt(...camL);R.render(sc,cam);document.title='ready';
+</script></body></html>

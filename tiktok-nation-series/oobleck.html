@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+    <div class="card" id="c1" style="top:250px"><div class="a">TO FILL ONE BACKYARD POOL</div><div class="b">≈ 50 TONS</div><div class="c">of cornstarch 🌽 + water</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script src="oobleck_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {SKY,CLOUDS,THREE,$,clamp,ease,easeOut,lerp,v3,scene,camera,sun,composer,std,phys,mesh,box,rbox,cyl,sph,tube,rnd,TX,tset,ripple,
+ human,face,house,tree,shrub,lounger,grassField,fenceRun,floatie,pit,reset,walk,run,stage,finish} from './xcore.js';
+const TS=[0.0, 2.86, 5.62, 9.62, 12.06, 14.78, 19.84, 23.72, 27.4, 30.84, 34.28, 38.36, 41.38];const DUR=45.4;
+const F=(i,k)=>TS[i]+((TS[i+1]??DUR)-TS[i])*k;// time at fraction k of line i
+// ---------- backyard + pool
+const PW=10,PD=6,PH=1.7;const P=pit(PW,PD,PH);const WTOP=P.WTOP;
+grassField(26000,-32,32,-26,22,(x,z)=>(Math.abs(x)<PW/2+1.6&&Math.abs(z)<PD/2+1.6)||(z<-11&&Math.abs(x)<9)||(x>16&&x<30&&z>-9&&z<5));
+house(14,9,6.4,0,-16);house(14,9,6.4,-30,-16,'#f4efe2',true);tree(-18,-6,1.3);tree(-24,8,1.1);tree(14,13,1);shrub(-6,-11.2,1);shrub(5,-11.2,1);
+fenceRun(-36,-26,36,-26);fenceRun(15,-26,15,18);
+// goo surface (sits on the water box top); colour blends water -> oobleck
+const GOO=box(PW-.02,.06,PD-.02,phys('#e9cf97',{roughness:.22,clearcoat:.6,transparent:true,opacity:.9,normalMap:ripple.normal,normalScale:new THREE.Vector2(.9,.9)}),0,WTOP-.01,0);GOO.userData.noOcc=true;GOO.castShadow=false;GOO.receiveShadow=true;scene.add(GOO);
+const WCOL=new THREE.Color('#2fb8e2'),GCOL=new THREE.Color('#e9cf97');
+// neighbor's yard: a second goo pool
+// ---------- people
+const ME=human({top:'#e53935',bottom:'#1d3557',hair:'#3b2a1c',style:'short'});ME.userData.name='you';scene.add(ME);const U=ME.userData;
+const NB=human({skin:'#f0c8a8',hair:'#c9a86a',top:'#7cb342',bottom:'#ff9f1c',sun:true});NB.userData.name='neighbor';scene.add(NB);
+const SIGN=new THREE.Group();{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff8e1';x.fillRect(0,0,256,128);x.fillStyle='#c62828';x.font='900 76px Nunito,sans-serif';x.textAlign='center';x.fillText('HELP',128,92);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ SIGN.add(box(.62,.32,.02,std('#ffffff',{map:t}),0,0,0));SIGN.add(cyl(.015,.015,.5,std('#8d6e63'),0,-.38,0,6));}
+NB.userData.arms[1].hand.add(SIGN);SIGN.position.set(0,-.55,0);SIGN.rotation.set(0,Math.PI/2,Math.PI);
+// ---------- props: cornstarch sacks, stir paddle, punch tub
+function sackTex(){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle='#fafafa';x.fillRect(0,0,256,256);x.fillStyle='#ffc107';x.fillRect(0,70,256,110);x.fillStyle='#1a237e';x.font='900 38px Nunito,sans-serif';x.textAlign='center';x.fillText('CORN',128,118);x.fillText('STARCH',128,160);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const SACKM=std('#ffffff',{map:sackTex(),roughness:.8});
+const SACK=rbox(.42,.62,.18,.06,SACKM,0,0,0);ME.userData.arms[1].hand.add(SACK);SACK.position.set(.05,-.25,.18);
+const POUR=[...Array(40)].map(()=>{const m=sph(.03,std('#ffffff',{roughness:.9}),0,0,0,6);m.userData.noOcc=true;scene.add(m);return m;});
+const PADDLE=new THREE.Group();PADDLE.add(cyl(.025,.025,1.8,std('#a1887f'),0,0,0,8));PADDLE.add(rbox(.24,.36,.03,.02,std('#8d6e63'),0,-.95,0));ME.userData.arms[1].hand.add(PADDLE);PADDLE.position.set(0,-.1,.0);
+const TUB=new THREE.Group();{TUB.add(box(1.2,.06,.8,std('#8d6e63'),0,.78,0));for(const [x,z] of [[-.52,-.32],[.52,-.32],[-.52,.32],[.52,.32]])TUB.add(cyl(.03,.03,.78,std('#6d4c41'),x,.39,z,8));
+ const tb=mesh(new THREE.CylinderGeometry(.34,.28,.26,28,1,true),std('#42a5f5',{side:THREE.DoubleSide}),0,.94,0);TUB.add(tb);TUB.add(cyl(.28,.28,.02,std('#42a5f5'),0,.82,0,28));
+ const tg=cyl(.33,.33,.02,std('#efe3c6',{roughness:.5}),0,1.03,0,28);TUB.add(tg);TUB.userData.goo=tg;
+ const CR=new THREE.Group();for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const m=box(.2,.012,.012,std('#a1887f'),Math.cos(a)*.1,1.045,Math.sin(a)*.1);m.rotation.y=-a;CR.add(m);}TUB.add(CR);TUB.userData.cracks=CR;}
+TUB.position.set(-1.5,.3,PD/2+.22);scene.add(TUB);
+// 50-ton pile: instanced sacks
+const PILE=new THREE.InstancedMesh(new RoundedBoxGeometryFix(.62,.18,.42),SACKM,1600);{const o=new THREE.Object3D();let i=0;for(let lv=0;lv<16&&i<1600;lv++){const n=16-lv;for(let a=0;a<n&&i<1600;a++)for(let b=0;b<n&&i<1600;b++){o.position.set(-n*.33+a*.66+(lv%2)*.1,.3+lv*.19,-n*.23+b*.46);o.rotation.y=(a+b)%2*.06;o.updateMatrix();PILE.setMatrixAt(i++,o.matrix);}}PILE.count=i;}
+function RoundedBoxGeometryFix(w,h,d){return new THREE.BoxGeometry(w,h,d);}
+PILE.position.set(-10.5,0,-6);PILE.castShadow=true;PILE.userData.noOcc=true;scene.add(PILE);
+// footfall ripples + splash
+const RIP=[...Array(10)].map(()=>{const m=mesh(new THREE.RingGeometry(.85,1,48),new THREE.MeshBasicMaterial({color:'#b89a62',transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}),0,WTOP+.035,0);m.rotation.x=-Math.PI/2;m.userData.noOcc=true;m.castShadow=false;scene.add(m);return m;});
+const SPL=[...Array(36)].map((_,i)=>{const m=sph(.07,std('#7fd3f5',{transparent:true,opacity:.85,roughness:.05}),0,0,0,8);m.userData.noOcc=true;m.castShadow=false;scene.add(m);return {m,a:i*2.4,v:2.5+(i%5)*.6,r:.6+(i%7)*.25};});
+function splash(c,t,t0,col){const k=t-t0;SPL.forEach(s=>{s.m.visible=k>0&&k<1.1;if(!s.m.visible)return;s.m.material.color.set(col);s.m.position.set(c.x+Math.cos(s.a)*s.r*k*1.6,c.y+s.v*k-4.9*k*k,c.z+Math.sin(s.a)*s.r*k*1.6);if(s.m.position.y<WTOP)s.m.visible=false;});}
+function arrow(c){const g=new THREE.Group();const m=std(c,{emissive:c,emissiveIntensity:.55});g.add(cyl(.04,.04,1,m,0,.5,0,10));g.add(mesh(new THREE.ConeGeometry(.1,.24,12),m,0,1.1,0));g.traverse(o=>{o.userData.noOcc=true;o.castShadow=false;});scene.add(g);return g;}
+// ---------- microscope view (placed high above the yard)
+const MIC=new THREE.Group();MIC.position.set(0,400,0);scene.add(MIC);
+MIC.add(mesh(new THREE.CircleGeometry(4.2,64),new THREE.MeshBasicMaterial({color:'#0f3d5c',fog:false}),0,0,-.6));
+MIC.add(mesh(new THREE.TorusGeometry(4.25,.18,12,96),std('#263238',{metalness:.6,roughness:.3}),0,0,-.5));
+const GR=[];{const gm=std('#f3e6c4',{roughness:.6});for(let i=0;i<46;i++){const r=.27+((i*37)%10)/110;const m=sph(r,gm,0,0,0,18);m.scale.set(1,.85,.7);MIC.add(m);
+ const a=i*2.39996,d=Math.sqrt(i/46)*3.3;GR.push({m,loose:v3(Math.cos(a)*d*1.05,Math.sin(a)*d*1.05,0),jam:v3(Math.cos(a)*d*.7,Math.sin(a)*d*.7,0),r});}}
+const WARR=[...Array(8)].map((_,i)=>{const a=arrow('#4fc3f7');MIC.add(a);return a;});const FARR=[...Array(6)].map(()=>{const a=arrow('#ff7043');MIC.add(a);return a;});
+MIC.traverse(o=>{o.castShadow=false;o.userData.noOcc=true;});
+// ---------- shots (people always head-to-toe)
+const runX=(t,t0,t1,x0=-PW/2-1,x1=PW/2+1)=>lerp(x0,x1,clamp((t-t0)/(t1-t0)));
+const SH=[
+ {t0:TS[0],t1:TS[1],fn:(t,k)=>[v3(ME.position.x+2.2,2.0,6.4),v3(ME.position.x+.6,1.0,0)],fov:46},
+ {t0:TS[1],t1:TS[2],p:[v3(3.6,2.2,6.8),v3(3.4,2.0,6.4)],l:[v3(-2.6,.6,0),v3(-2.6,.5,0)],fov:46},
+ {t0:TS[2],t1:TS[3],p:[v3(-2.4,2.0,6.6),v3(-2.6,2.0,6.3)],l:[v3(-5.1,1.0,.9),v3(-5.1,1.0,.9)],fov:46,cap:'low'},
+ {t0:TS[3],t1:TS[4],p:[v3(-2.6,1.9,6.4),v3(-2.8,1.9,6.1)],l:[v3(-5.0,.9,.9),v3(-5.0,.9,.9)],fov:46,cap:'low'},
+ {t0:TS[4],t1:TS[5],p:[v3(-1.0,1.8,8.4),v3(-1.1,1.8,8.1)],l:[v3(-1.7,1.0,3.9),v3(-1.7,1.0,3.9)],fov:44,cap:'low'},
+ {t0:TS[5],t1:TS[6],p:[v3(0,400,9.5),v3(0,400,8.8)],l:[v3(0,400,0),v3(0,400,0)],fov:46},
+ {t0:TS[6],t1:TS[7],p:[v3(0,400,8.8),v3(0,400,8.2)],l:[v3(0,400,0),v3(0,400,0)],fov:46},
+ {t0:TS[7],t1:TS[8],fn:(t,k)=>[v3(ME.position.x+2.4,2.0,6.6),v3(ME.position.x+.7,1.0,0)],fov:46},
+ {t0:TS[8],t1:TS[9],p:[v3(-2,6,17),v3(-3,7,19)],l:[v3(-6,2.4,-3),v3(-6,2.6,-3)],fov:50,cap:'low'},
+ {t0:TS[9],t1:TS[10],p:[v3(2.6,2.0,6.2),v3(2.3,1.9,5.8)],l:[v3(0,.8,0),v3(0,.7,0)],fov:46},
+ {t0:TS[10],t1:TS[11],p:[v3(2.2,1.6,5.0),v3(2.0,1.6,4.8)],l:[v3(0,.7,0),v3(0,.7,0)],fov:46},
+ {t0:TS[11],t1:TS[12],fn:(t,k)=>[v3(ME.position.x+2.4,2.0,6.6),v3(ME.position.x+.7,1.0,0)],fov:46},
+ {t0:TS[12],t1:DUR,p:[v3(2.4,1.9,5.6),v3(2.2,1.9,5.2)],l:[v3(0,1.0,0),v3(0,1.0,0)],fov:46},
+];
+const LBL=[
+ [()=>v3(-5.4,2.5,.9),'+ cornstarch 🌽',F(2,.35),F(2,.98)],
+ [()=>v3(-5.6,2.5,.9),'slow → flows like a <b>liquid</b> 💧',F(3,.2),F(3,.98)],
+ [()=>v3(-1.9,2.55,PD/2+.3),'fast → hard like a <b>solid</b> 🪨',F(4,.35),F(4,.98)],
+ [()=>v3(0,403.6,0),'starch grains + water',F(5,.1),F(5,.98)],
+ [()=>v3(0,403.6,0),'<b>SHEAR THICKENING</b>',F(6,.15),F(6,.98)],
+ [()=>ME.position.clone().add(v3(0,2.4,0)),'fast steps = <b>solid</b> 🏃',F(7,.25),F(7,.98)],
+ [()=>ME.position.clone().add(v3(0,2.3,0)),'stop = <b>sink</b> 😬',F(9,.45),F(9,.98)],
+ [()=>ME.position.clone().add(v3(-1.1,1.9,0)),'yank fast ❌',F(10,.05),F(10,.5)],
+ [()=>ME.position.clone().add(v3(-1.1,1.9,0)),'pull slowly ✅',F(10,.5),F(10,.98)],
+];
+const ST=stage({SH,WORDS:window.WORDS||[],LBL,CARDS:[['c1',F(8,.1),F(8,.98)]],BOOMS:[F(1,.55),F(4,.4),F(9,.4)]});
+window.setTime=function(t){window.__t=t;
+ // pool contents: water during line 1, blending to goo during line 2
+ const g=t<TS[1]?1:t<TS[2]?0:clamp((t-F(2,.3))/((TS[3]-TS[2])*.6));GOO.material.color.copy(WCOL).lerp(GCOL,g);GOO.material.opacity=lerp(.0,.9,g);P.water.material.color.copy(WCOL).lerp(GCOL,g);P.water.material.opacity=lerp(.62,.97,g);
+ // ---- you
+ reset(ME);ME.visible=true;SACK.visible=false;PADDLE.visible=false;[...SPL].forEach(s=>s.m.visible=false);POUR.forEach(p=>p.visible=false);RIP.forEach(r=>r.visible=false);
+ let stepRings=null;
+ const running=(t<TS[1])||(t>=TS[7]&&t<TS[8])||(t>=TS[11]&&t<TS[12]);
+ if(running){const [t0,t1]=t<TS[1]?[-1,TS[1]+.2]:t<TS[8]?[TS[7]-.3,TS[8]+.1]:[TS[11],TS[12]-.4];const ph=t*13;const x=runX(t,t0,t1);const b=run(ME,ph);
+  ME.position.set(x,WTOP+.02+b,.2);ME.rotation.y=Math.PI/2-.35;ME.rotation.x=0;
+  if(x>PW/2+.2||x<-PW/2-.2)ME.position.y=.3+b;stepRings={x,ph};
+  if(t>=TS[11]&&t>TS[12]-.6){reset(ME);ME.position.set(PW/2+.8,.3,.4);ME.rotation.y=.4;U.arms[0].up.rotation.z=2.6;U.arms[1].up.rotation.z=-2.6;}}
+ else if(t<TS[2]){// steps into plain water... and sinks
+  const k=clamp((t-F(1,.3))/((TS[2]-TS[1])*.45));ME.position.set(lerp(-PW/2-.7,-PW/2+1.2,clamp(k*2)),k<.5?.3+Math.sin(k*Math.PI*2)*.5:lerp(.3,-1.0,ease(clamp((k-.5)*2.2))),.2);ME.rotation.y=Math.PI/2-.4;U.arms[0].up.rotation.z=k>.5?2.4:.3;U.arms[1].up.rotation.z=k>.5?-2.4:-.3;
+  if(k>.5)splash(v3(ME.position.x,WTOP,.2),t,F(1,.3)+(TS[2]-TS[1])*.45*.55,'#7fd3f5');}
+ else if(t<TS[3]){// pours a sack in
+  ME.position.set(-5.9,.3,.9);ME.rotation.y=Math.PI/2-.55;SACK.visible=true;U.arms[1].up.rotation.set(-1.4,0,-.15);U.arms[0].up.rotation.set(-1.3,0,.2);U.arms.forEach(a=>a.lo.rotation.set(-.3,0,0));
+  const hp=U.arms[1].hand.localToWorld(v3(0,-.4,.3));POUR.forEach((p,i)=>{const k=((t*1.7+i/40)%1);p.visible=true;p.position.set(hp.x+Math.sin(i)*.05,lerp(hp.y,WTOP,k),hp.z-.1-k*.25);});}
+ else if(t<TS[4]){// stirs slowly
+  ME.position.set(-5.9,.3,.9);ME.rotation.y=Math.PI/2-.55;PADDLE.visible=true;const s=Math.sin(t*1.6);U.arms[1].up.rotation.set(-.55+s*.2,0,-.1);U.arms[1].lo.rotation.set(-.15,0,0);U.arms[0].up.rotation.set(-.6-s*.15,0,.15);U.arms[0].lo.rotation.set(-.5,0,0);U.head.rotation.x=.3;
+  RIP.slice(0,3).forEach((r,i)=>{r.visible=true;const k=((t*.5+i/3)%1);const R=.2+k*1.3;r.scale.set(R,R,1);r.position.set(-4.4,WTOP+.035,1.6);r.material.opacity=.7*(1-k);});}
+ else if(t<TS[5]){// punches the tub
+  ME.position.set(-2.35,.3,PD/2+.75);ME.rotation.y=Math.PI/2-.75;const k=clamp((t-F(4,.3))/.35);const hit=k>=1;U.arms[1].up.rotation.set(hit?-.75:-1.7+k*.95,0,-.2);U.arms[1].lo.rotation.set(hit?-.05:-1.2,0,0);U.arms[0].up.rotation.set(-.3,0,.3);U.head.rotation.x=.35;
+  TUB.userData.cracks.visible=t>F(4,.3)+.35;TUB.userData.cracks.scale.setScalar(1+clamp((t-F(4,.3)-.35)/.3)*.6);}
+ else if(t<TS[7]){ME.visible=false;}
+ else if(t<TS[9]){ME.position.set(-4.2,.3,-1.8);ME.rotation.y=.5;U.arms[0].up.rotation.z=.25;U.arms[1].up.rotation.z=-.25;}
+ else if(t<TS[11]){// stops mid-pool and sinks to the shins, then pulls a leg out slowly
+  const k=clamp((t-F(9,.4))/1.6);ME.position.set(0,WTOP+.02-ease(k)*.38,.2);ME.rotation.y=.45;U.arms[0].up.rotation.set(0,0,.5+k*.7);U.arms[1].up.rotation.set(0,0,-.5-k*.7);U.head.rotation.x=.25*k;
+  if(t>=TS[10]){const a=t<F(10,.5)?Math.sin(clamp((t-TS[10])/.4)*Math.PI)*.25:clamp((t-F(10,.5))/((TS[11]-TS[10])*.5))*1.1;U.legs[1].up.rotation.x=-a;U.legs[1].lo.rotation.x=a*.9;ME.position.y+=a*.1;U.arms[1].up.rotation.set(-.9,0,-.4);U.arms[1].lo.rotation.set(-.4,0,0);}}
+ if(t>=TS[12])ME.visible=false;
+ face(ME,t,false,1);
+ if(stepRings){RIP.forEach((r,i)=>{const n=Math.floor(stepRings.ph/Math.PI)-i;const tt=(stepRings.ph/Math.PI-n);r.visible=Math.abs(stepRings.x)<PW/2-.3&&g>.5;const R=.15+tt*.5;r.scale.set(R,R,1);r.position.set(runX(t-(i)*Math.PI/13,0,1)*0+stepRings.x-i*.48,WTOP+.035,.2+((n%2)?.12:-.12));r.material.opacity=.8*(1-tt/2.2);});}
+ // ---- neighbor (end): stuck to the shins in his own goo pool, holding a HELP sign
+ reset(NB);NB.visible=t>=TS[12];NB.position.set(0,WTOP+.02-.3,0);NB.rotation.y=.3;{const W=NB.userData;W.arms[1].up.rotation.set(0,0,-2.75);W.arms[1].lo.rotation.set(0,0,0);W.arms[0].up.rotation.set(0,0,.25+Math.sin(t*2)*.05);W.head.rotation.set(0,.1,Math.sin(t*1.5)*.06);}face(NB,t,false,4);
+ // ---- props
+ TUB.visible=t>=TS[2]&&t<TS[7];PILE.visible=t>=TS[8]&&t<TS[9];
+ // ---- microscope
+ const mic=t>=TS[5]&&t<TS[7];MIC.visible=mic;
+ if(mic){const jam=t<TS[6]?0:clamp((t-TS[6])/.8);GR.forEach((o,i)=>{const p=o.loose.clone().lerp(o.jam,ease(jam));if(t<TS[6])p.add(v3(Math.sin(t*1.3+i)*.12,Math.cos(t*1.1+i*1.7)*.12,0));o.m.position.copy(p);o.m.material.emissive=new THREE.Color(jam>.5?'#ff7043':'#000000');o.m.material.emissiveIntensity=jam*.25;});
+  WARR.forEach((a,i)=>{const an=i/8*Math.PI*2;a.visible=t<TS[6];const k=(t*.6+i/8)%1;a.position.set(Math.cos(an)*(1+k*2),Math.sin(an)*(1+k*2),.4);a.rotation.set(0,0,an-Math.PI/2);a.scale.setScalar(.5);});
+  FARR.forEach((a,i)=>{a.visible=t>=TS[6];const an=i/6*Math.PI*2+Math.PI/6;a.position.set(Math.cos(an)*3.6,Math.sin(an)*3.6,.5);a.rotation.set(0,0,an+Math.PI/2);a.scale.setScalar(.8);});}
+ const s=ST.shot(t);SKY.position.copy(camera.position);CLOUDS.position.set(camera.position.x,camera.position.y>200?camera.position.y-140:0,camera.position.z);CLOUDS.visible=!mic;
+ composer.render();ST.ui(t);};
+window.DUR=DUR;finish();
+</script>
+</body>
+</html>

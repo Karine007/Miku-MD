@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2');}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fd6ff}
+#c{position:absolute;inset:0;width:1080px;height:1920px}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#cap{position:absolute;left:70px;right:70px;top:1150px;text-align:center;font-weight:800;font-size:66px;line-height:78px;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.65),0 0 4px rgba(0,0,0,.9)}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:44px;color:#fff;background:rgba(15,25,35,.74);border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:6px 16px;white-space:nowrap;opacity:0}
+.lbl b{color:#ffd54a}
+.card{position:absolute;left:50%;transform:translateX(-50%);opacity:0;background:rgba(10,20,30,.8);border:4px solid rgba(255,255,255,.9);border-radius:28px;color:#fff;text-align:center;padding:22px 40px;font-weight:900;width:880px;box-sizing:border-box}
+.card .a{font-size:34px;letter-spacing:4px;color:#7fe0ff}.card .b{font-size:70px;line-height:80px}.card .c{font-size:40px;margin-top:8px;color:#ffd54a}
+#night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,20,50,.35),rgba(2,6,20,.8));opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="night"></div>
+  <div id="lbls"></div>
+    <div class="card" id="c1" style="top:260px"><div class="a">NEW YORK · 1854</div><div class="b">Elisha Otis</div><div class="c">"cut the rope!" 🪓</div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script src="elevator_words.js"></script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,$,clamp,ease,lerp,v3,scene,camera,sun,composer,stage,finish} from './xcore.js';
+import {flatLook,lam,cvs,room,person,boxM,plane} from './dollkit.js';
+import {pose,setArm,inHand} from './doll.js';
+const TS=[0.0, 2.38, 4.76, 8.74, 11.52, 13.58, 18.14, 20.32, 23.54, 26.7, 30.44, 33.84, 36.56];const DUR=40.7;
+const F=(i,k)=>TS[i]+((TS[i+1]??DUR)-TS[i])*k;
+flatLook({sky:'#1f242b'});Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=4;
+const cyl=(r1,r2,h,m,seg=16)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);
+// ---------- shaft (open front)
+const SW=3.2,SD=2.2,SHH=10.5;
+const conc=cvs(512,1024,(x,w,h)=>{x.fillStyle='#8b8f94';x.fillRect(0,0,w,h);for(let i=0;i<2500;i++){x.fillStyle=i%2?'#93979c':'#7f8388';x.fillRect(Math.random()*w,Math.random()*h,2,2);}
+ x.strokeStyle='#73777c';x.lineWidth=3;for(let j=0;j<5;j++){const y=h-(j*3.0+.05)/SHH*h;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.fillStyle='#f2c230';x.font='bold 60px sans-serif';x.fillText(String(j),w*.08,y-30);}});
+plane(SW,SHH,lam('#ffffff',{map:conc}),[0,SHH/2,-SD/2]);plane(SD,SHH,lam('#878b90'),[-SW/2,SHH/2,0],[0,Math.PI/2,0]);plane(SD,SHH,lam('#878b90'),[SW/2,SHH/2,0],[0,-Math.PI/2,0]);
+plane(SW,SD,lam('#6b6f74'),[0,0,0],[-Math.PI/2,0,0]);plane(40,40,lam('#1f242b'),[0,-.02,0],[-Math.PI/2,0,0]);
+// guide rails
+const railM=lam('#4b5157');for(const s of [-1,1]){boxM(.06,SHH,.14,railM,[s*1.04,SHH/2,0]);boxM(.12,SHH,.03,railM,[s*1.08,SHH/2,0]);}
+// machine room beam + sheave at the top
+boxM(SW,.25,.5,lam('#3a3f45'),[0,9.9,0]);const SHEAVE=cyl(.42,.42,.24,lam('#5f666d'),32);SHEAVE.rotation.z=Math.PI/2;SHEAVE.rotation.y=Math.PI/2;SHEAVE.position.set(0,9.55,0);scene.add(SHEAVE);
+// governor wheel + its rope loop
+const GOV=new THREE.Group();GOV.position.set(1.3,9.4,-.45);scene.add(GOV);{const w=cyl(.24,.24,.06,lam('#c62828'),32);w.rotation.x=Math.PI/2;GOV.add(w);for(let i=0;i<4;i++){const b=boxM(.04,.44,.02,lam('#8e1b1b'),[0,0,.04],GOV);b.rotation.z=i*Math.PI/4;}}
+const govR=[-1,1].map(s=>{const r=cyl(.012,.012,9.2,lam('#d0d0d0'),6);r.position.set(1.3+s*.24,4.8,-.45);r.userData.noOcc=true;scene.add(r);return r;});
+// buffers in the pit
+const BUF=[-.45,.45].map(x=>{const g=new THREE.Group();g.position.set(x,0,0);scene.add(g);boxM(.3,.05,.3,lam('#333'),[0,.025,0],g);
+ const pts=[];for(let i=0;i<=200;i++){const a=i/200*Math.PI*14;pts.push(v3(Math.cos(a)*.11,i/200*.55,Math.sin(a)*.11));}const sp=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),400,.018,6),lam('#f2c230'));sp.position.y=.05;g.add(sp);
+ const cap=boxM(.26,.04,.26,lam('#333'),[0,.62,0],g);g.userData={sp,cap};return g;});
+// ---------- the car (open front so we can see inside)
+const CAR=new THREE.Group();scene.add(CAR);const steelT=cvs(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#b7bcc2');g.addColorStop(.5,'#d9dde1');g.addColorStop(1,'#aeb3b9');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#9aa0a6';for(let i=0;i<5;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.stroke();}});
+const sm=lam('#ffffff',{map:steelT});const CW_=1.7,CD=1.4,CH=2.4;
+boxM(CW_+.1,.12,CD+.1,lam('#3b4148'),[0,-.06,0],CAR);boxM(CW_,.02,CD,lam('#6d5a48'),[0,.01,0],CAR);
+boxM(CW_,CH,.05,sm,[0,CH/2,-CD/2],CAR);boxM(.05,CH,CD,sm,[-CW_/2,CH/2,0],CAR);boxM(.05,CH,CD,sm,[CW_/2,CH/2,0],CAR);
+boxM(CW_+.1,.08,CD+.1,lam('#3b4148'),[0,CH+.04,0],CAR);boxM(CW_+.4,.14,.16,lam('#2f353b'),[0,CH+.25,0],CAR);
+boxM(1.3,.04,.04,lam('#8a9096'),[0,.95,-CD/2+.06],CAR);{const l=boxM(.6,.03,.3,new THREE.MeshBasicMaterial({color:'#fff8e0'}),[0,CH-.02,0],CAR);}
+const ind=cvs(128,64,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#ff5252';x.font='bold 44px monospace';x.fillText('▲4',18,48);});const indM=new THREE.Mesh(new THREE.PlaneGeometry(.26,.13),new THREE.MeshBasicMaterial({map:ind}));indM.position.set(0,2.15,-CD/2+.03);CAR.add(indM);
+// safety brakes (orange wedges next to the rails)
+CAR.children.forEach((c,i)=>c.name='car'+i);const BRK=[-1,1].map(s=>{const b=boxM(.1,.22,.2,lam('#ff7a00'),[s*.9,-.1,0],CAR);b.userData.s=s;return b;});
+// hoist ropes
+const N=6;const ROPES=[...Array(N)].map((_,i)=>{const m=lam('#d9d9d9',{transparent:true,opacity:1});const r=cyl(.016,.016,1,m,6);r.position.x=-.25+i*.1;r.userData.noOcc=true;scene.add(r);return r;});
+// sparks
+const spT=cvs(64,64,(x)=>{const g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,220,1)');g.addColorStop(.4,'rgba(255,180,40,.9)');g.addColorStop(1,'rgba(255,120,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
+const SPK=[...Array(26)].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:spT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.setScalar(.12);s.userData.noOcc=true;scene.add(s);return s;});
+function sparks(t,t0,origin,spread=1){SPK.forEach((s,i)=>{const k=(t-t0)*2.2-(i%9)*.06;const on=k>0&&k<1;s.visible=on;if(!on)return;const a=i*2.4,v=v3(Math.cos(a)*.9*spread,1.2+(i%5)*.3,Math.sin(a)*.5);s.position.copy(origin).add(v.multiplyScalar(k*.6)).add(v3(0,-k*k*.8,0));s.material.opacity=1-k;});}
+// ---------- 1854 exhibition set (far away)
+const O=60;plane(16,10,lam('#8a6a4a'),[O,0,2],[-Math.PI/2,0,0]);
+const hall=cvs(1024,640,(x,w,h)=>{x.fillStyle='#d8d2c2';x.fillRect(0,0,w,h);x.fillStyle='#bdb6a3';for(let i=0;i<7;i++){x.beginPath();x.arc(80+i*145,h*.6,58,Math.PI,0);x.lineTo(138+i*145,h*.92);x.lineTo(22+i*145,h*.92);x.fill();}x.fillStyle='#a39b86';x.fillRect(0,h*.92,w,h*.08);
+ x.fillStyle='#7a5230';x.font='bold 54px serif';x.textAlign='center';x.font='bold 40px serif';x.fillText('EXHIBITION OF THE INDUSTRY OF ALL NATIONS',w/2,h*.4);});
+plane(16,9,lam('#ffffff',{map:hall}),[O,4.5,-2.5]);
+const wd=lam('#7b5634'),wd2=lam('#5e4026');const teeth=cvs(64,512,(x,w,h)=>{x.fillStyle='#5e4026';x.fillRect(0,0,w,h);x.fillStyle='#3b2a1a';for(let j=0;j<32;j++){x.beginPath();x.moveTo(0,j*16);x.lineTo(w,j*16+16);x.lineTo(0,j*16+16);x.fill();}});
+for(const s of [-1,1]){boxM(.22,7.2,.22,wd,[O+s*1.05,3.6,0]);const tm=new THREE.Mesh(new THREE.PlaneGeometry(.12,6.8),lam('#ffffff',{map:teeth}));tm.position.set(O+s*.935,3.5,0);tm.rotation.y=-s*Math.PI/2;scene.add(tm);}
+boxM(2.6,.22,.3,wd,[O,7.25,0]);const PUL=cyl(.18,.18,.1,wd2,24);PUL.rotation.x=Math.PI/2;PUL.position.set(O,7.0,.2);scene.add(PUL);const PUL2=PUL.clone();PUL2.position.x=O+1.85;scene.add(PUL2);boxM(.9,.2,.3,wd,[O+1.85,7.25,0]);boxM(.2,7.2,.2,wd2,[O+2.25,3.6,-.25]);
+const PLAT=new THREE.Group();scene.add(PLAT);boxM(1.82,.1,1.2,lam('#a07a4e'),[0,-.05,0],PLAT);for(const s of [-1,1]){const p=boxM(.12,.06,.1,lam('#2b2b2b'),[s*.8,-.02,0],PLAT);p.userData.s=s;p.name='pawl';}
+const PAWLS=PLAT.children.filter(c=>c.name==='pawl');
+const ROPE1=cyl(.025,.025,1,lam('#c8a86a'),8);scene.add(ROPE1);const ROPE2=cyl(.025,.025,1.85,lam('#c8a86a'),8);ROPE2.rotation.z=Math.PI/2;ROPE2.position.set(O+.92,7.18,.2);scene.add(ROPE2);
+const ROPE3=cyl(.025,.025,1,lam('#c8a86a'),8);scene.add(ROPE3);const ROPE3b=cyl(.025,.025,1,lam('#c8a86a'),8);scene.add(ROPE3b);
+[ROPE1,ROPE2,ROPE3,ROPE3b].forEach(r=>r.userData.noOcc=true);
+const winch=cyl(.2,.2,.5,wd2,20);winch.rotation.x=Math.PI/2;winch.position.set(O+1.85,.45,.2);scene.add(winch);
+// ---------- people
+const ME=person({name:'you',skin:'#e9c3a0',hair:'#5a3b26',top:{kind:'suit',color:'#2f3f6a',tie:'#c0392b'},pants:'#2f3f6a'});
+const CO=person({name:'coworker',skin:'#c99673',hair:'#1f1a16',top:{kind:'blazer',color:'#7d8a5a',shirt:'#f2f2f2'},pants:'#3a3a3a',face:{stubble:1}});
+const OT=person({name:'otis',skin:'#ecc9ab',hair:'#5a4632',top:{kind:'coat',color:'#1f2026',shirt:'#1f2026'},pants:'#1f2026',face:{mustache:1,stubble:1,age:1}});
+{const h=OT.userData.head,hm=lam('#151515');const c=cyl(.11,.115,.22,hm,24);c.position.set(0,.22,-.01);h.add(c);const b=cyl(.17,.17,.012,hm,24);b.position.set(0,.115,-.01);h.add(b);}
+const AX=person({name:'assistant',skin:'#dcb08c',hair:'#3a2a1c',top:{kind:'work',color:'#6b4f3a',shirt:'#e9e4d6'},pants:'#3d3a35',hat:'flat',hatColor:'#4b4b4b',face:{mustache:1}});
+const axe=new THREE.Group();{const hd=cyl(.018,.018,.7,lam('#8a6236'),8);hd.position.y=-.2;axe.add(hd);const bl=boxM(.03,.12,.18,lam('#9aa3ab'),[0,-.5,.08],axe);}
+const axeG=inHand(AX,1,axe,{y:-.06,z:.02});
+// ---------- helpers
+let carY=4;
+function carAt(t){
+ if(t<TS[4])return t<.9?4:4-.12*ease(clamp((t-.9)/.25));
+ if(t<TS[5]){const c=F(4,.65);const tt=Math.min(Math.max(0,t-c),.6);return 3.88-4.9*tt*tt;}
+ if(t<TS[8])return 3.88;
+ if(t<TS[9])return lerp(3.2,2.6,(t-TS[8])/(TS[9]-TS[8]));
+ if(t<TS[10]){const c=F(9,.28);if(t<c)return 6.2;const tt=Math.min(t-c,.74);return 6.2-4.9*tt*tt;}
+ if(t<TS[11])return lerp(1.5,.66,ease(clamp((t-TS[10])/((TS[11]-TS[10])*.75))))-(t>F(10,.75)?.08*ease(clamp((t-F(10,.75))/.4)):0);
+ return 4+(t>=TS[12]?Math.max(0,Math.sin((t-TS[12])*2.2))*.0:0);}
+const inCar=(f,x,z,ry)=>{f.position.set(x,carY,z);f.rotation.y=ry;};
+// ---------- shots
+const SH=[
+ {t0:TS[0],t1:TS[1],fn:(t)=>[v3(.5,carY+2.0,6.4),v3(0,carY+1.55,0)],fov:44,cap:'low'},
+ {t0:TS[1],t1:TS[2],fn:(t)=>[v3(.2,carY+1.5,5.0),v3(0,carY+1.15,0)],fov:42,cap:'low'},
+ {t0:TS[2],t1:TS[4],p:[v3(1.6,6.0,9.5),v3(1.4,6.6,9.0)],l:[v3(0,6.9,0),v3(0,7.4,0)],fov:46,cap:'low'},
+ {t0:TS[4],t1:TS[5],fn:(t)=>[v3(0,carY+2.2,7.6),v3(0,carY+1.7,0)],fov:46,cap:'low'},
+ {t0:TS[5],t1:TS[6],p:[v3(O+1.1,3.3,11.4),v3(O+1.0,3.3,10.9)],l:[v3(O+1.0,3.1,0),v3(O+1.0,3.1,0)],fov:46,cap:'low'},
+ {t0:TS[6],t1:TS[7],p:[v3(O+.2,3.6,7.0),v3(O+.1,3.55,6.6)],l:[v3(O,3.25,0),v3(O,3.25,0)],fov:44,cap:'low'},
+ {t0:TS[7],t1:TS[8],p:[v3(O-1.4,3.5,5.6),v3(O-1.6,3.5,5.4)],l:[v3(O-.3,3.3,0),v3(O-.3,3.3,0)],fov:44,cap:'low'},
+ {t0:TS[8],t1:TS[9],p:[v3(-.2,8.7,5.2),v3(-.4,8.6,5.0)],l:[v3(.8,8.9,-.3),v3(.8,8.9,-.3)],fov:46},
+ {t0:TS[9],t1:TS[10],p:[v3(0,7.6,10.6),v3(0,7.2,10.2)],l:[v3(0,5.0,0),v3(0,4.6,0)],fov:48,cap:'low'},
+ {t0:TS[10],t1:TS[11],p:[v3(.9,1.5,4.8),v3(.7,1.3,4.5)],l:[v3(0,.9,0),v3(0,.85,0)],fov:44},
+ {t0:TS[11],t1:DUR,fn:(t)=>[v3(.3,carY+1.45,4.8),v3(0,carY+1.1,0)],fov:42,cap:'low'},
+];
+const LBL=[
+ [()=>v3(0,carY+2.62,.3),'✔️ <b>still safe</b>',F(1,.3),F(1,.98)],
+ [()=>v3(0,9.0,.5),'<b>6</b> steel ropes',F(2,.35),F(2,.98)],
+ [()=>v3(.3,7.8,.4),'each one holds the <b>whole car</b> 💪',F(3,.2),F(3,.98)],
+ [()=>v3(O-.75,2.55,.7),'spring-loaded <b>brake</b> 🔧',F(7,.15),F(7,.98)],
+ [()=>v3(O-1.1,4.1,.1),'grabs the <b>teeth</b>',F(7,.45),F(7,.98)],
+ [()=>v3(1.3,9.95,-.2),'<b>governor</b> ⚙️ (speed sensor)',F(8,.15),F(8,.98)],
+ [()=>v3(0,carY-.55,.6),'🔥 brakes <b>clamp</b> the rails',F(9,.5),F(9,.98)],
+ [()=>v3(0,1.55,.4),'<b>buffers</b> = shock absorbers',F(10,.2),F(10,.98)],
+ [()=>v3(0,carY+2.15,.3),'jump? <b>no need</b> 🙅',F(11,.4),F(11,.98)],
+];
+const CARDS=[['c1',F(5,.04),F(5,.6)]];
+const ST=stage({SH,WORDS:window.WORDS||[],LBL,CARDS,BOOMS:[.9,F(5,.86),F(9,.6)]});
+window.setTime=function(t){window.__t=t;
+ carY=carAt(t);CAR.position.set(0,carY,0);
+ // ropes
+ const allCut=(t>=F(4,.65)&&t<TS[5])||(t>=F(9,.28)&&t<TS[10]);
+ ROPES.forEach((r,i)=>{const top=9.5,bot=carY+CH+.32;r.scale.y=Math.max(.01,top-bot);r.position.y=(top+bot)/2;r.visible=!allCut&&!(i===2&&t>=.9&&t<TS[2])&&t<TS[10]||t>=TS[11];
+  r.material.opacity=(t>=TS[3]&&t<TS[4]&&i!==2)?.18:1;r.material.color.set(t>=TS[3]&&t<TS[4]&&i===2?'#ffd54a':'#d9d9d9');});
+ if(t>=TS[3]&&t<TS[4])ROPES[2].visible=true;
+ // governor spins with car speed; trips in L9
+ const vel=(carAt(t+.02)-carAt(t))/.02;GOV.rotation.z=t*.8+(t>=TS[9]?Math.min(t,F(9,.55))-TS[9]:0)*8;
+ // brakes clamp
+ const BRT=F(9,.28)+.74;const clampOn=(t>=BRT&&t<TS[10]);BRK.forEach(b=>{b.position.x=b.userData.s*(clampOn?.97:.9);b.material.color.set(clampOn?'#ff3d00':'#ff7a00');});
+ // sparks
+ SPK.forEach(s=>s.visible=false);
+ if(t>=.85&&t<1.6)sparks(t,.88,v3(-.05,carY+CH+.4,.1),.6);
+ if(t>=BRT&&t<BRT+.9)sparks(t,BRT,v3(.95,carY,.1),.8);
+ // buffers compress in L10
+ const comp=t>=TS[10]&&t<TS[11]?clamp((.66-carY)/.2+(.0)):0;BUF.forEach(b=>{b.userData.sp.scale.y=1-.35*clamp(comp+ (carY<.62?(.62-carY)/.1:0));b.userData.cap.position.y=.62-.55*.35*clamp(carY<.62?(.62-carY)/.1:0);});
+ // passengers
+ const showP=(t<TS[5])||(t>=TS[9]&&t<TS[10])||t>=TS[11];ME.visible=CO.visible=showP;
+ pose(ME,'stand');pose(CO,'stand');inCar(ME,-.42,-.15,.12);inCar(CO,.44,-.2,-.15);
+ const scared=(t>=.9&&t<TS[1])||(t>=TS[4]&&t<TS[5])||(t>=F(9,.2)&&t<F(9,.7));
+ ME.userData.expr(scared?{mouth:'open',wide:1,browUp:1}:t>=TS[12]?{look:.8,frown:1}:t>=TS[1]&&t<TS[2]?{mouth:'smile'}:{});
+ CO.userData.expr(scared?{mouth:'open',wide:1,browUp:1}:t>=TS[11]?{mouth:'open',browUp:1}:{});
+ if(scared){ME.position.x+=Math.sin(t*40)*.006;CO.position.x+=Math.sin(t*37)*.006;}
+ // jumps
+ const hop=(t0,dur=.5)=>{const k=(t-t0)/dur;return k>0&&k<1?Math.sin(k*Math.PI)*.32:0;};
+ let jm=0,jc=0;if(t>=TS[11]&&t<TS[12])jm=hop(F(11,.15),.55);
+ if(t>=TS[12]){jc=hop(F(12,.12))+hop(F(12,.55))+hop(F(12,.85),.45);}
+ ME.position.y+=jm;CO.position.y+=jc;if(jm>0){ME.userData.legs.forEach(l=>{l.up.rotation.x=-.35;l.lo.rotation.x=.6;});}
+ if(jc>0){CO.userData.legs.forEach(l=>{l.up.rotation.x=-.35;l.lo.rotation.x=.6;});setArm(CO,0,{z:.14});setArm(CO,1,{z:.14});}
+ // 1854 demo
+ const cut=F(5,.86);const pY=t<cut?3.0:3.0-.15*ease(clamp((t-cut)/.25));PLAT.position.set(O,pY,0);
+ PAWLS.forEach(p=>{const k=t>=cut?clamp((t-cut)/.12):0;p.position.x=p.userData.s*(.8+.08*k);});
+ ROPE1.visible=t<cut||t>=TS[8];{const top=6.82,bot=pY+.02;ROPE1.scale.y=top-bot;ROPE1.position.set(O,(top+bot)/2,.2);}
+ ROPE3.scale.y=t<cut?6.2:lerp(6.2,1.0,clamp((t-cut)/.3));ROPE3.position.set(O+2.03,7.0-ROPE3.scale.y/2,.2);ROPE3b.visible=t>=cut;ROPE3b.scale.y=1.0;ROPE3b.position.set(O+2.03,.95,.2);
+ ROPE3.position.x=O+2.03;
+ pose(OT,'stand');OT.position.set(O-.1,pY,.05);OT.rotation.y=.15;OT.visible=t>=TS[5]&&t<TS[8];
+ if(t>=F(5,.2)&&t<TS[6])setArm(OT,1,{x:0,z:2.4,ex:0,ez:-.4});if(t>=TS[6])setArm(OT,0,{z:1.2,ex:-.1});
+ OT.userData.expr(t>=TS[6]?{mouth:'smile'}:{browUp:1});
+ pose(AX,'stand');AX.position.set(O+2.55,0,.45);AX.rotation.y=-.75;AX.visible=t>=TS[5]&&t<TS[7];
+ {const k=clamp((t-(cut-.5))/.5);setArm(AX,1,{x:lerp(-2.6,-1.0,ease(k)),z:.15,ex:-.2});}
+ ST.shot(t);composer.render();ST.ui(t);};
+window.DUR=DUR;finish();
+</script>
+</body>
+</html>
